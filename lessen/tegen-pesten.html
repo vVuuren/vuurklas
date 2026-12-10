@@ -1,0 +1,357 @@
+<title>Les tegen pesten</title>
+<meta name="claude:search" content="Lespresentatie tegen pesten rond het thema van de Week tegen Pesten 2026, Een plek voor iedereen! Toch?">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Eén raster voor elke dia: lesroute boven (y 0-84), titel (y 108), inhoudsvak (y 200-640, altijd gevuld), voetregel (y 664).
+   Drie lettermaten: titel 50, tekst 34, klein 24. Eén paneelvorm: radius 14, getinte vlakken, geen randen.
+   Kleur = betekenis: blauw geleend, oranje extra betalen, donker = nu jij. S wisselt tussen stijl Koel en Warm. */
+:root{--blue:#1f5fbf;--or:#e8590c;--ink:#16213a;--grey:#5f6676;--bg:#ffffff;--panel:#eef2f8;--panel2:#dfe6f1;--route:#16213a;--routeT:#9fb0cf;--dark:#16213a;color-scheme:light}
+body.warm{--ink:#2b2118;--grey:#6e6152;--bg:#fbf7f0;--panel:#f2eadc;--panel2:#e6dac5;--route:#2b2118;--routeT:#b9a990;--dark:#2b2118}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;overflow:hidden}
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.sl{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s}
+.sl.on{opacity:1;visibility:visible}
+/* lesroute */
+.route{position:absolute;left:0;right:0;top:0;height:84px;background:var(--route);display:flex;align-items:center;gap:8px;padding:0 64px}
+.route span{color:var(--routeT);font-size:23px;padding:7px 15px;border-radius:30px;white-space:nowrap}
+.route span.nu{background:var(--bg);color:var(--ink);font-weight:700}
+.route i{flex:1;height:2px;background:var(--routeT);opacity:.4}
+.route .klas{margin-left:auto;color:var(--routeT);font-size:22px;padding:0}
+.route .klok{color:#fff;font-size:26px;font-weight:700;padding:0 0 0 18px;font-variant-numeric:tabular-nums}
+.stijlknop{margin-left:16px;font:22px Calibri,Carlito,Arial,sans-serif;color:var(--routeT);background:none;border:2px solid var(--routeT);border-radius:30px;padding:6px 18px;cursor:pointer}
+h1{position:absolute;left:64px;right:64px;top:108px;margin:0;font-size:50px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.vak{position:absolute!important;left:64px;right:64px;top:200px;height:440px!important}
+.voet{position:absolute;left:64px;right:64px;top:664px;display:flex;justify-content:space-between;font-size:24px;color:var(--grey)}
+.pan{background:var(--panel);border-radius:14px;padding:28px}
+.t34{font-size:34px;line-height:1.25}.t24{font-size:24px;color:var(--grey)}
+.b{color:var(--blue)}.o{color:var(--or)}
+[data-s]{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+[data-s].v{opacity:1;transform:none}
+.nr{width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;flex:none}
+/* twee kolommen: tekst links, model rechts */
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:28px;height:100%}
+.stapel{display:flex;flex-direction:column;gap:20px;height:100%}
+.stapel>.pan{flex:1;display:flex;align-items:center;gap:24px}
+/* balkmodel (één model door de hele les) */
+.model{display:flex;flex-direction:column;justify-content:center;gap:18px;height:100%}
+.balk{display:flex;height:90px;border-radius:10px;overflow:hidden}
+.balk .g{background:var(--blue);flex:1200}.balk .e{background:var(--or)}
+.balk .e.q{background:repeating-linear-gradient(45deg,var(--or) 0 10px,#f6a676 10px 20px)}
+.onder{display:flex;justify-content:space-between;font-size:30px;font-weight:700}
+.vraagteken{display:inline-block;border:3px dashed var(--or);border-radius:8px;padding:0 16px}
+/* plattegrond */
+.zaal{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;height:100%;align-items:stretch;padding-top:70px}
+.groep{background:var(--panel);border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stoel{border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;background:var(--bg);color:var(--ink)}
+.stoel:empty{background:transparent;border:2px dashed var(--panel2)}
+.docent{position:absolute;right:0;top:0;background:var(--ink);color:var(--bg);font-size:24px;font-weight:700;padding:10px 30px;border-radius:30px}
+/* start */
+.start{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;height:100%}
+.start .pan{display:flex;flex-direction:column;justify-content:center;gap:24px}
+.prijs{font-size:72px;font-weight:700;line-height:1}
+.scooter{display:flex;align-items:center;justify-content:center}
+/* leerdoelen en terug */
+.doelen{display:grid;grid-template-rows:repeat(3,1fr);gap:20px;height:100%}
+.doelen .pan{display:flex;align-items:center;gap:28px}
+.doelen .wanneer{margin-left:auto;font-size:24px;color:var(--grey);white-space:nowrap}
+/* cpa */
+#cpa{position:relative;height:100%}
+.bj{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:26px;transition:all .9s cubic-bezier(.6,.1,.2,1);border-radius:8px}
+.bj.g{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 8px #fff,inset 0 0 0 10px #c9d8f2}
+.bj{align-items:baseline;padding-top:0}.bj b{font-size:.6em;margin-right:4px;font-weight:700}
+.bj.g,.bj.x{align-items:center}
+.bj.g span{font-size:34px;letter-spacing:-.02em}
+.bj.x{background:#fff3ea;color:var(--or);box-shadow:inset 0 0 0 3px var(--or),inset 0 0 0 7px #fff3ea,inset 0 0 0 9px #f6b48f;border-radius:50%}
+.bj.x span{font-size:24px}
+#cpa.balk .bj{border-radius:0;box-shadow:inset -2px 0 0 var(--panel)}
+#cpa.balk .bj *{display:none}
+#cpa.balk .bj.g{background:var(--blue)}#cpa.balk .bj.x{background:var(--or)}
+.lab{position:absolute;font-size:32px;font-weight:700}
+/* begrippen */
+.kaarten{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 90px;gap:20px;height:100%}
+.kaart{display:flex;flex-direction:column;gap:6px;border-top:8px solid var(--panel2)}
+.kaart h3{margin:0;font-size:34px}.kaart .bed{margin-top:auto;font-size:44px;font-weight:700}
+.kaart.kb{border-color:var(--blue)}.kaart.ko{border-color:var(--or)}
+.formule{grid-column:1/-1;font-size:32px;padding:20px 28px}
+/* lege vakken */
+.leeg{display:inline-block;min-width:120px;border:3px dashed var(--grey);border-radius:8px;padding:0 12px;text-align:center}
+.leeg.o{border-color:var(--or)}
+.leeg i{font-style:normal;opacity:0;transition:opacity .4s}.leeg.v i{opacity:1}
+/* looptijd */
+.lt{display:flex;flex-direction:column;justify-content:center;gap:26px;height:100%}
+.rij{display:grid;grid-template-columns:130px 1fr 150px;align-items:center;gap:20px}
+.rij .t{font-size:34px;font-weight:700}
+.spoor{height:80px;display:flex;border-radius:10px;overflow:hidden}
+.spoor .gb{background:var(--blue);width:66%}
+.spoor .ex{width:0;transition:width 1.4s ease-out;background:repeating-linear-gradient(90deg,var(--or) 0 calc(var(--m) - 2px),var(--panel) calc(var(--m) - 2px) var(--m))}
+.rij .w{font-size:36px;font-weight:700;color:var(--or);opacity:0;transition:opacity .4s .9s}
+.rij.v .w{opacity:1}
+/* nu jij */
+.sl.donker{background:var(--dark);color:#fff}
+.sl.donker .route{background:rgba(0,0,0,.25)}
+.sl.donker .pan{background:rgba(255,255,255,.08)}
+.werk{display:grid;grid-template-columns:1fr 400px;gap:28px;height:100%}
+.wr{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:1fr 1fr;gap:20px}
+.wr .pan{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.wr b{font-size:24px;color:var(--routeT);font-weight:400}
+#klok{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#klok svg{width:340px;height:340px;transform:rotate(-90deg)}
+#klok .tijd{position:absolute;font-size:84px;font-weight:700;font-variant-numeric:tabular-nums}
+#klok .p{position:absolute;bottom:36px;font-size:22px;color:var(--routeT)}
+/* bediening */
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--blue);transition:width .3s;z-index:5}
+#help{position:fixed;right:12px;bottom:12px;color:#888;font:14px/1.3 Arial,sans-serif;z-index:6;transition:opacity 1s}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#111d;color:#fff;font:20px/1.4 Arial,sans-serif;padding:14px 20px;white-space:pre-line;z-index:7}
+
+
+/* spelkamer op het bord */
+.kamer{display:grid;grid-template-columns:400px 1fr;gap:28px}
+.doe{display:flex;flex-direction:column;gap:6px}
+.bestand{font-size:30px;font-weight:700;margin-bottom:10px}
+.kcode{font-size:96px;font-weight:700;letter-spacing:.12em;line-height:1;margin-bottom:8px}
+.doe .rij2{margin-top:auto}
+.ktest{font-size:20px;color:var(--grey);margin-top:8px}
+.teams{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:20px}
+.team{display:flex;flex-direction:column;gap:10px}
+.team h3{margin:0;font-size:34px;white-space:nowrap;display:flex;align-items:center;gap:12px}
+.team .st{margin-left:auto;font-size:20px;font-weight:400;padding:4px 14px;border-radius:30px;background:var(--bg);color:var(--grey);white-space:nowrap}
+.team .st.speelt{color:var(--ink);font-weight:700}
+.team .st.uit{background:var(--ink);color:#fff;font-weight:700}
+.team .slr svg{width:42px;height:50px;margin-right:6px}
+.team .t24{margin-top:auto}
+.team.weg{opacity:.45}
+/* naamkiezer */
+.kies{cursor:pointer;text-decoration:underline dotted;text-underline-offset:6px}
+#kiesov{position:absolute;inset:0;background:rgba(22,33,58,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;z-index:9;cursor:pointer}
+#kiesov[hidden]{display:none}
+#kiesov .naam{font-size:130px;font-weight:700;line-height:1}
+#kiesov .t24{color:#9fb0cf}
+/* escape room */
+.esc{display:grid;grid-template-columns:1.35fr 1fr;gap:28px}
+.escL{display:flex;flex-direction:column;gap:20px}
+.sloten{display:flex;gap:16px;align-items:center}
+.sloten svg{width:54px;height:64px}
+.sloten .t24{margin-left:auto}
+.escR{display:flex;flex-direction:column;gap:14px}
+#code{font:700 46px Calibri,Carlito,Arial,sans-serif;padding:8px 18px;border:3px solid var(--ink);border-radius:10px;width:100%;text-transform:uppercase;background:#fff;color:var(--ink);letter-spacing:.04em}
+#code.fout{animation:schud .4s}
+@keyframes schud{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.knop{font:700 30px Calibri,Carlito,Arial,sans-serif;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:12px 20px;cursor:pointer}
+.knop.zacht{background:transparent;color:var(--grey);box-shadow:inset 0 0 0 2px var(--grey);font-size:24px;font-weight:400;padding:8px 16px}
+.rij2{display:flex;gap:12px;align-items:center}
+.rij2 .knop{flex:1}
+.hint{flex:1;font-size:28px;line-height:1.25;background:#fff;border-radius:10px;padding:16px 20px;color:var(--ink)}
+.hint.goed{font-weight:700}
+.esctijd{font-size:26px;color:var(--grey);font-variant-numeric:tabular-nums;white-space:nowrap}
+.uit{font-size:64px;font-weight:700;line-height:1.05}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.tabel{display:flex;flex-direction:column;gap:18px}
+.tabel .kop,.tabel .r3{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px;align-items:center;font-size:34px}
+.tabel .kop{font-weight:700;padding:0 28px}.tabel .r3{flex:1}
+.stapel>.pan{gap:16px}
+.rollen{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 110px;gap:20px}
+.rol{display:flex;flex-direction:column;justify-content:center;gap:10px;border-top:8px solid var(--panel2)}
+.rol b{font-size:28px}.rol span{font-size:24px;color:var(--grey)}
+.rol.o{border-color:var(--or)}.rol.b{border-color:var(--blue)}
+.kaarten4,.doen4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:20px}
+.kaarten4 .pan{display:flex;gap:22px;align-items:center}
+.doen4 .pan{display:flex;align-items:center}
+.voet span:only-child,.voet span+span{text-align:right}
+</style>
+<body>
+<div id="stage">
+<section class="sl" data-r="0" data-n="Thema Week tegen Pesten 2026.&#10;Begin met een eigen moment: wanneer voelde jij je ergens niet welkom? Kort en echt.&#10;30 sec schrijven, pennen neer, aanwijzen + 2e vult aan.&#10;Antwoorden: mensen groeten je, je hoort erbij, niemand lacht je uit, je mag jezelf zijn.&#10;Niet vragen naar namen of eigen klasgenoten.">
+<h1>Een plek voor iedereen! Toch?</h1>
+<div class="vak start">
+<div class="pan"><div class="t24">Week tegen Pesten 2026</div><div style="font-size:44px;font-weight:700;line-height:1.2">Wanneer voel jij je ergens welkom?</div></div>
+<div class="pan scooter"><svg viewBox="0 0 420 300" width="100%" height="100%" aria-label="Een kring van poppetjes met één poppetje erbuiten">
+<circle cx="180" cy="150" r="105" fill="var(--panel2)"/>
+<g fill="var(--blue)" id="kring"></g>
+<g fill="var(--or)"><circle cx="360" cy="112" r="16"/><path d="M336 188 a24 30 0 0 1 48 0 Z"/></g>
+<text x="360" y="232" text-anchor="middle" font-size="26" font-weight="700" fill="var(--or)" font-family="Calibri,Carlito,Arial">Toch?</text>
+</svg></div>
+</div>
+<div class="voet"><span>Schrijf op.</span><span>Ik wijs willekeurig iemand aan.</span></div>
+</section>
+
+<section class="sl" data-r="0" data-n="Nr 3 = taaldoel (woorden plagen, pesten, omstander).">
+<h1>Leerdoelen</h1>
+<div class="vak doelen">
+<div class="pan t34"><div><span class="nr">1</span>Ik kan het verschil tussen plagen en pesten uitleggen.</div></div>
+<div class="pan t34"><div><span class="nr">2</span>Ik kan de rollen in een groep bij pesten herkennen.</div></div>
+<div class="pan t34"><div><span class="nr">3</span>Ik kan zeggen wat ik als omstander kan doen.</div></div>
+</div>
+</section>
+
+<section class="sl" data-r="1" data-n="Klik per rij.&#10;Plagen: gelijk, af en toe, samen lachen.&#10;Pesten: ongelijk, steeds weer, één lacht niet.">
+<h1>Plagen of pesten?</h1>
+<div class="vak tabel">
+<div class="kop"><span></span><span class="b">Plagen</span><span class="o">Pesten</span></div>
+<div class="pan r3" data-s="1"><b>Wie</b><span>Gelijk tegen gelijk</span><span>Groep of sterkere tegen één</span></div>
+<div class="pan r3" data-s="2"><b>Hoe vaak</b><span>Af en toe</span><span>Steeds weer</span></div>
+<div class="pan r3" data-s="3"><b>Lachen</b><span>Iedereen lacht</span><span>Eén persoon lacht niet</span></div>
+</div>
+</section>
+
+<section class="sl" data-r="2" data-n="Plagen: gelijk, af en toe, allebei lachen.&#10;Eerst 30 sec schrijven, dan aanwijzen.">
+<h1>Plagen of pesten?</h1>
+<div class="vak stapel">
+<div class="pan t34"><div>Twee vrienden noemen elkaar af en toe "sukkel". Ze lachen er allebei om.</div></div>
+<div class="pan t34 b" data-s="1"><div><b>Plagen</b>: ze zijn gelijk en lachen allebei.</div></div>
+</div>
+<div class="voet"><span>Schrijf op.</span><span>Ik wijs willekeurig iemand aan.</span></div>
+</section>
+
+<section class="sl" data-r="2" data-n="Pesten: groep tegen één, elke dag, hij lacht niet.&#10;30 sec schrijven, aanwijzen + 2e vult aan.">
+<h1>Plagen of pesten?</h1>
+<div class="vak stapel">
+<div class="pan t34"><div>Een groepje maakt elke dag een grap over de kleding van één leerling. Hij lacht niet mee.</div></div>
+<div class="pan t34 o" data-s="1"><div><b>Pesten</b>: een groep tegen één, steeds weer, en hij lacht niet.</div></div>
+</div>
+<div class="voet"><span>Schrijf op.</span><span>Ik wijs willekeurig iemand aan.</span></div>
+</section>
+
+<section class="sl" data-r="2" data-n="Kernvraag: hier wel laten uitleggen.&#10;Antwoord: wie het hoort, niet wie het zegt.&#10;Koppel aan: 'het is pas kwetsend als het niet van een vriend komt'. Ook bij een vriend kan het te ver gaan.">
+<h1>Wie bepaalt of het een grap is?</h1>
+<div class="vak stapel">
+<div class="pan t34"><div>"Het was maar een grapje!"</div></div>
+<div class="pan t34" data-s="1"><div>Niet wie het <b>zegt</b>, maar wie het <b class="o">hoort</b>.</div></div>
+</div>
+<div class="voet"><span>Schrijf op.</span><span>Ik wijs willekeurig iemand aan.</span></div>
+</section>
+
+<section class="sl" data-r="3" data-n="Pesten is een groepsproces (Salmivalli et al., 1996).&#10;Klik per rol.&#10;Kern: de meeste leerlingen staan erbij. Wat de groep doet, bepaalt of het pesten doorgaat.">
+<h1>Pesten gebeurt in een groep.</h1>
+<div class="vak rollen">
+<div class="pan rol o" data-s="1"><b>Pester</b><span>begint ermee</span></div>
+<div class="pan rol o" data-s="2"><b>Meeloper</b><span>doet mee</span></div>
+<div class="pan rol o" data-s="3"><b>Meelacher</b><span>lacht, kijkt, filmt</span></div>
+<div class="pan rol" data-s="4"><b>Buitenstaander</b><span>kijkt weg, doet niks</span></div>
+<div class="pan rol b" data-s="5"><b>Verdediger</b><span>komt op voor de ander</span></div>
+<div class="pan" data-s="6" style="grid-column:1/-1;display:flex;align-items:center"><span class="t34">De groep bepaalt of pesten doorgaat. <b>Jij hoort bij die groep.</b></span></div>
+</div>
+</section>
+<section class="sl" data-r="3" data-n="Alleen voor jezelf, niet delen, niet inleveren. Stilte, 2 minuten.&#10;Daarna: wie wil, mag iets vertellen. Niemand aanwijzen.&#10;Zelf eerlijk voordoen: welke rol had jij vroeger?">
+<h1>En jij?</h1>
+<div class="vak stapel">
+<div class="pan t34"><div>Welke rol had jij ooit? Pester, meelacher, buitenstaander, verdediger, of degene die gepest werd?</div></div>
+<div class="pan t34"><div>Wat had je toen nodig gehad van de groep?</div></div>
+</div>
+<div class="voet"><span>Schrijf op voor jezelf. Je hoeft het niet te delen.</span><span></span></div>
+</section>
+
+<section class="sl" data-r="4" data-n="Groepjes deelt Mori ter plekke in. Elk groepje krijgt 1 situatie (volgende dia blijft op het bord).&#10;Opdracht laten herhalen: willekeurige leerling.&#10;Klik op de klok: pauze. T: opnieuw.">
+<h1>Situaties</h1>
+<div class="vak kaarten4">
+<div class="pan"><span class="nr">1</span><span class="t34">In de groepsapp wordt een foto van iemand doorgestuurd met lachende emoji's.</span></div>
+<div class="pan"><span class="nr">2</span><span class="t34">Bij groepjes maken blijft steeds dezelfde leerling over.</span></div>
+<div class="pan"><span class="nr">3</span><span class="t34">Op het plein wordt iemand uitgescholden. Een paar leerlingen filmen het.</span></div>
+<div class="pan"><span class="nr">4</span><span class="t34">Iemand wordt steeds uitgelachen als hij een antwoord geeft in de les.</span></div>
+</div>
+</section>
+
+<section class="sl donker" id="sl-werk" data-r="4" data-n="Opdracht laten herhalen: willekeurige leerling.&#10;Rondlopen: eerst bij groepjes die vastlopen.&#10;Let op: verdediger zegt iets wat echt kan, in hun eigen woorden.">
+<h1>Wat doe jij?</h1>
+<div class="vak werk">
+<div class="wr">
+<div class="pan"><b>Wat</b><span class="t34">Jullie situatie</span></div>
+<div class="pan"><b>Hoe</b><span class="t34">Rollen + wat doet de verdediger?</span></div>
+<div class="pan"><b>Tijd</b><span class="t34">8 minuten</span></div>
+<div class="pan"><b>Klaar?</b><span class="t34">Bedenk nog een manier</span></div>
+</div>
+<div class="pan" id="klok"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/><circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="tijd" id="tijd">8:00</div><div class="p" id="pz"></div></div>
+</div>
+</section>
+
+<section class="sl" data-r="5" data-n="Per groepje 1 manier, willekeurige leerling uit het groepje.&#10;Klik: 4 manieren verschijnen. Benadruk: hulp halen is geen klikken.">
+<h1>Wat kun je doen?</h1>
+<div class="vak doen4">
+<div class="pan t34" data-s="1"><div>Niet meelachen of doorsturen.</div></div>
+<div class="pan t34" data-s="1"><div>Er iets van zeggen: "Kap, dat is niet grappig."</div></div>
+<div class="pan t34" data-s="1"><div>Achteraf naar de ander toe gaan.</div></div>
+<div class="pan t34" data-s="1"><div>Hulp halen bij een docent of mentor. <b>Dat is geen klikken.</b></div></div>
+</div>
+<div class="voet"><span>Ik wijs willekeurig iemand aan.</span><span></span></div>
+</section>
+
+<section class="sl" data-r="6" data-n="Iedereen 1 zin per leerdoel, dan 2-3 aanwijzen.">
+<h1>Terug naar de leerdoelen</h1>
+<div class="vak doelen">
+<div class="pan t34"><div><span class="nr">1</span>Wat is het verschil tussen plagen en pesten?</div></div>
+<div class="pan t34"><div><span class="nr">2</span>Welke rollen zijn er in een groep bij pesten?</div></div>
+<div class="pan t34"><div><span class="nr">3</span>Wat doe jij de volgende keer als je pesten ziet?</div></div>
+</div>
+<div class="voet"><span>Schrijf per doel 1 zin op.</span><span>Ik wijs willekeurig iemand aan.</span></div>
+</section>
+
+<div id="kiesov" hidden><div class="t24">Jij bent aan de beurt</div><div class="naam" id="kiesnaam"></div><div class="t24">Tik om verder te gaan</div></div>
+</div>
+<div id="bar"></div>
+<div id="notes" hidden></div>
+<div id="help">→ of klik: verder · ← terug · F: volledig scherm · N: notities · K: naamkiezer</div>
+<script>
+{
+const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.sl')];
+let i=0,st=0;
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='scale('+k+') translate(-50%,-50%)';}
+addEventListener('resize',fit);fit();
+try{if(localStorage.getItem('lesstijl')==='warm')document.body.classList.add('warm');}catch(e){}
+
+/* lesroute bovenaan elke dia: waar zijn we in de les */
+const FASEN=['Start','Uitleg','Samen','Uitleg 2','Groepjes','Bespreken','Afsluiten'];
+S.forEach(s=>{const r=s.dataset.r,d=document.createElement('div');d.className='route';
+ d.innerHTML=(r==='-'?'<span class="nu">Binnenkomst</span>':FASEN.map((f,k)=>'<span class="'+(k==r?'nu':'')+'">'+f+'</span>').join('<i></i>'))+'<span class="klas">Tegen pesten</span><span class="klok"></span>';
+ s.prepend(d);});
+
+/* live klok rechtsboven */
+function uur(){const d=new Date(),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');document.querySelectorAll('.route .klok').forEach(k=>k.textContent=t);}
+uur();setInterval(uur,5000);
+
+/* kring poppetjes startdia */
+{let h='';for(let k=0;k<10;k++){const a=k/10*2*Math.PI,x=180+70*Math.cos(a),y=150+70*Math.sin(a);h+='<circle cx="'+x.toFixed(0)+'" cy="'+(y-12).toFixed(0)+'" r="11"/><path d="M'+(x-16).toFixed(0)+' '+(y+20).toFixed(0)+' a16 20 0 0 1 32 0 Z"/>';}document.getElementById('kring').innerHTML=h;}
+/* timer 8 minuten, start zodra de dia verschijnt */
+const T0=480;let left=T0,run=false,tick=null;const ring=document.getElementById('ring'),tijd=document.getElementById('tijd'),pz=document.getElementById('pz');
+function draw(){tijd.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');ring.style.strokeDashoffset=276.5*(1-left/T0);pz.textContent=run?'':(left===0?'Tijd is om':'Gepauzeerd');}
+function startT(){if(run||left===0)return;run=true;tick=setInterval(()=>{left--;if(left<=0){left=0;run=false;clearInterval(tick);}draw();},1000);draw();}
+function stopT(){run=false;clearInterval(tick);draw();}
+document.getElementById('klok').addEventListener('click',e=>{e.stopPropagation();run?stopT():startT();});
+draw();
+
+
+/* naamkiezer: tik op "Ik wijs willekeurig iemand aan." of toets K. Iedereen komt een keer aan de beurt voordat iemand opnieuw kan. */
+const NAMEN=Array.from({length:28},(_,k)=>'Leerling '+(k+1));let pot=[];
+const kov=document.getElementById('kiesov'),knaam=document.getElementById('kiesnaam');
+function kies(){if(!pot.length)pot=NAMEN.slice();const doel=pot.splice(Math.floor(Math.random()*pot.length),1)[0];kov.hidden=false;let n=0;
+ const rol=setInterval(()=>{knaam.textContent=NAMEN[Math.floor(Math.random()*NAMEN.length)];if(++n>14){clearInterval(rol);knaam.textContent=doel;}},70);}
+kov.addEventListener('click',e=>{e.stopPropagation();kov.hidden=true;});
+document.querySelectorAll('.voet span').forEach(s=>{if(s.textContent.trim()==='Ik wijs willekeurig iemand aan.'){s.classList.add('kies');s.addEventListener('click',e=>{e.stopPropagation();kies();});}});
+
+function steps(s){return Math.max(0,...[...s.querySelectorAll('[data-s],[data-f],[data-k]')].map(e=>+(e.dataset.s||e.dataset.f||e.dataset.k)));}
+function show(){S.forEach((s,k)=>s.classList.toggle('on',k===i));const s=S[i];
+ s.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('v',+e.dataset.s<=st));
+ s.querySelectorAll('[data-f]').forEach(e=>e.classList.toggle('v',+e.dataset.f<=st));
+ if(s.id==='sl-werk')startT();
+ document.getElementById('bar').style.width=(100*(i+1)/S.length)+'%';
+ document.getElementById('notes').textContent=(i+1)+'/'+S.length+'  '+(s.dataset.n||'');}
+function next(){if(st<steps(S[i]))st++;else if(i<S.length-1){i++;st=0;}show();}
+function prev(){if(st>0)st--;else if(i>0){i--;st=steps(S[i]);}show();}
+addEventListener('keydown',e=>{const k=e.key;if(e.target.tagName==='INPUT')return;
+ if(k==='k'||k==='K'){kies();return;}
+ if(!kov.hidden){kov.hidden=true;return;}
+ if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next();}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+ else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}
+ else if(k==='n'||k==='N'){const n=document.getElementById('notes');n.hidden=!n.hidden;}
+ else if(k==='s'||k==='S'){wissel();}
+ else if(k==='t'||k==='T'){stopT();left=T0;draw();}
+ else if(k==='Home'){i=0;st=0;show();}});
+function wissel(){const w=document.body.classList.toggle('warm');try{localStorage.setItem('lesstijl',w?'warm':'koel');}catch(e){}}
+addEventListener('click',e=>{if(e.target.closest('input,button,a,#kiesov,.kies,#klok')||e.target.closest('.stijlknop'))return;if(e.clientX<innerWidth*0.2)prev();else next();});
+setTimeout(()=>document.getElementById('help').style.opacity=0,6000);
+show();
+}
+</script>
+</body>
