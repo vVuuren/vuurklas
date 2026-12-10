@@ -362,7 +362,7 @@ let nu=-1,ant={},es=null;const $=id=>document.getElementById(id);$('lcode').text
 function teken(){const v=VR[nu];if(!v)return;const n=v.opties.map((_,k)=>Object.values(ant).filter(a=>a.v===nu&&a.a===k).length),tot=n.reduce((x,y)=>x+y,0),max=Math.max(1,...n);
  $('lnr').textContent='Vraag '+(nu+1)+' van '+VR.length;$('lvraag').textContent=v.tekst;$('lteller').textContent=tot+' antwoord'+(tot==1?'':'en');
  $('lstaven').innerHTML=v.opties.map((o,k)=>'<div class="staaf"><span>'+o+'</span><span><i style="width:'+(100*n[k]/max)+'%"></i></span><b>'+n[k]+'</b></div>').join('');}
-function zet(k){nu=Math.max(0,Math.min(VR.length-1,k));fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify({vraag:nu,tekst:VR[nu].tekst,opties:VR[nu].opties})}).catch(()=>{$('lteller').textContent='Geen verbinding met internet';});teken();}
+function zet(k){nu=Math.max(0,Math.min(VR.length-1,k));fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify({vraag:nu,tekst:VR[nu].tekst,opties:VR[nu].opties})}).then(r=>{if(!r.ok)r.text().then(t=>{$('lteller').textContent='Firebase zegt: '+r.status+' '+t.slice(0,60);});}).catch(e=>{$('lteller').textContent='Geblokkeerd: '+(e&&e.message||e);});teken();}
 function haal(){fetch(DB+'/kamers/'+C+'/antwoorden.json').then(r=>r.json()).then(d=>{ant=d||{};teken();}).catch(()=>{});}
 window.liveStart=function(){if(nu>=0)return;zet(0);es=new EventSource(DB+'/kamers/'+C+'/antwoorden.json');es.addEventListener('put',haal);es.addEventListener('patch',haal);};
 $('lvolg').addEventListener('click',e=>{e.stopPropagation();zet(nu+1);});
