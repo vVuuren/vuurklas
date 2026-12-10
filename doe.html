@@ -1,0 +1,38 @@
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vuurklas meedoen</title>
+<style>
+:root{--ink:#16213a;--grey:#5f6676;--panel:#eef2f8;--blue:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--ink);color:#fff;padding:16px 20px;font-size:24px;font-weight:700}
+main{max-width:640px;margin:0 auto;padding:24px 16px}
+h1{font-size:32px;line-height:1.2;margin:0 0 20px}
+input{font:700 40px Calibri,Carlito,Arial,sans-serif;width:100%;padding:10px 16px;border:3px solid var(--ink);border-radius:12px;text-transform:uppercase;letter-spacing:.15em;text-align:center}
+button{font:700 26px Calibri,Carlito,Arial,sans-serif;width:100%;padding:18px;margin:10px 0;border:0;border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
+button.go{background:var(--ink);color:#fff;text-align:center}
+button:disabled{opacity:.5}
+.t{font-size:20px;color:var(--grey)}.big{font-size:28px;font-weight:700}
+.anon{background:var(--panel);border-radius:12px;padding:12px 16px;font-size:18px;color:var(--grey);margin-top:24px}
+</style>
+<header>Vuurklas</header>
+<main id="m"></main>
+<script>
+const DB='https://vuurklas-b9b6c-default-rtdb.europe-west1.firebasedatabase.app';
+const m=document.getElementById('m');let code=(new URLSearchParams(location.search).get('c')||'').toUpperCase(),es=null,st=null;
+const opslag={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function invoer(fout){m.innerHTML='<h1>Typ de code van het bord</h1><input id="c" maxlength="4" autocomplete="off" value="'+code+'"><button class="go" id="g">Meedoen</button>'+(fout?'<p class="t">'+fout+'</p>':'')+'<div class="anon">Je doet anoniem mee. Je naam wordt nergens opgeslagen.</div>';
+ const c=document.getElementById('c');c.focus();document.getElementById('g').onclick=()=>{code=c.value.trim().toUpperCase();start();};c.onkeydown=e=>{if(e.key==='Enter')document.getElementById('g').click();};}
+function start(){if(!/^[A-Z]{4}$/.test(code))return invoer(code?'Een code heeft 4 letters.':'');
+ fetch(DB+'/kamers/'+code+'/status.json').then(r=>r.json()).then(s=>{if(!s)return invoer('Deze code bestaat niet (meer). Kijk nog eens op het bord.');
+  history.replaceState(null,'','?c='+code);luister();}).catch(()=>invoer('Geen verbinding. Probeer het opnieuw.'));}
+function luister(){if(es)es.close();es=new EventSource(DB+'/kamers/'+code+'/status.json');
+ const op=e=>{fetch(DB+'/kamers/'+code+'/status.json').then(r=>r.json()).then(s=>{st=s;toon();});};
+ es.addEventListener('put',op);es.addEventListener('patch',op);es.onerror=()=>{};}
+function toon(){if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p class="big">Wacht tot de vraag op het bord komt.</p>';return;}
+ const k='vk-'+code+'-'+st.vraag;
+ if(opslag.get(k)){m.innerHTML='<h1>Je antwoord is verstuurd.</h1><p class="big">Kijk naar het bord.</p><p class="t">Wacht op de volgende vraag.</p>';return;}
+ m.innerHTML='<p class="t">Vraag '+(st.vraag+1)+'</p><h1>'+st.tekst+'</h1>'+st.opties.map((o,i)=>'<button data-i="'+i+'">'+o+'</button>').join('')+'<div class="anon">Anoniem: niemand ziet wat jij kiest.</div>';
+ m.querySelectorAll('button').forEach(b=>b.onclick=()=>{m.querySelectorAll('button').forEach(x=>x.disabled=true);
+  fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:st.vraag,a:+b.dataset.i})})
+  .then(r=>{if(!r.ok)throw 0;opslag.set(k,'1');toon();}).catch(()=>{m.querySelectorAll('button').forEach(x=>x.disabled=false);alert('Versturen lukte niet. Probeer opnieuw.');});});}
+start();
+</script></html>
