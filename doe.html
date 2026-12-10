@@ -11,6 +11,7 @@ button{font:700 26px Calibri,Carlito,Arial,sans-serif;width:100%;padding:18px;ma
 button.go{background:var(--ink);color:#fff;text-align:center}
 button:disabled{opacity:.5}
 .t{font-size:20px;color:var(--grey)}.big{font-size:28px;font-weight:700}
+.item{margin:22px 0 4px;font-size:22px;font-weight:700}.keus{display:flex;gap:8px}.keus button{text-align:center;font-size:20px;padding:14px 6px;margin:4px 0}.keus button.aan{background:var(--ink);color:#fff}
 .anon{background:var(--panel);border-radius:12px;padding:12px 16px;font-size:18px;color:var(--grey);margin-top:24px}
 </style>
 <header>Vuurklas</header>
@@ -30,9 +31,16 @@ function luister(){if(es)es.close();es=new EventSource(DB+'/kamers/'+code+'/stat
 function toon(){if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p class="big">Wacht tot de vraag op het bord komt.</p>';return;}
  const k='vk-'+code+'-'+st.vraag;
  if(opslag.get(k)){m.innerHTML='<h1>Je antwoord is verstuurd.</h1><p class="big">Kijk naar het bord.</p><p class="t">Wacht op de volgende vraag.</p>';return;}
+ if(st.type==='reflectie')return reflectie(k);
  m.innerHTML='<p class="t">Vraag '+(st.vraag+1)+'</p><h1>'+st.tekst+'</h1>'+st.opties.map((o,i)=>'<button data-i="'+i+'">'+o+'</button>').join('')+'<div class="anon">Anoniem: niemand ziet wat jij kiest.</div>';
  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{m.querySelectorAll('button').forEach(x=>x.disabled=true);
   fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:st.vraag,a:+b.dataset.i})})
   .then(r=>{if(!r.ok)throw 0;opslag.set(k,'1');toon();}).catch(()=>{m.querySelectorAll('button').forEach(x=>x.disabled=false);alert('Versturen lukte niet. Probeer opnieuw.');});});}
+function reflectie(k){const keus=st.items.map(()=>-1);
+ m.innerHTML='<h1>'+st.tekst+'</h1>'+st.items.map((d,i)=>'<div class="item">'+(i+1)+'. '+d+'</div><div class="keus">'+st.opties.map((o,j)=>'<button data-i="'+i+'" data-j="'+j+'">'+o+'</button>').join('')+'</div>').join('')+'<button class="go" id="stuur" disabled>Versturen</button><div class="anon">Anoniem: niemand ziet wat jij kiest.</div>';
+ const stuur=document.getElementById('stuur');
+ m.querySelectorAll('.keus button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;keus[i]=+b.dataset.j;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('aan',x===b));stuur.disabled=keus.includes(-1);});
+ stuur.onclick=()=>{stuur.disabled=true;fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:'r',a:keus})})
+  .then(r=>{if(!r.ok)throw 0;opslag.set(k,'1');toon();}).catch(()=>{stuur.disabled=false;alert('Versturen lukte niet. Probeer opnieuw.');});};}
 start();
 </script></html>
