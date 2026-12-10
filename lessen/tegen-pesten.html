@@ -215,6 +215,9 @@ h1{position:absolute;left:64px;right:64px;top:108px;margin:0;font-size:50px;line
 #sl-dorp .drij{display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.15}
 #sl-dorp .drij i{width:18px;height:18px;border-radius:5px;flex:none}
 #sl-dorp .drij b{margin-left:auto;font-size:22px}
+#sl-dorp #deigen{position:absolute;left:64px;top:600px;max-width:760px;z-index:2;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.92);color:#16213a;border-radius:14px;padding:14px 20px;font-size:28px;font-weight:700;line-height:1.2}
+#sl-dorp #deigen[hidden]{display:none}
+#sl-dorp #deweg{flex:none;font:16px Calibri,Carlito,Arial,sans-serif;background:none;border:2px solid #9fb0cf;color:#5f6676;border-radius:8px;padding:4px 10px;cursor:pointer}
 #sl-dorp #dtip{position:absolute;left:64px;top:664px;z-index:2;font-size:24px;color:rgba(255,255,255,.8)}
 #sl-spel #bord{position:absolute;left:64px;top:200px;width:672px;height:346px}
 #sl-spel #bord svg.pad{position:absolute;inset:0;width:100%;height:100%}
@@ -421,19 +424,13 @@ h1{position:absolute;left:64px;right:64px;top:108px;margin:0;font-size:50px;line
 <div class="voet"><span>Schrijf per doel 1 zin op.</span><span>Ik wijs willekeurig iemand aan.</span></div>
 </section>
 
-<section class="sl" id="sl-refl" data-r="6" data-n="Telefoon erbij, zelfde code (wie al binnen is, krijgt het vanzelf).&#10;Per leerdoel: snap ik / bijna / nog niet. Anoniem.&#10;Bijna iedereen? Toon uitslag. Veel oranje of rood bij een doel: dat doel kort herhalen.">
-<h1>Hoe ver ben jij?</h1>
-<div class="vak live">
-<div class="pan l kamer"><span class="klein">Scan of ga naar</span><div class="qr" id="rqr"></div><span class="adres">vvuuren.github.io/vuurklas/doe</span><div class="coderij"><span class="t24">Code</span><span class="kcode rcode">····</span></div><span class="t24" id="rteller">Nog geen antwoorden</span></div>
-<div class="pan r kamer"><div class="refl" id="rstaven"></div><button class="knop" id="rtoon" style="margin-top:auto">Toon uitslag</button></div>
-</div>
-</section>
 
-<section class="sl donker" id="sl-dorp" data-r="6" data-n="Telefoon erbij, zelfde code. Iedereen kiest 1 belofte, anoniem.&#10;Elke belofte wordt een huisje: het dorp wordt lichter.&#10;Afsluiten: welke belofte zie je het meest? Wat heb jij nodig om die echt te doen?&#10;D = demo-beloftes (alleen om te oefenen).">
+<section class="sl donker" id="sl-dorp" data-r="6" data-n="Leerdoel 3 live. Telefoon erbij, zelfde code. Iedereen kiest of typt 1 belofte, anoniem.&#10;Eigen beloftes verschijnen onderaan (scheldwoorden worden eruit gefilterd). Iets ongepasts? Klik Verbergen.&#10;Elke belofte wordt een huisje: het dorp wordt lichter.&#10;Afsluiten: welke belofte zie je het meest? Wat heb jij nodig om die echt te doen?&#10;D = demo-beloftes (alleen om te oefenen).">
 <canvas id="d3d" width="1280" height="720"></canvas>
 <h1>Samen bouwen we een plek voor iedereen</h1>
 <div id="dpan"></div>
-<div id="dtip">Kies op je telefoon wat jij gaat doen. Elke belofte wordt een huisje.</div>
+<div id="dtip">Kies of typ op je telefoon wat jij gaat doen. Elke belofte wordt een huisje.</div>
+<div id="deigen" hidden><span id="detekst"></span><button id="deweg">Verbergen</button></div>
 </section>
 
 <div id="kiesov" hidden><div class="t24">Jij bent aan de beurt</div><div class="naam" id="kiesnaam"></div><div class="t24">Tik om verder te gaan</div><button class="knop" id="knamen">Namen invullen</button></div>
@@ -2159,7 +2156,7 @@ function tekenR(){if(!$('rstaven'))return;const L=Object.values(ant).filter(a=>a
   +'<div class="rleg">'+RO.map((o,k)=>'<span><b style="background:'+RK[k]+'"></b>'+o+'</span>').join('')+'</div>';}
 function verbind(){if(es)return;es=new EventSource(DB+'/kamers/'+C+'/antwoorden.json');es.addEventListener('put',haal);es.addEventListener('patch',haal);}
 window.reflStart=function(){verbind();if(modus==='r')return;modus='r';rtoon=false;fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify({type:'reflectie',vraag:'r',tekst:'Hoe ver ben jij met de leerdoelen?',items:RD,opties:RO})}).then(r=>{if(!r.ok)$('rteller').textContent='Firebase zegt: '+r.status;}).catch(e=>{$('rteller').textContent='Geblokkeerd: '+(e&&e.message||e);});tekenR();};
-$('rtoon').addEventListener('click',e=>{e.stopPropagation();rtoon=true;tekenR();});
+$('rtoon')&&$('rtoon').addEventListener('click',e=>{e.stopPropagation();rtoon=true;tekenR();});
 window.liveStart=function(){verbind();if(modus==='v')return;modus='v';zet(nu<0?0:nu);};
 $('ltoon').addEventListener('click',e=>{e.stopPropagation();toon=true;teken();});
 $('lvolg').addEventListener('click',e=>{e.stopPropagation();zet(nu+1);});
@@ -2244,7 +2241,7 @@ window.spelStart=function(){bord();zij();};window.spelVerder=function(){if(fase=
 {const $=id=>document.getElementById(id),SEC=document.getElementById('sl-dorp');
 const DB='https://vuurklas-b9b6c-default-rtdb.europe-west1.firebasedatabase.app',C=document.getElementById('lcode').textContent,V=20;
 const BL=[['Erbij vragen','Ik vraag iemand die alleen zit erbij.','#e8590c'],['Niet meelachen','Ik lach niet mee met een gemene grap.','#1f5fbf'],['Er iets van zeggen','Ik zeg er iets van: "Kap ermee."','#2b8a3e'],
-['Hulp halen','Ik haal hulp bij een docent of mentor.','#7048e8'],['Steunberichtje','Ik stuur iemand een steunend berichtje.','#c2255c'],['Niets gemeens delen','Ik deel geen gemene foto\'s of filmpjes.','#0c8599']];
+['Hulp halen','Ik haal hulp bij een docent of mentor.','#7048e8'],['Steunberichtje','Ik stuur iemand een steunend berichtje.','#c2255c'],['Niets gemeens delen','Ik deel geen gemene foto\'s of filmpjes.','#0c8599'],['Eigen idee','','#fab005']];
 let QR='';try{const q=qrcode(0,'M');q.addData('https://vvuuren.github.io/vuurklas/doe?c='+C);q.make();QR=q.createSvgTag({cellSize:4,margin:1,scalable:true});}catch(e){}
 const ren=new THREE.WebGLRenderer({canvas:$('d3d'),antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1)*1.2);ren.setSize(1280,720,false);ren.outputEncoding=THREE.sRGBEncoding;
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -2271,10 +2268,18 @@ function huis(t){const i=HUIS.length,[x,z]=plek(i),g=new THREE.Group();
  g.position.set(x,.58,z);g.rotation.y=Math.atan2(x,z)+(Math.random()-.5)*.6;g.scale.setScalar(.001);scene.add(g);HUIS.push({g,gl,t0:performance.now()});telling[t]++;paneel();}
 function paneel(){const n=HUIS.length;$('dpan').innerHTML='<div class="dqr"><div class="qr">'+QR+'</div><div><div class="dklein">Scan of ga naar<br>vvuuren.github.io/vuurklas/doe</div><div class="dcode">'+C+'</div></div></div>'
  +'<div class="dn">'+n+' '+(n==1?'belofte':'beloftes')+'</div>'+BL.map((b,k)=>'<div class="drij"><i style="background:'+b[2]+'"></i>'+b[0]+'<b>'+telling[k]+'</b></div>').join('');}
-function haal(){fetch(DB+'/kamers/'+C+'/antwoorden.json').then(r=>r.json()).then(d=>{for(const id in (d||{})){const a=d[id];if(a&&a.v===V&&!gezien.has(id)&&a.a>=0&&a.a<BL.length){gezien.add(id);huis(a.a);}}}).catch(()=>{});}
+function haal(){fetch(DB+'/kamers/'+C+'/antwoorden.json').then(r=>r.json()).then(d=>{for(const id in (d||{})){const a=d[id];if(a&&a.v===V&&!gezien.has(id)){if(a.a===-1&&typeof a.t==='string'){gezien.add(id);huis(6);eigen(a.t);}else if(a.a>=0&&a.a<6){gezien.add(id);huis(a.a);}}}}).catch(()=>{});}
 let es=null;function verbind(){if(es)return;try{es=new EventSource(DB+'/kamers/'+C+'/antwoorden.json');es.addEventListener('put',haal);es.addEventListener('patch',haal);}catch(e){}}
-window.dorpStart=function(){verbind();fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify({vraag:V,label:'Jouw belofte',tekst:'Wat ga jij doen voor een plek voor iedereen?',opties:BL.map(b=>b[1])})}).catch(()=>{});haal();paneel();};
-window.dorpToets=function(k){if(k==='d')for(let j=0;j<3;j++)huis(Math.floor(Math.random()*BL.length));};
+window.dorpStart=function(){verbind();fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify({vraag:V,label:'Jouw belofte',tekst:'Wat doe jij de volgende keer als je pesten ziet?',opties:BL.slice(0,6).map(b=>b[1]),eigen:true})}).catch(()=>{});haal();paneel();};
+window.dorpToets=function(k){if(k==='d')for(let j=0;j<3;j++){const t=Math.floor(Math.random()*7);huis(t);if(t===6)eigen(DEMO[Math.floor(Math.random()*DEMO.length)]);}};
+const DEMO=['Ik ga naast iemand zitten die alleen is.','Ik zeg tegen mijn vrienden dat het niet grappig is.','Ik vraag of het goed gaat.','Ik verwijder gemene berichten uit de groepsapp.'];
+const VIES=/kanker|tering|tyfus|hoer|kut|lul|homo|mongool|debiel|flikker|neuk|fuck|bitch|kech|nigg|n[i1]k|sukkel|dom|lelijk|dik|stinkt/i;
+const EIGEN=[];let eNu=-1,eTijd=0;
+function eigen(t){t=String(t).replace(/\s+/g,' ').trim().slice(0,80);if(!t||VIES.test(t))return;EIGEN.push({t,weg:false});if(eNu<0)wissel();}
+function wissel(){const zicht=EIGEN.filter(e=>!e.weg);const box=$('deigen');if(!zicht.length){box.hidden=true;$('dtip').hidden=false;eNu=-1;return;}
+ eNu=(eNu+1)%zicht.length;const e=zicht[eNu];box.hidden=false;$('dtip').hidden=true;$('detekst').textContent='\u201C'+e.t+'\u201D';box.dataset.i=EIGEN.indexOf(e);eTijd=performance.now();}
+$('deweg').addEventListener('click',ev=>{ev.stopPropagation();const i=+$('deigen').dataset.i;if(EIGEN[i])EIGEN[i].weg=true;eNu--;wissel();});
+setInterval(()=>{if(EIGEN.some(e=>!e.weg)&&performance.now()-eTijd>5000)wissel();},500);
 const nacht=new THREE.Color(0x16213a),dag=new THREE.Color(0x4a68a8),tmp=new THREE.Color();let hoek=0,vorig=performance.now(),licht01=0;
 function lus(nu){const dt=Math.min(.05,(nu-vorig)/1000);vorig=nu;if(!SEC.classList.contains('on')){requestAnimationFrame(lus);return;}
  hoek+=dt*.06;cam.position.set(Math.sin(hoek)*26,17,Math.cos(hoek)*26);cam.lookAt(0,0,0);
@@ -2328,7 +2333,7 @@ addEventListener('keydown',e=>{const k=e.key;if(/INPUT|TEXTAREA|SELECT/.test(e.t
  else if(k==='t'||k==='T'){stopT();left=T0;draw();}
  else if(k==='Home'){i=0;st=0;show();}});
 function wissel(){const w=document.body.classList.toggle('warm');try{localStorage.setItem('lesstijl',w?'warm':'koel');}catch(e){}}
-addEventListener('click',e=>{if(e.target.closest('input,button,a,select,textarea,#namenov,#verhaalov,#kiesov,#bord,#onder,#dpan,.kies,#klok,.kamer')||e.target.closest('.stijlknop'))return;if(e.clientX<innerWidth*0.2)prev();else next();});
+addEventListener('click',e=>{if(e.target.closest('input,button,a,select,textarea,#deigen,#namenov,#verhaalov,#kiesov,#bord,#onder,#dpan,.kies,#klok,.kamer')||e.target.closest('.stijlknop'))return;if(e.clientX<innerWidth*0.2)prev();else next();});
 setTimeout(()=>document.getElementById('help').style.opacity=0,6000);
 show();
 }
