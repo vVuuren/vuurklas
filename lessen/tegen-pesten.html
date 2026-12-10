@@ -247,12 +247,12 @@ h1{position:absolute;left:64px;right:64px;top:108px;margin:0;font-size:50px;line
 <div class="pan" data-s="6" style="grid-column:1/-1;display:flex;align-items:center"><span class="t34">De groep bepaalt of pesten doorgaat. <b>Jij hoort bij die groep.</b></span></div>
 </div>
 </section>
-<section class="sl" id="sl-live" data-r="3" data-n="Laptops open. Leerlingen gaan naar het adres en typen de code. Alles is anoniem.&#10;Knoppen: volgende vraag. Pas bespreken als (bijna) iedereen heeft geantwoord.&#10;Niet vragen wie wat koos.">
+<section class="sl" id="sl-live" data-r="3" data-n="Laptops open. Leerlingen gaan naar het adres en typen de code. Alles is anoniem.&#10;Eerst zie je alleen hoeveel er hebben geantwoord. Bijna iedereen? Klik Toon uitslag, dan bespreken.&#10;Niet vragen wie wat koos.">
 <h1>Anoniem: jouw antwoord</h1>
 <div class="vak live">
 <div class="pan l kamer"><span class="t24">Ga naar</span><span class="adres">vvuuren.github.io/<br>vuurklas/doe</span><span class="t24" style="margin-top:14px">Code</span><span class="kcode" id="lcode">····</span><span class="t24" id="lteller">Nog geen antwoorden</span>
 <div class="lknop"><button class="knop zacht" id="lterug">Vorige vraag</button><button class="knop" id="lvolg">Volgende vraag</button></div></div>
-<div class="pan r kamer"><div class="t24" id="lnr"></div><div class="vr" id="lvraag"></div><div id="lstaven" class="r"></div></div>
+<div class="pan r kamer"><div class="t24" id="lnr"></div><div class="vr" id="lvraag"></div><div id="lstaven" class="r"></div><button class="knop" id="ltoon" style="margin-top:auto">Toon uitslag</button></div>
 </div>
 </section>
 <section class="sl" data-r="3" data-n="Alleen voor jezelf, niet delen, niet inleveren. Stilte, 2 minuten.&#10;Daarna: wie wil, mag iets vertellen. Niemand aanwijzen.&#10;Zelf eerlijk voordoen: welke rol had jij vroeger?">
@@ -355,13 +355,16 @@ const VR=[{tekst:'Heb jij ooit gezien dat iemand werd gepest?',opties:['Ja','Nee
 {tekst:'Welke rol had jij het vaakst?',opties:['Pester','Meeloper','Meelacher','Buitenstaander','Verdediger','Gepest']},
 {tekst:'Durf jij er iets van te zeggen als je pesten ziet?',opties:['Ja','Soms','Nee']}];
 const LET='ABCDEFGHJKLMNPRSTUVWXYZ';const C=Array.from({length:4},()=>LET[Math.floor(Math.random()*LET.length)]).join('');
-let nu=-1,ant={},es=null;const $=id=>document.getElementById(id);$('lcode').textContent=C;
+let nu=-1,ant={},es=null,toon=false;const $=id=>document.getElementById(id);$('lcode').textContent=C;
 function teken(){const v=VR[nu];if(!v)return;const n=v.opties.map((_,k)=>Object.values(ant).filter(a=>a.v===nu&&a.a===k).length),tot=n.reduce((x,y)=>x+y,0),max=Math.max(1,...n);
  $('lnr').textContent='Vraag '+(nu+1)+' van '+VR.length;$('lvraag').textContent=v.tekst;$('lteller').textContent=tot+' antwoord'+(tot==1?'':'en');
+ $('ltoon').style.display=toon?'none':'';
+ if(!toon){$('lstaven').innerHTML='<div style="font-size:72px;font-weight:700;line-height:1">'+tot+'</div><div class="t24">'+(tot==1?'leerling heeft':'leerlingen hebben')+' geantwoord</div>';return;}
  $('lstaven').innerHTML=v.opties.map((o,k)=>'<div class="staaf"><span>'+o+'</span><span><i style="width:'+(100*n[k]/max)+'%"></i></span><b>'+n[k]+'</b></div>').join('');}
-function zet(k){nu=Math.max(0,Math.min(VR.length-1,k));fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify({vraag:nu,tekst:VR[nu].tekst,opties:VR[nu].opties})}).then(r=>{if(!r.ok)r.text().then(t=>{$('lteller').textContent='Firebase zegt: '+r.status+' '+t.slice(0,60);});}).catch(e=>{$('lteller').textContent='Geblokkeerd: '+(e&&e.message||e);});teken();}
+function zet(k){nu=Math.max(0,Math.min(VR.length-1,k));toon=false;fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify({vraag:nu,tekst:VR[nu].tekst,opties:VR[nu].opties})}).then(r=>{if(!r.ok)r.text().then(t=>{$('lteller').textContent='Firebase zegt: '+r.status+' '+t.slice(0,60);});}).catch(e=>{$('lteller').textContent='Geblokkeerd: '+(e&&e.message||e);});teken();}
 function haal(){fetch(DB+'/kamers/'+C+'/antwoorden.json').then(r=>r.json()).then(d=>{ant=d||{};teken();}).catch(()=>{});}
 window.liveStart=function(){if(nu>=0)return;zet(0);es=new EventSource(DB+'/kamers/'+C+'/antwoorden.json');es.addEventListener('put',haal);es.addEventListener('patch',haal);};
+$('ltoon').addEventListener('click',e=>{e.stopPropagation();toon=true;teken();});
 $('lvolg').addEventListener('click',e=>{e.stopPropagation();zet(nu+1);});
 $('lterug').addEventListener('click',e=>{e.stopPropagation();zet(nu-1);});}
 function steps(s){return Math.max(0,...[...s.querySelectorAll('[data-s],[data-f],[data-k]')].map(e=>+(e.dataset.s||e.dataset.f||e.dataset.k)));}
