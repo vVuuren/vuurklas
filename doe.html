@@ -12,6 +12,10 @@ button.go{background:var(--ink);color:#fff;text-align:center}
 button:disabled{opacity:.5}
 .t{font-size:20px;color:var(--grey)}.big{font-size:28px;font-weight:700}
 .item{margin:22px 0 4px;font-size:22px;font-weight:700}.keus{display:flex;gap:8px}.keus button{text-align:center;font-size:20px;padding:14px 6px;margin:4px 0}.keus button.aan{background:var(--ink);color:#fff}
+.wie{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin-bottom:8px}.wie i{width:26px;height:26px;border-radius:50%;display:inline-block}
+#kaart{width:100%;max-width:420px;aspect-ratio:1;display:block;margin:12px auto;touch-action:none;border-radius:50%}
+.eo{display:flex;gap:10px;align-items:center;font-size:20px;margin:6px 0}.eo b{flex:none;width:30px;height:30px;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center}
+.melding{font-size:26px;font-weight:700;margin:8px 0}
 .anon{background:var(--panel);border-radius:12px;padding:12px 16px;font-size:18px;color:var(--grey);margin-top:24px}
 </style>
 <header>Vuurklas</header>
@@ -28,7 +32,7 @@ function start(){if(!/^[A-Z]{4}$/.test(code))return invoer(code?'Een code heeft 
 function luister(){if(es)es.close();es=new EventSource(DB+'/kamers/'+code+'/status.json');
  const op=e=>{fetch(DB+'/kamers/'+code+'/status.json').then(r=>r.json()).then(s=>{st=s;toon();});};
  es.addEventListener('put',op);es.addEventListener('patch',op);es.onerror=()=>{};}
-function toon(){if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p class="big">Wacht tot de vraag op het bord komt.</p>';return;}
+function toon(){if(st&&st.type==='eiland')return eiland();if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p class="big">Wacht tot de vraag op het bord komt.</p>';return;}
  const k='vk-'+code+'-'+st.vraag;
  if(opslag.get(k)){m.innerHTML='<h1>Je antwoord is verstuurd.</h1><p class="big">Kijk naar het bord.</p><p class="t">Wacht op de volgende vraag.</p>';return;}
  if(st.type==='reflectie')return reflectie(k);
@@ -42,5 +46,40 @@ function reflectie(k){const keus=st.items.map(()=>-1);
  m.querySelectorAll('.keus button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;keus[i]=+b.dataset.j;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('aan',x===b));stuur.disabled=keus.includes(-1);});
  stuur.onclick=()=>{stuur.disabled=true;fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:'r',a:keus})})
   .then(r=>{if(!r.ok)throw 0;opslag.set(k,'1');toon();}).catch(()=>{stuur.disabled=false;alert('Versturen lukte niet. Probeer opnieuw.');});};}
+
+/* ---------- 3D-eiland: telefoon als stuur ---------- */
+const EZK=['#1f5fbf','#e8590c','#2b8a3e','#7048e8'],EZL=['A','B','C','D'],ER=9.2;
+const BN1=['Snelle','Slimme','Stille','Vrolijke','Dappere','Rustige','Koele','Gouden','Blije','Sterke','Vlugge','Wijze','Zilveren','Taaie'],BN2=['Vos','Uil','Das','Haas','Otter','Valk','Lynx','Panda','Zebra','Wolf','Egel','Beer','Mus','Walvis','Raaf','Mol'];
+const EKL=['#1f5fbf','#e8590c','#2b8a3e','#7048e8','#c2255c','#0c8599','#f08c00','#5c940d','#862e9c','#364fc7','#d9480f','#087f5b'];
+let ik=null,elus=null,doelX=0,doelZ=0,laatst=0,hart=0,vorigE=0;
+function mijZone(){return (ik.x<0?0:1)+(ik.z<0?0:2);}
+function stuur(){fetch(DB+'/kamers/'+code+'/spelers/'+ik.id+'.json',{method:'PUT',body:JSON.stringify({n:ik.n,k:ik.k,x:+ik.x.toFixed(2),z:+ik.z.toFixed(2)})}).catch(()=>{});laatst=performance.now();}
+function eiland(){
+ if(!ik){const kk='vk-ik-'+code;try{ik=JSON.parse(sessionStorage.getItem(kk));}catch(e){}
+  if(!ik){const a=Math.random()*Math.PI*2,r=Math.random()*5;ik={id:'s'+Math.random().toString(36).slice(2,10),n:BN1[Math.floor(Math.random()*BN1.length)]+' '+BN2[Math.floor(Math.random()*BN2.length)],k:EKL[Math.floor(Math.random()*EKL.length)],x:Math.cos(a)*r,z:Math.sin(a)*r};}
+  try{sessionStorage.setItem(kk,JSON.stringify(ik));}catch(e){}doelX=ik.x;doelZ=ik.z;stuur();
+  addEventListener('pagehide',()=>{try{fetch(DB+'/kamers/'+code+'/spelers/'+ik.id+'.json',{method:'DELETE',keepalive:true});}catch(e){}});}
+ let tekst='';
+ if(st.fase==='lobby')tekst='<p class="melding">Je staat op het eiland.</p><p class="t">Tik of sleep op het eiland om te lopen. Wacht op de eerste vraag.</p>';
+ else if(st.fase==='vraag')tekst='<p class="t">'+(st.label||'')+'</p><h1 style="font-size:24px;margin:0 0 6px">'+st.tekst+'</h1>'+st.opties.map((o,k)=>'<div class="eo"><b style="background:'+EZK[k]+'">'+EZL[k]+'</b>'+o+'</div>').join('');
+ else if(st.fase==='uitslag'){const goed=mijZone()===st.goed;tekst='<p class="melding" style="color:'+(goed?'#2b8a3e':'#e8590c')+'">'+(goed?'Goed!':'Helaas.')+' Het juiste antwoord was '+EZL[st.goed]+': '+st.opties[st.goed]+'</p><p class="t">Kijk naar het bord. Wacht op de volgende vraag.</p>';}
+ else tekst='<p class="melding">Klaar! Kijk naar het bord.</p>';
+ m.innerHTML='<div class="wie"><i style="background:'+ik.k+'"></i>Jij bent '+ik.n+'</div>'+tekst+'<canvas id="kaart" width="600" height="600"></canvas><div class="anon">Anoniem: je schuilnaam is willekeurig. Niemand weet wie jij bent.</div>';
+ const cv=document.getElementById('kaart');
+ const zet=e=>{const r=cv.getBoundingClientRect();let x=((e.clientX-r.left)/r.width*2-1)*10,z=((e.clientY-r.top)/r.height*2-1)*10;const d=Math.hypot(x,z);if(d>ER){x*=ER/d;z*=ER/d;}doelX=x;doelZ=z;};
+ let neer=false;cv.onpointerdown=e=>{neer=true;cv.setPointerCapture(e.pointerId);zet(e);};cv.onpointermove=e=>{if(neer)zet(e);};cv.onpointerup=cv.onpointercancel=()=>{neer=false;};
+ if(!elus){vorigE=performance.now();elus=true;requestAnimationFrame(estap);}}
+function estap(nu){const dt=Math.min(.05,(nu-vorigE)/1000);vorigE=nu;
+ const dx=doelX-ik.x,dz=doelZ-ik.z,d=Math.hypot(dx,dz);let bewoog=false;if(d>.03){const s=Math.min(d,5*dt);ik.x+=dx/d*s;ik.z+=dz/d*s;bewoog=true;}
+ if((bewoog&&nu-laatst>120)||nu-laatst>8000){stuur();try{sessionStorage.setItem('vk-ik-'+code,JSON.stringify(ik));}catch(e){}}
+ const cv=document.getElementById('kaart');if(cv){const g=cv.getContext('2d'),W=600,c=300,k=300/10;g.clearRect(0,0,W,W);
+  const A=[[Math.PI,1.5*Math.PI],[1.5*Math.PI,2*Math.PI],[.5*Math.PI,Math.PI],[0,.5*Math.PI]];
+  const goed=st&&st.fase==='uitslag'?st.goed:-1;
+  A.forEach(([a0,a1],z)=>{g.beginPath();g.moveTo(c,c);g.arc(c,c,ER*k+12,a0,a1);g.closePath();g.fillStyle=EZK[z];g.globalAlpha=goed<0?.28:(z===goed?.6:.1);g.fill();g.globalAlpha=1;
+   const [mx,mz]=[(z%2?1:-1)*4.3,(z<2?-1:1)*4.3];g.fillStyle=EZK[z];g.font='bold 80px Calibri,Arial';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.7;g.fillText(EZL[z],c+mx*k*1.2,c+mz*k*1.2);g.globalAlpha=1;});
+  g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(c,c-ER*k-12);g.lineTo(c,c+ER*k+12);g.moveTo(c-ER*k-12,c);g.lineTo(c+ER*k+12,c);g.stroke();
+  g.beginPath();g.arc(c+doelX*k,c+doelZ*k,10,0,7);g.strokeStyle=ik.k;g.lineWidth=3;g.stroke();
+  g.beginPath();g.arc(c+ik.x*k,c+ik.z*k,24,0,7);g.fillStyle=ik.k;g.fill();g.lineWidth=6;g.strokeStyle='#fff';g.stroke();}
+ requestAnimationFrame(estap);}
 start();
 </script></html>
