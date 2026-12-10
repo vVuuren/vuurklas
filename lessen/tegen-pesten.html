@@ -14,7 +14,9 @@ body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--ink)}
 .sl{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s}
 .sl.on{opacity:1;visibility:visible}
 /* lesroute */
-.route{position:absolute;left:0;right:0;top:0;height:84px;background:var(--route);display:flex;align-items:center;gap:8px;padding:0 64px}
+.route{position:absolute;left:64px;right:64px;top:40px;height:6px;display:flex;gap:8px}
+.route b{flex:1;border-radius:3px;background:var(--panel2)}.route b.af{background:#9fb0cf}.route b.nu{background:var(--ink)}
+.sl.donker .route b{background:rgba(255,255,255,.15)}.sl.donker .route b.af{background:rgba(255,255,255,.4)}.sl.donker .route b.nu{background:#fff}
 .route span{color:var(--routeT);font-size:23px;padding:7px 15px;border-radius:30px;white-space:nowrap}
 .route span.nu{background:var(--bg);color:var(--ink);font-weight:700}
 .route i{flex:1;height:2px;background:var(--routeT);opacity:.4}
@@ -90,7 +92,7 @@ h1{position:absolute;left:64px;right:64px;top:108px;margin:0;font-size:50px;line
 .rij.v .w{opacity:1}
 /* nu jij */
 .sl.donker{background:var(--dark);color:#fff}
-.sl.donker .route{background:rgba(0,0,0,.25)}
+
 .sl.donker .pan{background:rgba(255,255,255,.08)}
 .werk{display:grid;grid-template-columns:1fr 400px;gap:28px;height:100%}
 .wr{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:1fr 1fr;gap:20px}
@@ -303,11 +305,11 @@ try{if(localStorage.getItem('lesstijl')==='warm')document.body.classList.add('wa
 /* lesroute bovenaan elke dia: waar zijn we in de les */
 const FASEN=['Start','Uitleg','Samen','Uitleg 2','Groepjes','Bespreken','Afsluiten'];
 S.forEach(s=>{const r=s.dataset.r,d=document.createElement('div');d.className='route';
- d.innerHTML=(r==='-'?'<span class="nu">Binnenkomst</span>':FASEN.map((f,k)=>'<span class="'+(k==r?'nu':'')+'">'+f+'</span>').join('<i></i>'))+'<span class="klas">Tegen pesten</span><span class="klok"></span>';
+ d.innerHTML=FASEN.map((f,k)=>'<b class="'+(k==r?'nu':k<r?'af':'')+'"></b>').join('');
  s.prepend(d);});
 
-/* live klok rechtsboven */
-function uur(){const d=new Date(),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');document.querySelectorAll('.route .klok').forEach(k=>k.textContent=t);}
+/* klok weg */
+function uur(){return;const d=new Date(),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');document.querySelectorAll('.route .klok').forEach(k=>k.textContent=t);}
 uur();setInterval(uur,5000);
 
 /* kring poppetjes startdia */
