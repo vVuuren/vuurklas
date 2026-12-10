@@ -189,6 +189,53 @@ h1{position:absolute;left:64px;right:64px;top:108px;margin:0;font-size:50px;line
 .staaf i{display:block;height:38px;border-radius:8px;background:var(--blue);width:0;transition:width .6s}
 .staaf b{text-align:right}
 .lknop{display:flex;gap:12px;margin-top:auto}
+#sl-spel #bord{position:absolute;left:64px;top:200px;width:672px;height:346px}
+#sl-spel #bord svg.pad{position:absolute;inset:0;width:100%;height:100%}
+#sl-spel .vakje{position:absolute;width:150px;height:150px;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:background .5s,box-shadow .3s}
+#sl-spel .vakje svg{width:52px;height:52px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sl-spel .vakje .vlab{font-size:22px;font-weight:700;text-align:center;line-height:1.1}
+#sl-spel .vakje .nr{position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#sl-spel .vakje.nu{box-shadow:inset 0 0 0 4px var(--ink)}
+#sl-spel .vakje.ja{background:#d6efdd}
+#sl-spel .vakje.ja svg{stroke:#2b8a3e}
+#sl-spel .vakje.ja .nr{background:#2b8a3e}
+#sl-spel .vakje.nee{background:#fde4d3}
+#sl-spel .vakje.nee svg{stroke:var(--or)}
+#sl-spel .vakje.nee .nr{background:var(--or)}
+#sl-spel .vakje.finish{width:366px;flex-direction:row;gap:18px;background:var(--ink);color:#fff}
+#sl-spel .vakje.finish svg{stroke:#fff;width:60px;height:60px}
+#sl-spel .vakje.finish .vlab{text-align:left;font-size:26px}
+#sl-spel .vakje.start svg{width:44px;height:44px}
+#sl-spel #pion{position:absolute;width:74px;height:74px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(22,33,58,.3);transition:left .9s ease-in-out,top .9s ease-in-out;z-index:2}
+#sl-spel #pion svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sl-spel #onder{position:absolute;left:64px;top:566px;width:672px;height:74px;border-radius:14px;background:var(--panel);padding:20px 26px;display:flex;flex-direction:column;justify-content:center;gap:10px;font-size:24px}
+#sl-spel .leg{display:flex;gap:28px;font-size:22px;color:var(--grey)}
+#sl-spel .leg b{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:8px;vertical-align:-2px}
+#sl-spel #zij{position:absolute;left:770px;top:200px;width:446px;height:440px;border-radius:14px;background:var(--panel);padding:24px;display:flex;flex-direction:column;gap:12px}
+#sl-spel .qrrij{display:flex;gap:16px;align-items:center}
+#sl-spel .qr{width:120px;height:120px;background:#fff;border-radius:10px;padding:5px;flex:none}
+#sl-spel .qr svg{width:100%;height:100%;display:block}
+#sl-spel .groot .qr{width:200px;height:200px}
+#sl-spel .code{font-size:52px;font-weight:700;letter-spacing:.12em;line-height:1}
+#sl-spel .klein{font-size:18px;color:var(--grey)}
+#sl-spel .sit{font-size:27px;font-weight:700;line-height:1.25}
+#sl-spel .teller{font-size:72px;font-weight:700;line-height:1;margin-top:6px}
+#sl-spel .knop{font:700 28px Calibri,Carlito,Arial,sans-serif;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;margin-top:auto}
+#sl-spel .opt{display:grid;grid-template-columns:1fr 40px;gap:4px 10px;align-items:center;font-size:19px;line-height:1.15}
+#sl-spel .opt .bal{grid-column:1/-1;height:16px;border-radius:5px;background:#fff;overflow:hidden}
+#sl-spel .opt .bal i{display:block;height:100%;width:0;background:#9fb0cf;transition:width .7s}
+#sl-spel .opt.help .bal i{background:#2b8a3e}
+#sl-spel .opt b{text-align:right;font-size:22px}
+#sl-spel .vrol{font-size:16px;color:var(--grey);margin-left:6px}
+#sl-spel .opt.help .vrol{color:#2b8a3e;font-weight:700}
+#sl-spel .uitsl{font-size:24px;font-weight:700}
+#sl-spel .uitsl.ja{color:#2b8a3e}
+#sl-spel .uitsl.nee{color:var(--or)}
+#sl-spel .vraagr{display:flex;gap:12px;font-size:27px;line-height:1.25}
+#sl-spel .vraagr .n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:20px}
+#sl-spel .cues{display:flex;justify-content:space-between;font-size:22px;color:var(--grey);margin-top:auto}
+#sl-spel .kies{cursor:pointer;text-decoration:underline dotted;text-underline-offset:6px}
+#sl-spel .vakje svg{width:46px;height:46px}#sl-spel .vakje .vlab{font-size:21px}#sl-spel #zij{padding:20px 24px;gap:10px}#sl-spel .sit{font-size:25px}#sl-spel .opt{font-size:22px;gap:4px 10px}#sl-spel .opt .bal{height:14px}#sl-spel .vrol{font-size:17px}#sl-spel .uitsl{font-size:22px}#sl-spel #zij .knop{padding:10px 20px;font-size:26px}
 .live .l{gap:6px}
 .qr{width:190px;height:190px;background:#fff;border-radius:10px;padding:6px;align-self:flex-start}
 .qr svg{width:100%;height:100%;display:block}
@@ -279,6 +326,12 @@ h1{position:absolute;left:64px;right:64px;top:108px;margin:0;font-size:50px;line
 <div class="lknop"><button class="knop zacht" id="lterug">Vorige vraag</button><button class="knop" id="lvolg">Volgende vraag</button></div></div>
 <div class="pan r kamer"><div class="t24" id="lnr"></div><div class="vr" id="lvraag"></div><div id="lstaven" class="r"></div><button class="knop" id="ltoon" style="margin-top:auto">Toon uitslag</button></div>
 </div>
+</section>
+<section class="sl" id="sl-spel" data-r="3" data-n="Telefoons erbij, zelfde code als de vragenlijst. Samen één team, niemand verliest. Enter of de knop rechts: volgende stap.">
+<h1>Samen naar een plek voor iedereen</h1>
+<div id="bord"></div>
+<div id="onder"></div>
+<div id="zij"></div>
 </section>
 <section class="sl" data-r="3" data-n="Alleen voor jezelf, niet delen, niet inleveren. Stilte, 2 minuten.&#10;Daarna: wie wil, mag iets vertellen. Niemand aanwijzen.&#10;Zelf eerlijk voordoen: welke rol had jij vroeger?">
 <h1>En jij?</h1>
@@ -2053,6 +2106,82 @@ window.liveStart=function(){verbind();if(modus==='v')return;modus='v';zet(nu<0?0
 $('ltoon').addEventListener('click',e=>{e.stopPropagation();toon=true;teken();});
 $('lvolg').addEventListener('click',e=>{e.stopPropagation();zet(nu+1);});
 $('lterug').addEventListener('click',e=>{e.stopPropagation();zet(nu-1);});}
+/* bordspel: samen naar een plek voor iedereen (zelfde kamer als de live-dia) */
+{const I={users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+smartphone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+dumbbell:'<path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>',
+sandwich:'<path d="m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777"/><path d="M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25"/><path d="M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9"/><path d="m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.150-4.2"/><rect width="20" height="4" x="2" y="11" rx="1"/>',
+footprints:'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.370 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>',
+megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+mail:'<path d="M22 10.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h12.5"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="M20 14v4"/><path d="M20 22v.01"/>',
+house:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>'};
+const ic=n=>'<svg viewBox="0 0 24 24">'+I[n]+'</svg>';
+/* de situaties: [tekst op telefoon, rol, helpend] */
+const SIT=[
+{kort:'Klasapp',ic:'smartphone',tekst:'In de klasapp deelt iemand een foto van een klasgenoot met een gemene tekst erbij.',opties:[['Ik stuur een lachende emoji.','Meelacher',0],['Ik zeg niks en scroll door.','Buitenstaander',0],['Ik stuur: "Niet oké, haal weg."','Verdediger',1],['Ik stuur de foto door.','Meeloper',0]],n:'Waarom is reageren in een groepsapp extra lastig? Wie ziet het allemaal?'},
+{kort:'Gym',ic:'dumbbell',tekst:'Bij gym wordt één leerling steeds als laatste gekozen. Iemand roept: "Die hoeft niet bij ons."',opties:[['Ik lach mee.','Meelacher',0],['Ik roep er ook iets achteraan.','Meeloper',0],['Ik zeg: "Kom maar bij ons."','Verdediger',1],['Ik doe alsof ik het niet hoor.','Buitenstaander',0]],n:'Wat kost het jou om iemand erbij te vragen? Wat levert het die ander op?'},
+{kort:'Pauze',ic:'sandwich',tekst:'Een nieuwe leerling zit in de pauze alleen. Een groepje lacht hard om de kleding van die leerling.',opties:[['Ik ga bij de nieuwe leerling zitten.','Verdediger',1],['Ik loop gewoon door.','Buitenstaander',0],['Ik lach mee met het groepje.','Meelacher',0],['Ik maak een foto en stuur die rond.','Meeloper',0]],n:'Helpen hoeft niet groot te zijn. Wat is het kleinste dat je kunt doen?'},
+{kort:'Gang',ic:'footprints',tekst:'In de gang wordt een leerling steeds geduwd door een paar oudere leerlingen.',opties:[['Ik kijk even en loop door.','Buitenstaander',0],['Ik film het.','Meeloper',0],['Ik vertel het aan een docent of mentor.','Verdediger',1],['Ik roep: "Harder!"','Meeloper',0]],n:'Is het klikken als je het aan een docent vertelt? Wat is het verschil tussen klikken en hulp halen?'},
+{kort:'Bijnaam',ic:'megaphone',tekst:'Je beste vriend scheldt een klasgenoot uit met een gemene bijnaam.',opties:[['Ik zeg de bijnaam ook.','Meeloper',0],['Ik zeg tegen mijn vriend: "Kap ermee."','Verdediger',1],['Ik grinnik.','Meelacher',0],['Ik zeg niks, het is mijn vriend.','Buitenstaander',0]],n:'Waarom is het extra moeilijk als de pester je vriend is?'},
+{kort:'Berichtjes',ic:'mail',tekst:'Een klasgenoot vertelt jou dat ze al weken nare berichtjes krijgt van een anoniem account.',opties:[['Ik zeg: "Gewoon negeren."','Buitenstaander',0],['Ik vertel het verder aan anderen.','Meeloper',0],['Ik help haar het te melden en het aan iemand te vertellen.','Verdediger',1],['Ik lach: "Gewoon een grapje toch."','Meelacher',0]],n:'Wie kun je op school om hulp vragen? Hoe meld je een account?'}];
+const $=id=>document.getElementById(id);
+/* posities op het bord: start, 1-6, finish (slingerpad) */
+const W=150,G=24,X=c=>c*(W+G),Y=r=>r*(W+46);
+const POS=[[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[1,1],[0,1]];
+let fase='intro',ronde=-1,ant={},uitslag=[];/* uitslag[k]=true/false */
+function bord(){const pts=POS.map(([c,r],k)=>[X(c)+W/2+(k==7?0:0),Y(r)+W/2]);
+ let h='<svg class="pad" viewBox="0 0 672 346"><polyline points="'+pts.slice(0,7).map(p=>p.join(',')).join(' ')+' '+(X(0)+W)+','+(Y(1)+W/2)+'" fill="none" stroke="#dfe6f1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ h+='<div class="vakje start" style="left:0;top:0">'+ic('flag')+'<span class="vlab">Start</span></div>';
+ SIT.forEach((s,k)=>{const [c,r]=POS[k+1],cl=uitslag[k]===true?'ja':uitslag[k]===false?'nee':(k===ronde&&fase!=='einde'?'nu':'');
+  h+='<div class="vakje '+cl+'" style="left:'+X(c)+'px;top:'+Y(r)+'px"><span class="nr">'+(k+1)+'</span>'+ic(s.ic)+'<span class="vlab">'+s.kort+'</span></div>';});
+ h+='<div class="vakje finish" style="left:0;top:'+Y(1)+'px;width:'+(W)+'px;flex-direction:column;gap:8px">'+ic('house')+'<span class="vlab" style="text-align:center;font-size:20px">Een plek voor iedereen</span></div>';
+ h+='<div id="pion">'+ic('users')+'</div>';$('bord').innerHTML=h;zetPion(false);}
+function pionPlek(){return fase==='einde'?7:Math.max(0,ronde+1);}
+let pionNu=0;
+function zetPion(anim){const p=pionPlek(),[c,r]=POS[p];const el=$('pion');if(!anim)el.style.transition='none';
+ el.style.left=(X(c)+W-60)+'px';el.style.top=(Y(r)-14)+'px';if(!anim){el.offsetWidth;el.style.transition='';}pionNu=p;}
+/* Firebase */
+const DB='https://vuurklas-b9b6c-default-rtdb.europe-west1.firebasedatabase.app';
+const C=document.getElementById('lcode').textContent;
+let QR='';try{const q=qrcode(0,'M');q.addData('https://vvuuren.github.io/vuurklas/doe?c='+C);q.make();QR=q.createSvgTag({cellSize:4,margin:1,scalable:true});}catch(e){}
+let es=null,fout='';
+function verbind(){if(es)return;try{es=new EventSource(DB+'/kamers/'+C+'/antwoorden.json');es.addEventListener('put',haal);es.addEventListener('patch',haal);}catch(e){}}
+function haal(){fetch(DB+'/kamers/'+C+'/antwoorden.json').then(r=>r.json()).then(d=>{ant=d||{};if(fase==='vraag')zij();}).catch(()=>{});}
+function put(body){fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify(body)}).then(r=>{if(!r.ok){fout='Firebase zegt: '+r.status;zij();}}).catch(e=>{fout='Geen verbinding. Open dit via de website, niet in een voorbeeldvenster.';zij();});}
+function telling(k){const L=Object.values(ant).filter(a=>a.v===10+k);return SIT[k].opties.map((_,o)=>L.filter(a=>a.a===o).length);}
+/* zijpaneel per fase */
+function kamer(groot){return '<div class="qrrij'+(groot?' groot':'')+'" style="'+(groot?'flex-direction:column;align-items:flex-start':'')+'"><div class="qr">'+QR+'</div><div><div class="klein">Scan of ga naar<br>vvuuren.github.io/vuurklas/doe</div><div class="code">'+C+'</div></div></div>';}
+function zij(){let h='';
+ if(fase==='intro'){h=kamer(true)+'<div class="t24" style="font-size:22px">Pak je telefoon en doe mee. Anoniem.</div><button class="knop" id="actie">Start</button>';}
+ else if(fase==='vraag'){const n=telling(ronde).reduce((a,b)=>a+b,0);
+  h=kamer(false)+'<div class="klein">Situatie '+(ronde+1)+' van '+SIT.length+'</div><div class="sit">'+SIT[ronde].tekst+'</div><div class="teller">'+n+'</div><div class="t24" style="font-size:20px">'+(fout||(n==1?'leerling heeft gekozen':'leerlingen hebben gekozen'))+'</div><button class="knop" id="actie">Toon uitslag</button>';}
+ else if(fase==='uitslag'){const t=telling(ronde),tot=t.reduce((a,b)=>a+b,0),max=Math.max(1,...t),hi=SIT[ronde].opties.findIndex(o=>o[2]),pct=tot?Math.round(100*t[hi]/tot):0;
+  h=SIT[ronde].opties.map((o,k)=>'<div class="opt'+(o[2]?' help':'')+'"><span>'+o[0]+'<span class="vrol">'+o[1]+'</span></span><b>'+t[k]+'</b><div class="bal"><i data-w="'+(100*t[k]/max)+'"></i></div></div>').join('')
+   +'<div class="uitsl '+(uitslag[ronde]?'ja':'nee')+'">'+pct+'% koos helpen. '+(uitslag[ronde]?'Het vakje wordt groen.':'Het vakje wordt oranje.')+'</div><button class="knop" id="actie">'+(ronde<SIT.length-1?'Volgende situatie':'Naar de finish')+'</button>';}
+ else{const g=uitslag.filter(Boolean).length;
+  h='<div class="sit" style="font-size:32px">'+g+' van de '+SIT.length+' keer koos de klas voor helpen.</div>'
+   +'<div class="vraagr"><span class="n">1</span><span>Bij welke situatie was helpen het moeilijkst? Waarom?</span></div>'
+   +'<div class="vraagr"><span class="n">2</span><span>Wat maakt het lastig om verdediger te zijn?</span></div>'
+   +'<div class="cues"><span>Schrijf op.</span><span class="kies" id="kiescue">Ik wijs willekeurig iemand aan.</span></div>';}
+ $('zij').innerHTML=h;$('zij').classList.add('kamer');const a=$('actie');if(a)a.onclick=e=>{e.stopPropagation();verder();};
+ const kc=$('kiescue');if(kc)kc.onclick=e=>{e.stopPropagation();kies();};
+ requestAnimationFrame(()=>document.querySelectorAll('.bal i').forEach(i=>i.style.width=i.dataset.w+'%'));onder();notities();}
+function onder(){let h;
+ if(fase==='intro')h='<div>Bij elke situatie kies je wat jij zou doen. Kiest meer dan de helft een helpende reactie? Dan wordt het vakje groen.</div>';
+ else if(fase==='einde')h='<div class="uitsl">Het pad laat zien wat de klas koos. Waar werd het oranje?</div><div class="leg"><span><b style="background:#d6efdd"></b>Meer dan de helft koos helpen</span><span><b style="background:#fde4d3"></b>Minder dan de helft</span></div>';
+ else h='<div class="leg"><span><b style="background:#d6efdd"></b>Meer dan de helft koos helpen</span><span><b style="background:#fde4d3"></b>Minder dan de helft</span></div><div class="t24" style="font-size:22px">Anoniem: niemand ziet wat jij kiest.</div>';
+ $('onder').innerHTML=h;}
+function notities(){if(!document.getElementById('sl-spel').classList.contains('on'))return;const t={intro:'Telefoons erbij (alleen deze les). Iedereen scant de QR-code. Uitleggen: we spelen samen, niemand verliest. Eerlijk kiezen.',
+ einde:'Eerst 30 sec opschrijven, pennen neer, willekeurig aanwijzen, 2e vult aan.\nKoppel terug naar de rollen: verdediger is vaak klein en kost moed.'};
+ $('notes').textContent=fase==='vraag'||fase==='uitslag'?'Situatie '+(ronde+1)+': '+SIT[ronde].n+'\nNa de uitslag: wie wil uitleggen waarom helpen hier lastig is? Niet vragen wie wat koos.':t[fase];}
+function stelVraag(){fout='';const s=SIT[ronde];put({vraag:10+ronde,label:'Situatie '+(ronde+1)+' van '+SIT.length,tekst:s.tekst,opties:s.opties.map(o=>o[0])});}
+function verder(){
+ if(fase==='intro'){verbind();fase='vraag';ronde=0;stelVraag();bord();zij();}
+ else if(fase==='vraag'){const t=telling(ronde),tot=t.reduce((a,b)=>a+b,0),hi=SIT[ronde].opties.findIndex(o=>o[2]);uitslag[ronde]=tot>0&&t[hi]/tot>0.5;fase='uitslag';bord();zij();}
+ else if(fase==='uitslag'){if(ronde<SIT.length-1){ronde++;fase='vraag';stelVraag();}else{fase='einde';put({vraag:null});}bord();zetPion(false);
+  const doel=pionPlek();/* animeer vanaf vorige plek */const [c0,r0]=POS[doel-1];const el=$('pion');el.style.transition='none';el.style.left=(X(c0)+W-60)+'px';el.style.top=(Y(r0)-14)+'px';el.offsetWidth;el.style.transition='';zetPion(true);zij();}}
+window.spelStart=function(){bord();zij();};window.spelVerder=function(){if(fase==='einde')return false;verder();return true;};}
 function steps(s){return Math.max(0,...[...s.querySelectorAll('[data-s],[data-f],[data-k]')].map(e=>+(e.dataset.s||e.dataset.f||e.dataset.k)));}
 function show(){S.forEach((s,k)=>s.classList.toggle('on',k===i));const s=S[i];
  s.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('v',+e.dataset.s<=st));
@@ -2060,6 +2189,7 @@ function show(){S.forEach((s,k)=>s.classList.toggle('on',k===i));const s=S[i];
  if(s.id==='sl-werk')startT();
  if(s.id==='sl-live')liveStart();
  if(s.id==='sl-refl')reflStart();
+ if(s.id==='sl-spel')spelStart();
  document.getElementById('bar').style.width=(100*(i+1)/S.length)+'%';
  document.getElementById('notes').textContent=(i+1)+'/'+S.length+'  '+(s.dataset.n||'');}
 function next(){if(st<steps(S[i]))st++;else if(i<S.length-1){i++;st=0;}show();}
@@ -2067,7 +2197,7 @@ function prev(){if(st>0)st--;else if(i>0){i--;st=steps(S[i]);}show();}
 addEventListener('keydown',e=>{const k=e.key;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!nov.hidden)return;
  if(k==='k'||k==='K'){kies();return;}
  if(!kov.hidden){kov.hidden=true;return;}
- if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next();}
+ if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();if(S[i].id==='sl-spel'&&spelVerder())return;next();}
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}
  else if(k==='n'||k==='N'){const n=document.getElementById('notes');n.hidden=!n.hidden;}
@@ -2075,7 +2205,7 @@ addEventListener('keydown',e=>{const k=e.key;if(/INPUT|TEXTAREA|SELECT/.test(e.t
  else if(k==='t'||k==='T'){stopT();left=T0;draw();}
  else if(k==='Home'){i=0;st=0;show();}});
 function wissel(){const w=document.body.classList.toggle('warm');try{localStorage.setItem('lesstijl',w?'warm':'koel');}catch(e){}}
-addEventListener('click',e=>{if(e.target.closest('input,button,a,select,textarea,#namenov,#kiesov,.kies,#klok,.kamer')||e.target.closest('.stijlknop'))return;if(e.clientX<innerWidth*0.2)prev();else next();});
+addEventListener('click',e=>{if(e.target.closest('input,button,a,select,textarea,#namenov,#kiesov,#bord,#onder,.kies,#klok,.kamer')||e.target.closest('.stijlknop'))return;if(e.clientX<innerWidth*0.2)prev();else next();});
 setTimeout(()=>document.getElementById('help').style.opacity=0,6000);
 show();
 }

@@ -32,7 +32,7 @@ function toon(){if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p 
  const k='vk-'+code+'-'+st.vraag;
  if(opslag.get(k)){m.innerHTML='<h1>Je antwoord is verstuurd.</h1><p class="big">Kijk naar het bord.</p><p class="t">Wacht op de volgende vraag.</p>';return;}
  if(st.type==='reflectie')return reflectie(k);
- m.innerHTML='<p class="t">Vraag '+(st.vraag+1)+'</p><h1>'+st.tekst+'</h1>'+st.opties.map((o,i)=>'<button data-i="'+i+'">'+o+'</button>').join('')+'<div class="anon">Anoniem: niemand ziet wat jij kiest.</div>';
+ m.innerHTML='<p class="t">'+(st.label||('Vraag '+(st.vraag+1)))+'</p><h1>'+st.tekst+'</h1>'+st.opties.map((o,i)=>'<button data-i="'+i+'">'+o+'</button>').join('')+'<div class="anon">Anoniem: niemand ziet wat jij kiest.</div>';
  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{m.querySelectorAll('button').forEach(x=>x.disabled=true);
   fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:st.vraag,a:+b.dataset.i})})
   .then(r=>{if(!r.ok)throw 0;opslag.set(k,'1');toon();}).catch(()=>{m.querySelectorAll('button').forEach(x=>x.disabled=false);alert('Versturen lukte niet. Probeer opnieuw.');});});}
