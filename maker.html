@@ -311,7 +311,7 @@ function pptxPaneel(p,d){
 function schuif(r){const j=sel+r;if(j<0||j>=les.dias.length)return;const a=les.dias;[a[sel],a[j]]=[a[j],a[sel]];sel=j;alles();opslaanLater()}
 function toonMenu(knop,waar){
   const oud=$('#menu');if(oud)oud.remove();
-  const m=h('div');m.id='menu';m.style.maxHeight='80vh';m.style.overflow='auto';let gr=null;const GN={basis:"Dia's",standaard:'Standaard (live, anoniem)',spel:'Spellen'};Object.entries(SJ).sort((a,b)=>['basis','standaard','spel'].indexOf(a[1].groep||'basis')-['basis','standaard','spel'].indexOf(b[1].groep||'basis')).forEach(([k,s])=>{const g=s.groep||'basis';if(g!==gr){gr=g;const kp=h('div','',GN[g]);kp.style.cssText='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--grey);padding:10px 12px 4px';m.appendChild(kp)}const b=h('button','',s.naam+(s.vorm?' · '+s.vorm:''));b.appendChild(h('small','',s.uit));b.onclick=()=>{les.dias.splice(waar,0,Object.assign({id:uid(),notities:''},s.maak()));sel=waar;m.remove();alles();opslaanLater()};m.appendChild(b)});
+  const m=h('div');m.id='menu';m.style.maxHeight='80vh';m.style.overflow='auto';let gr=null;const GN={basis:"Dia's",interactief:'Interactief',spel:'Spellen'};Object.entries(SJ).sort((a,b)=>['basis','interactief','spel'].indexOf(a[1].groep||'basis')-['basis','interactief','spel'].indexOf(b[1].groep||'basis')).forEach(([k,s])=>{const g=s.groep||'basis';if(g!==gr){gr=g;const kp=h('div','',GN[g]);kp.style.cssText='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--grey);padding:10px 12px 4px';m.appendChild(kp)}const b=h('button','',s.naam+(s.vorm?' · '+s.vorm:''));b.appendChild(h('small','',s.uit));b.onclick=()=>{les.dias.splice(waar,0,Object.assign({id:uid(),notities:''},s.maak()));sel=waar;m.remove();alles();opslaanLater()};m.appendChild(b)});
   document.body.appendChild(m);const r=knop.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-300)+'px';m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-10)+'px';
   setTimeout(()=>document.addEventListener('click',function z(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('click',z)}}),0);
 }
@@ -455,7 +455,7 @@ function pasThemaToe(st,d){const t=d.thema;if(!t)return;st.style.background=t.bg
 /* ---------- presenteren ---------- */
 const spel={aan:false,i:0,stap:0,st:null,timer:null};
 function spelStart(){spel.aan=true;spel.i=sel;spel.stap=0;$('#speler').classList.add('aan');toonDia();const e=document.documentElement;if(e.requestFullscreen)e.requestFullscreen().catch(()=>{})}
-function spelStop(){spel.aan=false;stopTimer();stopLive();$('#speler').classList.remove('aan');$('#notities').classList.remove('aan');if(document.fullscreenElement)document.exitFullscreen();sel=spel.i;alles()}
+function spelStop(){spel.aan=false;stopTimer();stopLive();liveOpruimen();$('#speler').classList.remove('aan');$('#notities').classList.remove('aan');if(document.fullscreenElement)document.exitFullscreen();sel=spel.i;alles()}
 function spelSchaal(){const s=Math.min(innerWidth/1280,innerHeight/720);spel.st.style.transform='translate('+((innerWidth-1280*s)/2)+'px,'+((innerHeight-720*s)/2)+'px) scale('+s+')'}
 function stappen(){return spel.st?[...spel.st.querySelectorAll('[data-s]')].sort((a,b)=>(+a.dataset.s||0)-(+b.dataset.s||0)):[]}
 function toonDia(terug){stopTimer();stopLive();const sp=$('#speler');sp.innerHTML='';const d=les.dias[spel.i];spel.st=teken(d,spel.i,'speel');sp.appendChild(spel.st);spelSchaal();
