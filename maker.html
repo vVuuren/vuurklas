@@ -87,7 +87,7 @@ button{cursor:pointer}
 .st:not(.speel) .bj,.gbw:has(.gbtrig.v) .bj{left:var(--l1);top:var(--t1);width:var(--w1);height:var(--h1);border-radius:0;font-size:0}
 .st:not(.speel) .bj.g,.gbw:has(.gbtrig.v) .bj.g{background:var(--blue);box-shadow:inset -1px 0 0 rgba(255,255,255,.5)}.st:not(.speel) .bj.x,.gbw:has(.gbtrig.v) .bj.x{background:var(--or);box-shadow:inset -1px 0 0 rgba(255,255,255,.5)}
 .gblab{position:absolute;top:236px;font-size:34px;font-weight:700}.gblab.b{left:0;color:var(--blue)}.gblab.o{right:28px;color:var(--or)}.gbzin{position:absolute;left:0;bottom:4px}
-.kleurrij{display:flex;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px;color:#5f6676;flex-wrap:wrap}.kleurrij .vakje{width:24px;height:24px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #c5cdda;cursor:pointer;padding:0}.kleurrij .vakje.aan{box-shadow:0 0 0 2px #16213a}.vakje.ho{background:var(--or)}.vakje.hb{background:var(--blue)}.vakje.hgr{background:#2e8540}.vakje.hrd{background:#c62828}.vakje.hpa{background:#7b3fb3}.vakje.geen{background:linear-gradient(135deg,#fff 45%,#c62828 45% 55%,#fff 55%)}
+.kleurrij{display:flex;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px;color:#5f6676;flex-wrap:wrap}.kleurrij .vakje{width:24px;height:24px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #c5cdda;cursor:pointer;padding:0}.kleurrij .vakje.aan{box-shadow:0 0 0 2px #16213a}.vakje.ho{background:var(--or)}.vakje.hb{background:var(--blue)}.vakje.hgr{background:#2e8540}.vakje.hrd{background:#c62828}.vakje.hpa{background:#7b3fb3}.vakje.geen{background:#16213a}
 .st .ho,.kk.ho,#ctx .ho{color:var(--or);font-weight:700}.st .hb,.kk.hb,#ctx .hb{color:var(--blue);font-weight:700}.st .hgr,.kk.hgr,#ctx .hgr{color:#2e8540;font-weight:700}.st .hrd,.kk.hrd,#ctx .hrd{color:#c62828;font-weight:700}.st .hpa,.kk.hpa,#ctx .hpa{color:#7b3fb3;font-weight:700}.st.donker .hb{color:#8fb6ff}.st.donker .ho{color:#ffa463}.st.donker .hgr{color:#7ed492}.st.donker .hrd{color:#ff8a80}.st.donker .hpa{color:#c9a3f0}
 .st .kop{font-size:24px;color:var(--grey);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .st .wit{white-space:pre-wrap}
@@ -249,7 +249,7 @@ function opmaak(st){const re=new RegExp(KL_RE.source,'g');const w=document.creat
 /* knopjes: selecteer tekst in een veld, klik een kleur */
 let PEN='';
 function kleurKnoppen(){const r=h('div','kleurrij');r.appendChild(h('span','','Tekstkleur'));
-  [...KLEUREN.map(([k,kl,n])=>[n,kl]),['Geen kleur','']].forEach(([n,kl])=>{const b=h('button','vakje '+(kl||'geen')+(PEN===kl&&kl?' aan':''));b.title=n;b.setAttribute('aria-label',n);
+  [...KLEUREN.map(([k,kl,n])=>[n,kl]),['Geen kleur','']].forEach(([n,kl])=>{const b=h('button','vakje '+(kl||'geen')+(PEN===kl&&kl?' aan':''));b.title=kl?n:'Zwart (geen kleur)';b.setAttribute('aria-label',b.title);
     b.onmousedown=e=>e.preventDefault();
     b.onclick=()=>{const f=document.activeElement;
       if(f&&f.isContentEditable&&f.classList.contains('bew')&&!getSelection().isCollapsed){kleurSel(f,kl);return}
@@ -323,7 +323,7 @@ function sleepbaar(st,d){
     g.onpointerdown=e=>start(e,'m');r.onpointerdown=e=>start(e,'r')});
 }
 /* geldbalk: losse briefjes (concreet) schuiven bij klik 1 in één balk (model) */
-function euro(n){return '€ '+(+n||0).toLocaleString('nl-NL',{maximumFractionDigits:2})}
+function euro(n){return '€'+(+n||0).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function tekenGeldbalk(vak,d){const G=Math.max(0,+d.geleend||0),X=Math.max(0,+d.meer||0),n=Math.max(1,Math.min(24,Math.round(+d.delen||12)));
   const w=h('div','gbw');const trig=h('div','gbtrig');trig.dataset.s='1';w.appendChild(trig);
   const W=1096,tot=(G+X)||1,rows=Math.ceil(n/6),bh=Math.min(86,Math.floor(300/rows)-14),xr=Math.ceil(n/3),xh=Math.min(62,Math.floor(320/xr)-8);
