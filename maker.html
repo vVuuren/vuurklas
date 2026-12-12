@@ -6,7 +6,8 @@
 <title>Vuurklas lesmaker</title>
 <script src="lib/jszip.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="lib/live.js?v=11"></script>
+<script src="lib/live.js?v=12"></script>
+<script src="lib/iconen.js?v=1"></script>
 <style>
 :root{--blue:#1f5fbf;--or:#e8590c;--ink:#16213a;--grey:#5f6676;--bg:#fff;--panel:#eef2f8;--panel2:#dfe6f1;--line:#d4dbe7}
 *{box-sizing:border-box;min-width:0}
@@ -87,6 +88,8 @@ button{cursor:pointer}
 .st:not(.speel) .bj,.gbw:has(.gbtrig.v) .bj{left:var(--l1);top:var(--t1);width:var(--w1);height:var(--h1);border-radius:0;font-size:0}
 .st:not(.speel) .bj.g,.gbw:has(.gbtrig.v) .bj.g{background:var(--blue);box-shadow:inset -1px 0 0 rgba(255,255,255,.5)}.st:not(.speel) .bj.x,.gbw:has(.gbtrig.v) .bj.x{background:var(--or);box-shadow:inset -1px 0 0 rgba(255,255,255,.5)}
 .gblab{position:absolute;top:236px;font-size:34px;font-weight:700}.gblab.b{left:0;color:var(--blue)}.gblab.o{right:28px;color:var(--or)}.gbzin{position:absolute;left:0;bottom:4px}
+.st .vrijvak.icoon svg{display:block}
+.ikover{position:fixed;inset:0;z-index:98;background:rgba(22,33,58,.45);display:flex;align-items:center;justify-content:center}.ikbox{background:#fff;border-radius:14px;padding:20px;max-width:640px;max-height:80vh;overflow:auto}.ikbox h2{margin:0 0 12px;font-size:20px}.ikgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.ik{width:60px;height:60px;padding:12px;border:1px solid #d4dbe7;border-radius:10px;background:#fff;color:#16213a;cursor:pointer}.ik:hover{background:#eef2f8}.iksluit{margin-top:14px;padding:6px 14px;border:1px solid #d4dbe7;border-radius:8px;background:#fff;cursor:pointer}
 .kleurrij{display:flex;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px;color:#5f6676;flex-wrap:wrap}.kleurrij .vakje{width:24px;height:24px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #c5cdda;cursor:pointer;padding:0}.kleurrij .vakje.aan{box-shadow:0 0 0 2px #16213a}.vakje.ho{background:var(--or)}.vakje.hb{background:var(--blue)}.vakje.hgr{background:#2e8540}.vakje.hrd{background:#c62828}.vakje.hpa{background:#7b3fb3}.vakje.geen{background:#16213a}
 .st .ho,.kk.ho,#ctx .ho{color:var(--or);font-weight:700}.st .hb,.kk.hb,#ctx .hb{color:var(--blue);font-weight:700}.st .hgr,.kk.hgr,#ctx .hgr{color:#2e8540;font-weight:700}.st .hrd,.kk.hrd,#ctx .hrd{color:#c62828;font-weight:700}.st .hpa,.kk.hpa,#ctx .hpa{color:#7b3fb3;font-weight:700}.st.donker .hb{color:#8fb6ff}.st.donker .ho{color:#ffa463}.st.donker .hgr{color:#7ed492}.st.donker .hrd{color:#ff8a80}.st.donker .hpa{color:#c9a3f0}
 .st .kop{font-size:24px;color:var(--grey);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
@@ -138,6 +141,7 @@ button{cursor:pointer}
     <label class="knop" title="Een PowerPoint (.pptx) inladen als nieuwe les">PowerPoint importeren<input type="file" id="fPptx" accept=".pptx"></label>
     <label class="knop">Bestand openen<input type="file" id="fOpen" accept=".vuurklas,.json"></label>
     <button id="bBewaar">Opslaan als bestand</button>
+    <button id="bExport" title="Eén .html-bestand dat werkt zonder de site (usb, mail, collega)">Exporteer als HTML</button>
     <button class="speel" id="bSpeel">Presenteren</button>
   </div>
   <div id="werk">
@@ -230,7 +234,11 @@ function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
     if(LIVE_TYPES.includes(d.type))tekenLiveVoorbeeld(st,d);
     opmaak(st);
   }
-  (Array.isArray(d.extra)?d.extra:[]).forEach((b,k)=>{const w=h('div','vrijvak');w.dataset.extra=k;Object.assign(w.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',fontSize:(b.sz||34)+'px'});if(b.vet)w.style.fontWeight='700';const t=h('div','vtxt',b.t||'');t.dataset.extraT=k;w.appendChild(t);if(d.type!=='pptx')opmaak(w);else opmaak(w);st.appendChild(w)});
+  (Array.isArray(d.extra)?d.extra:[]).forEach((b,k)=>{const w=h('div','vrijvak'+(b.kl?' '+b.kl:''));w.dataset.extra=k;Object.assign(w.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',fontSize:(b.sz||34)+'px'});
+    if(b.img){const im=h('img');im.src=b.img;im.alt='';im.draggable=false;im.style.cssText='width:100%;height:100%;object-fit:contain;pointer-events:none;display:block';w.appendChild(im);w.classList.add('beeld')}
+    else if(b.icoon){w.innerHTML=typeof icoonSvg==='function'?icoonSvg(b.icoon):'';w.classList.add('icoon','beeld');if(b.kl)w.style.color={ho:'var(--or)',hb:'var(--blue)',hgr:'#2e8540',hrd:'#c62828',hpa:'#7b3fb3'}[b.kl]||''}
+    else{if(b.vet)w.style.fontWeight='700';const t=h('div','vtxt',b.t||'');t.dataset.extraT=k;w.appendChild(t);opmaak(w)}
+    st.appendChild(w)});
   const S=STIJLEN[les.stijl];
   if(d.type!=='pptx'){if(S)zetStijl(st,S);else pasThemaToe(st,d)}
   if(d.type==='pptx'){if(!d.vrij)st.classList.add('pp');const m=(d.bgKleur||'').match(/\d+/g);if(m&&(+m[0]*.3+ +m[1]*.59+ +m[2]*.11)<110)st.classList.add('donker');if(S&&les.ookPptx)st.classList.toggle('donker',!!S.donker)}
@@ -295,7 +303,9 @@ function ctxMenu(e){const st=e.target.closest&&e.target.closest('#voorbeeld .st'
   const sc=st.getBoundingClientRect().width/1280,px=(e.clientX-st.getBoundingClientRect().left)/sc,py=(e.clientY-st.getBoundingClientRect().top)/sc;
   const vak=e.target.closest('.vrijvak');
   item('Tekstvak hier toevoegen',()=>{d.extra=d.extra||[];d.extra.push({x:Math.round(Math.min(px,1280-400)),y:Math.round(Math.min(py,720-80)),w:400,h:70,t:'Tekst',sz:34});verander();setTimeout(()=>{const n=$('#voorbeeld [data-extra-t="'+(d.extra.length-1)+'"]');if(n){n.focus();document.execCommand('selectAll')}},50)});
-  if(vak){const k=+vak.dataset.extra,b=d.extra[k];item('Tekst groter',()=>{b.sz=Math.min(80,(b.sz||34)+4);verander()});item('Tekst kleiner',()=>{b.sz=Math.max(16,(b.sz||34)-4);verander()});item(b.vet?'Niet vet':'Vet',()=>{b.vet=!b.vet;verander()});item('Tekstvak verwijderen',()=>{d.extra.splice(k,1);verander()},'c-rood')}
+  item('Afbeelding toevoegen…',()=>kiesBeeld(px,py));item('Icoon toevoegen…',()=>icoonKiezer(px,py));
+  if(vak&&vak.classList.contains('beeld')){const k=+vak.dataset.extra,b=d.extra[k];m.appendChild(h('hr'));if(b.icoon){KLEUREN.forEach(([kk,kl,n])=>item(n,()=>{b.kl=kl;verander()},'ck '+kl));item('Zwart',()=>{delete b.kl;verander()})}item(b.icoon?'Icoon verwijderen':'Afbeelding verwijderen',()=>{d.extra.splice(k,1);verander()},'c-rood')}
+  else if(vak){const k=+vak.dataset.extra,b=d.extra[k];item('Tekst groter',()=>{b.sz=Math.min(80,(b.sz||34)+4);verander()});item('Tekst kleiner',()=>{b.sz=Math.max(16,(b.sz||34)-4);verander()});item(b.vet?'Niet vet':'Vet',()=>{b.vet=!b.vet;verander()});item('Tekstvak verwijderen',()=>{d.extra.splice(k,1);verander()},'c-rood')}
   if(!el){m.style.left=Math.min(e.clientX,innerWidth-220)+'px';m.style.top=Math.min(e.clientY,innerHeight-260)+'px';document.body.appendChild(m);return}
   m.appendChild(h('hr'));
   if(d.type!=='pptx'||el.dataset.extraT!=null){KLEUREN.forEach(([k,kl,n])=>item(n,()=>kleurSel(el,kl),'ck '+kl));item('Geen kleur',()=>kleurSel(el,''));m.appendChild(h('hr'))}
@@ -334,6 +344,29 @@ function tekenGeldbalk(vak,d){const G=Math.max(0,+d.geleend||0),X=Math.max(0,+d.
   if(X>0){const lx=vv(h('div','gblab o',d.labX||'+ '+euro(X)),'labX');lx.dataset.s='2';lx.dataset.g='2';w.appendChild(lx)}
   if(d.zin){const z=vv(h('div','gbzin t34',d.zin),'zin');z.dataset.s='3';w.appendChild(z)}
   vak.appendChild(w)}
+/* ---------- afbeeldingen en iconen ---------- */
+function voegBeeldToe(url,px,py){const d=les.dias[sel];if(!d)return;const im=new Image();im.onload=async()=>{const klein=await verklein(url,url.startsWith('data:image/png')?'image/png':'image/jpeg');
+  const r=im.width/im.height,w=Math.round(Math.min(520,r>=1?520:300*r)),hh=Math.round(w/r);d.extra=Array.isArray(d.extra)?d.extra:[];
+  d.extra.push({img:klein,x:Math.round(px!=null?Math.min(px,1280-w):(1280-w)/2),y:Math.round(py!=null?Math.min(py,720-hh):Math.max(120,(720-hh)/2)),w,h:hh});verander();meld('Afbeelding toegevoegd')};im.src=url}
+function leesBestand(f,px,py){if(!f||!/^image\//.test(f.type)){meld('Dat is geen afbeelding');return}const fr=new FileReader();fr.onload=()=>voegBeeldToe(fr.result,px,py);fr.readAsDataURL(f)}
+function kiesBeeld(px,py){const i=h('input');i.type='file';i.accept='image/*';i.onchange=()=>leesBestand(i.files[0],px,py);i.click()}
+function icoonKiezer(px,py){if(typeof ICONEN==='undefined'){meld('Iconen niet geladen');return}const ov=h('div','ikover');const box=h('div','ikbox');box.appendChild(h('h2','','Icoon kiezen'));const g=h('div','ikgrid');
+  Object.keys(ICONEN).forEach(n=>{const b=h('button','ik');b.title=n;b.innerHTML=icoonSvg(n);b.onclick=()=>{const d=les.dias[sel];d.extra=Array.isArray(d.extra)?d.extra:[];d.extra.push({icoon:n,x:Math.round(px!=null?Math.min(px,1280-140):570),y:Math.round(py!=null?Math.min(py,720-140):290),w:140,h:140});ov.remove();verander()};g.appendChild(b)});
+  box.appendChild(g);const sl=h('button','iksluit','Sluiten');sl.onclick=()=>ov.remove();box.appendChild(sl);ov.appendChild(box);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.appendChild(ov)}
+document.addEventListener('paste',e=>{if(spel.aan)return;const t=e.target;if(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))return;const f=[...(e.clipboardData||{}).files||[]].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();leesBestand(f)}});
+function sleepDrop(){const v=$('#voorbeeld');if(!v)return;v.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+  v.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();const st=v.querySelector('.st'),r=st.getBoundingClientRect(),sc=r.width/1280;leesBestand(f,(e.clientX-r.left)/sc,(e.clientY-r.top)/sc)})}
+
+/* ---------- les exporteren als één los .html-bestand ---------- */
+async function exporteerHtml(){try{meld('Export wordt gemaakt…');const haal=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()});
+  let src=await haal('maker.html');const [qr,lv,ic]=await Promise.all([haal('lib/qrcode.js'),haal('lib/live.js'),haal('lib/iconen.js')]);
+  const inl=t=>'<script>'+t.replace(/<\/script/gi,'<\\/script')+'</'+'script>';
+  src=src.replace(/<script src="lib\/qrcode\.js[^"]*"><\/script>/,()=>inl(qr)).replace(/<script src="lib\/live\.js[^"]*"><\/script>/,()=>inl(lv)).replace(/<script src="lib\/iconen\.js[^"]*"><\/script>/,()=>inl(ic));
+  const uitleg='\n<!--\n  VUURKLAS-LES: '+(les.naam||'')+'\n  Dit is een losse les. Dubbelklik om te openen in je browser, kies Presenteren.\n  Aanpassen kan in de lesmaker zelf, of met je eigen AI: geef dit bestand aan je AI en vraag bijvoorbeeld\n  "Pas in het blok vuurklas-les de tekst van dia 3 aan naar ...". Alleen dat blok (JSON) hoeft te veranderen.\n  Velden: dias[] met type (titel, doelen, terugblik, uitleg, idwdjd, vraag, opdracht, geldbalk, terug, peiling, woordwolk, doelcheck, quiz, race, toren, kraak, eiland),\n  fase (Start, Uitleg, Samen, Zelf, Afsluiten), titel, items[] (regels), notities, minuten (timer).\n  Kleur in tekst: *woord* oranje, _woord_ blauw, {groen:woord}, {rood:woord}, {paars:woord}.\n-->\n';
+  const json=JSON.stringify({vuurklas:1,les},null,1).replace(/<\//g,'<\\/');
+  src=src.replace('<head>','<head>\n<base href="https://vvuuren.github.io/vuurklas/">').replace('</head>',uitleg+'<script type="application/json" id="vuurklas-les">\n'+json+'\n</'+'script>\n</head>');
+  const b=new Blob([src],{type:'text/html'});const a=h('a');a.href=URL.createObjectURL(b);a.download=(les.naam||'les').replace(/[\\/:*?"<>|]/g,'')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);meld('Losse les gedownload')}
+  catch(_){meld('Exporteren lukt alleen vanaf de site (vvuuren.github.io/vuurklas)')}}
 function cue(t,geen){const v=h('div','voet');const s=h('span',geen?'':'cue',t);if(!geen)s.dataset.kies='1';v.appendChild(s);return v}
 function klok(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
 function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -445,6 +478,7 @@ $('#lessenKnop').onclick=e=>{e.stopPropagation();const oud=$('#menu');if(oud){ou
   document.body.appendChild(m);const r=e.currentTarget.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+6)+'px';m.style.maxHeight='70vh';m.style.overflow='auto';
   setTimeout(()=>document.addEventListener('click',function z(ev){if(!m.contains(ev.target)&&document.body.contains(ev.target)){m.remove();document.removeEventListener('click',z)}}),0)};
 $('#bNieuw').onclick=async()=>{await bewaar();les=nieuweLes();alle.push(les);sel=0;await bewaar();alles()};
+$('#bExport').onclick=exporteerHtml;
 $('#bBewaar').onclick=()=>{const b=new Blob([JSON.stringify({vuurklas:1,les})],{type:'application/json'});const a=h('a');a.href=URL.createObjectURL(b);a.download=(les.naam||'les').replace(/[\\/:*?"<>|]/g,'')+'.vuurklas';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const l=j.les||j;if(!l.dias)throw 0;l.id=uid();les=l;alle.push(les);sel=0;await bewaar();alles();meld('Les geopend')}catch(_){meld('Dit is geen vuurklas-bestand')}};
 $('#fPptx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;meld('PowerPoint wordt ingelezen...');try{const l=await leesPptx(f);await bewaar();les=l;alle.push(les);sel=0;await bewaar();alles();meld(l.dias.length+" dia's ingeladen"+(l.herkend?', '+l.herkend+' herkend als vuurklas-dia':''));delete l.herkend}catch(err){console.error(err);meld('Inlezen lukte niet: '+(err.message||err))}};
@@ -622,7 +656,9 @@ function namenScherm(c){const b=$('#kdoos');b.innerHTML='';b.appendChild(h('h2',
 $('#kiezer').addEventListener('click',e=>{if(e.target.id==='kiezer')kiezerDicht()});
 
 /* ---------- start ---------- */
-(async()=>{await DB.open();alle=await DB.alle();alle.sort((a,b)=>b.gewijzigd-a.gewijzigd);les=alle[0];if(!les){les=nieuweLes();alle.push(les);await bewaar()}vulLessen();alles()})();
+(async()=>{try{await DB.open();alle=await DB.alle()}catch(_){DB.zet=async()=>{};DB.weg=async()=>{};alle=[]}
+  const ing=document.getElementById('vuurklas-les');if(ing){try{const j=JSON.parse(ing.textContent);const l=j.les||j;const oud=alle.find(x=>x.id===l.id);if(!oud||(l.gewijzigd||0)>(oud.gewijzigd||0)){alle=alle.filter(x=>x.id!==l.id);alle.push(l);await DB.zet(l)}alle.sort((a,b)=>b.gewijzigd-a.gewijzigd);les=alle.find(x=>x.id===l.id);sleepDrop();vulLessen();alles();return}catch(_){}}
+  alle.sort((a,b)=>b.gewijzigd-a.gewijzigd);les=alle[0];sleepDrop();if(!les){les=nieuweLes();alle.push(les);await bewaar()}vulLessen();alles()})();
 </script>
 </body>
 </html>
