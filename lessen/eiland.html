@@ -1666,13 +1666,13 @@ var qrcode = function() {
 <script>
 const $=id=>document.getElementById(id),stage=$('stage');
 const ZK=['#1f5fbf','#e8590c','#2b8a3e','#7048e8'],ZL=['A','B','C','D'];
-const VR=[
+let VR=[
 {t:'Iemand lacht mee als een klasgenoot wordt uitgescholden. Welke rol is dat?',o:['Pester','Meelacher','Verdediger','Buitenstaander'],g:1,n:'Meelachen geeft de pester publiek. Daardoor gaat het pesten door.'},
 {t:'Wat is het verschil tussen plagen en pesten?',o:['Pesten is altijd grappig','Bij pesten is het steeds dezelfde die het moet hebben','Plagen gebeurt alleen online','Er is geen verschil'],g:1,n:'Plagen: om en om, samen lachen. Pesten: steeds dezelfde, macht is ongelijk, het doet pijn.'},
 {t:'Je ziet pesten in de gang. Wat is een goede eerste stap?',o:['Filmen','Doorlopen','Hulp halen bij een docent','Meelachen'],g:2,n:'Hulp halen is geen klikken. Klikken is iemand in de problemen brengen, hulp halen is iemand eruit halen.'},
 {t:'Wie bepaalt of iets nog een grapje is?',o:['Degene die de grap maakt','De groep','Degene over wie het gaat','De docent'],g:2,n:'Als het voor de ander niet leuk is, is het geen grap meer.'},
 {t:'Welke rol kan pesten het snelst laten stoppen?',o:['Verdediger','Meeloper','Meelacher','Pester'],g:0,n:'Als omstanders de gepeste steunen, stopt pesten vaak snel (Salmivalli).'}];
-const TIJD=20,R=9.2;
+let TIJD=20,TITEL='Les tegen pesten';const R=9.2;try{const H=JSON.parse(decodeURIComponent(location.hash.slice(1))||'null');if(H&&H.v&&H.v.length){VR=H.v.map(q=>({t:q.t,o:q.o.slice(0,4),g:q.g||0,n:q.n||''}));if(H.t)TIJD=+H.t||20;if(H.titel)TITEL=H.titel}}catch(e){}
 /* ---------- 3D ---------- */
 const ren=new THREE.WebGLRenderer({canvas:$('c3d'),antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1)*1.2);ren.setSize(1280,720,false);
 ren.outputEncoding=THREE.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1729,7 +1729,7 @@ let fase='lobby',nr=-1,eind=0,telling=[0,0,0,0],score=[],verberg=false;
 function aantal(){return [...SPELERS.values()].length;}
 function tel(){const t=[0,0,0,0];SPELERS.forEach(p=>t[zoneVan(p.x,p.z)]++);return t;}
 function kop(){const k=$('kop');
- if(fase==='lobby')k.innerHTML='<span class="klein">Les tegen pesten</span>Loop naar je antwoord';
+ if(fase==='lobby')k.innerHTML='<span class="klein">'+TITEL+'</span>Loop naar je antwoord';
  else if(fase==='einde')k.innerHTML='<span class="klein">Klaar</span>Zo deed de klas het';
  else k.innerHTML='<span class="klein">Vraag '+(nr+1)+' van '+VR.length+'</span>'+VR[nr].t;}
 function paneel(){let h='';const n=aantal();

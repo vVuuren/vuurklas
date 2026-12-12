@@ -32,7 +32,7 @@ function start(){if(!/^[A-Z]{4}$/.test(code))return invoer(code?'Een code heeft 
 function luister(){if(es)es.close();es=new EventSource(DB+'/kamers/'+code+'/status.json');
  const op=e=>{fetch(DB+'/kamers/'+code+'/status.json').then(r=>r.json()).then(s=>{st=s;toon();});};
  es.addEventListener('put',op);es.addEventListener('patch',op);es.onerror=()=>{};}
-function toon(){if(st&&st.type==='eiland')return eiland();if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p class="big">Wacht tot de vraag op het bord komt.</p>';return;}
+function toon(){if(st&&st.type==='eiland')return eiland();if(st&&st.type==='quiz')return quiz();if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p class="big">Wacht tot de vraag op het bord komt.</p>';return;}
  const k='vk-'+code+'-'+st.vraag;
  if(opslag.get(k)){m.innerHTML='<h1>Je antwoord is verstuurd.</h1><p class="big">Kijk naar het bord.</p><p class="t">Wacht op de volgende vraag.</p>';return;}
  if(st.type==='reflectie')return reflectie(k);
@@ -46,7 +46,7 @@ function reflectie(k){const keus=st.items.map(()=>-1);
  m.innerHTML='<h1>'+st.tekst+'</h1>'+st.items.map((d,i)=>'<div class="item">'+(i+1)+'. '+d+'</div><div class="keus">'+st.opties.map((o,j)=>'<button data-i="'+i+'" data-j="'+j+'">'+o+'</button>').join('')+'</div>').join('')+'<button class="go" id="stuur" disabled>Versturen</button><div class="anon">Anoniem: niemand ziet wat jij kiest.</div>';
  const stuur=document.getElementById('stuur');
  m.querySelectorAll('.keus button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;keus[i]=+b.dataset.j;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('aan',x===b));stuur.disabled=keus.includes(-1);});
- stuur.onclick=()=>{stuur.disabled=true;fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:'r',a:keus})})
+ stuur.onclick=()=>{stuur.disabled=true;fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:typeof st.vraag==='string'?st.vraag:'r',a:keus})})
   .then(r=>{if(!r.ok)throw 0;opslag.set(k,'1');toon();}).catch(()=>{stuur.disabled=false;alert('Versturen lukte niet. Probeer opnieuw.');});};}
 
 /* ---------- 3D-eiland: telefoon als stuur ---------- */
@@ -83,5 +83,26 @@ function estap(nu){const dt=Math.min(.05,(nu-vorigE)/1000);vorigE=nu;
   g.beginPath();g.arc(c+doelX*k,c+doelZ*k,10,0,7);g.strokeStyle=ik.k;g.lineWidth=3;g.stroke();
   g.beginPath();g.arc(c+ik.x*k,c+ik.z*k,24,0,7);g.fillStyle=ik.k;g.fill();g.lineWidth=6;g.strokeStyle='#fff';g.stroke();}
  requestAnimationFrame(estap);}
+/* ---------- quiz (tegen elkaar) ---------- */
+const VIES=/kanker|tering|tyfus|hoer|kut|lul|homo|mongool|debiel|flikker|neuk|fuck|bitch|kech|nigg|n[i1]k|sukkel|pik|piemel|tiet|sex|seks|hitler|nazi/i;
+let qik=null,qt0=0,qvraag=null;
+function qspeler(){const kk='vk-ik-'+code;if(!qik){try{qik=JSON.parse(sessionStorage.getItem(kk));}catch(e){}}
+ if(!qik){qik={id:'s'+Math.random().toString(36).slice(2,10),n:BN1[Math.floor(Math.random()*BN1.length)]+' '+BN2[Math.floor(Math.random()*BN2.length)],k:EKL[Math.floor(Math.random()*EKL.length)],x:0,z:0};}
+ try{sessionStorage.setItem(kk,JSON.stringify(qik));}catch(e){}return qik;}
+function qmeld(){fetch(DB+'/kamers/'+code+'/spelers/'+qik.id+'.json',{method:'PUT',body:JSON.stringify({n:qik.n,k:qik.k})}).catch(()=>{});}
+function quiz(){const p=qspeler();
+ if(st.namen==='zelf'&&!p.zelf){m.innerHTML='<h1>Kies een naam</h1><p class="t">Alleen je voornaam of een bijnaam. Geen achternaam.</p><input id="nm" maxlength="16" autocomplete="off" style="text-transform:none;letter-spacing:0;font-size:30px"><button class="go" id="ok">Meedoen</button><p class="t" id="f"></p>';
+  const nm=document.getElementById('nm');nm.focus();document.getElementById('ok').onclick=()=>{const n=nm.value.replace(/\s+/g,' ').trim();if(n.length<2){document.getElementById('f').textContent='Typ minstens 2 letters.';return;}if(VIES.test(n)){document.getElementById('f').textContent='Kies een andere naam.';return;}p.n=n;p.zelf=1;try{sessionStorage.setItem('vk-ik-'+code,JSON.stringify(p));}catch(e){}qmeld();quiz();};nm.onkeydown=e=>{if(e.key==='Enter')document.getElementById('ok').click();};return;}
+ if(!p.gemeld){p.gemeld=1;qmeld();}
+ const wie='<div class="wie"><i style="background:'+p.k+'"></i>'+p.n+'</div>';const mijn=st.punten&&st.punten[p.id];
+ if(st.fase==='lobby'){m.innerHTML=wie+'<h1>Je doet mee!</h1><p class="big">Wacht tot de quiz begint.</p>';return;}
+ if(st.fase==='vraag'){const k='vk-'+code+'-'+st.vraag;if(qvraag!==st.vraag){qvraag=st.vraag;qt0=performance.now();}
+  if(opslag.get(k)!=null){m.innerHTML=wie+'<h1>Antwoord verstuurd.</h1><p class="big">Kijk naar het bord.</p>';return;}
+  m.innerHTML=wie+'<p class="t">Vraag '+(st.nr+1)+' van '+st.aantal+'</p><h1 style="font-size:26px">'+st.tekst+'</h1>'+st.opties.map((o,i)=>'<button data-i="'+i+'" style="background:'+EZK[i]+';color:#fff"><b>'+EZL[i]+'</b>&nbsp; '+o+'</button>').join('');
+  m.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const ms=Math.round(performance.now()-qt0);m.querySelectorAll('button').forEach(x=>x.disabled=true);const a=+b.dataset.i;
+   fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:st.vraag,a:st.optI?st.optI[a]:a,i:a,id:p.id,ms})}).then(r=>{if(!r.ok)throw 0;opslag.set(k,String(a));toon();}).catch(()=>{m.querySelectorAll('button').forEach(x=>x.disabled=false);alert('Versturen lukte niet. Probeer opnieuw.');});});return;}
+ if(st.fase==='uitslag'){const k='vk-'+code+'-'+st.vraag,mijnA=opslag.get(k);const goed=mijnA!=null&&+mijnA===st.goed;
+  m.innerHTML=wie+'<p class="melding" style="color:'+(goed?'#2b8a3e':'#e8590c')+'">'+(mijnA==null?'Te laat!':goed?'Goed!':'Helaas.')+'</p><p class="big">Goed antwoord: '+EZL[st.goed]+'. '+st.opties[st.goed]+'</p>'+(st.uitleg?'<p class="t">'+st.uitleg+'</p>':'')+(mijn?'<p class="big">'+mijn.p+' punten · plek '+mijn.r+'</p>':'');return;}
+ m.innerHTML=wie+'<h1>Klaar!</h1>'+(mijn?'<p class="big">Jij werd '+mijn.r+'e met '+mijn.p+' punten.</p>':'<p class="big">Kijk naar het bord.</p>');}
 start();
 </script></html>

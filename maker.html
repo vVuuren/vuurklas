@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vuurklas lesmaker</title>
 <script src="lib/jszip.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/live.js"></script>
 <style>
 :root{--blue:#1f5fbf;--or:#e8590c;--ink:#16213a;--grey:#5f6676;--bg:#fff;--panel:#eef2f8;--panel2:#dfe6f1;--line:#d4dbe7}
 *{box-sizing:border-box;min-width:0}
@@ -173,6 +175,7 @@ const SJ={
   opdracht:{naam:'Opdracht met timer',uit:'Wat, hoe en tijd blijven in beeld',maak:()=>({type:'opdracht',fase:'Zelf',titel:'Aan de slag',wat:'Maak opdracht 1 t/m 5',hoe:'Alleen, in stilte',minuten:10,schrijf:false})},
   terug:{naam:'Terug naar de leerdoelen',uit:'Reflectie aan het eind, haalt je leerdoelen vanzelf op',maak:()=>({type:'terug',fase:'Afsluiten',titel:'Terug naar de leerdoelen'})}
 };
+Object.assign(SJ,LIVE_SJ);
 function nieuweLes(){return{id:uid(),naam:'Nieuwe les',gewijzigd:Date.now(),dias:['titel','doelen','uitleg','opdracht','terug'].map(t=>Object.assign({id:uid(),notities:''},SJ[t].maak()))}}
 
 /* ---------- toestand ---------- */
@@ -204,6 +207,7 @@ function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
       case 'opdracht':{const w=h('div','opd');[['Wat',d.wat],['Hoe',d.hoe]].forEach(([k,t])=>{const p=h('div','pan');p.appendChild(h('div','kop',k));p.appendChild(h('div','t34 wit',t||''));w.appendChild(p)});const tp=h('div','pan tijd');tp.appendChild(h('div','kop','Tijd'));tp.appendChild(h('div','getal',fmt((d.minuten||0)*60)));tp.appendChild(h('div','t24',modus==='speel'?'Klik om te starten':'min'));tp.dataset.timer='1';w.appendChild(tp);vak.appendChild(w);if(d.schrijf)st.appendChild(cue('Schrijf op',true));break}
     }
     if(vak.childNodes.length)st.appendChild(vak);
+    if(LIVE_TYPES.includes(d.type))tekenLiveVoorbeeld(st,d);
   }
   const S=STIJLEN[les.stijl];
   if(d.type!=='pptx'){if(S)zetStijl(st,S);else pasThemaToe(st,d)}
@@ -284,9 +288,10 @@ function tekenPaneel(){
     case 'terugblik':veld(p,'Titel',d,'titel');veld(p,'Vragen (één per regel)',d,'items','lijst');veld(p,'Antwoorden (zelfde volgorde, verschijnen per klik)',d,'antwoorden','lijst');vink(p,'Toon "Ik wijs willekeurig iemand aan"',d,'cue',true);break;
     case 'opdracht':veld(p,'Titel',d,'titel');veld(p,'Wat',d,'wat','lang');veld(p,'Hoe',d,'hoe','lang');vink(p,'Toon "Schrijf op"',d,'schrijf',false);break;
     case 'pptx':pptxPaneel(p,d);break;
+    default:if(LIVE_TYPES.includes(d.type))livePaneel(p,d);
   }
   if(d.orig){const tb=h('button','','Terug naar PowerPoint-versie');tb.style.cssText='margin-top:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px';tb.onclick=()=>{les.dias[sel]=d.orig;alles();opslaanLater()};p.appendChild(tb)}
-  veld(p,d.type==='opdracht'?'Minuten (timer)':'Timer in minuten (0 = geen timer)',d,'minuten','getal');
+  if(!LIVE_TYPES.includes(d.type))veld(p,d.type==='opdracht'?'Minuten (timer)':'Timer in minuten (0 = geen timer)',d,'minuten','getal');
   veld(p,'Notities voor jezelf (N tijdens presenteren)',d,'notities','lang','Alleen steekwoorden en antwoorden.');
   const r=h('div','rij');
   [['Omhoog',()=>schuif(-1)],['Omlaag',()=>schuif(1)],['Dupliceren',()=>{const c=JSON.parse(JSON.stringify(d));c.id=uid();les.dias.splice(sel+1,0,c);sel++;alles();opslaanLater()}],['Dia erna',e=>toonMenu(e.target,sel+1)],['Verwijderen',()=>{if(!confirm('Deze dia verwijderen?'))return;les.dias.splice(sel,1);sel=Math.max(0,sel-1);alles();opslaanLater()}]].forEach(([t,f],k)=>{const b=h('button',k===4?'weg':'',t);b.onclick=f;r.appendChild(b)});
@@ -306,7 +311,7 @@ function pptxPaneel(p,d){
 function schuif(r){const j=sel+r;if(j<0||j>=les.dias.length)return;const a=les.dias;[a[sel],a[j]]=[a[j],a[sel]];sel=j;alles();opslaanLater()}
 function toonMenu(knop,waar){
   const oud=$('#menu');if(oud)oud.remove();
-  const m=h('div');m.id='menu';Object.entries(SJ).forEach(([k,s])=>{const b=h('button','',s.naam);b.appendChild(h('small','',s.uit));b.onclick=()=>{les.dias.splice(waar,0,Object.assign({id:uid(),notities:''},s.maak()));sel=waar;m.remove();alles();opslaanLater()};m.appendChild(b)});
+  const m=h('div');m.id='menu';m.style.maxHeight='80vh';m.style.overflow='auto';let gr=null;const GN={basis:"Dia's",standaard:'Standaard (live, anoniem)',spel:'Spellen'};Object.entries(SJ).sort((a,b)=>['basis','standaard','spel'].indexOf(a[1].groep||'basis')-['basis','standaard','spel'].indexOf(b[1].groep||'basis')).forEach(([k,s])=>{const g=s.groep||'basis';if(g!==gr){gr=g;const kp=h('div','',GN[g]);kp.style.cssText='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--grey);padding:10px 12px 4px';m.appendChild(kp)}const b=h('button','',s.naam+(s.vorm?' · '+s.vorm:''));b.appendChild(h('small','',s.uit));b.onclick=()=>{les.dias.splice(waar,0,Object.assign({id:uid(),notities:''},s.maak()));sel=waar;m.remove();alles();opslaanLater()};m.appendChild(b)});
   document.body.appendChild(m);const r=knop.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-300)+'px';m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-10)+'px';
   setTimeout(()=>document.addEventListener('click',function z(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('click',z)}}),0);
 }
@@ -450,15 +455,15 @@ function pasThemaToe(st,d){const t=d.thema;if(!t)return;st.style.background=t.bg
 /* ---------- presenteren ---------- */
 const spel={aan:false,i:0,stap:0,st:null,timer:null};
 function spelStart(){spel.aan=true;spel.i=sel;spel.stap=0;$('#speler').classList.add('aan');toonDia();const e=document.documentElement;if(e.requestFullscreen)e.requestFullscreen().catch(()=>{})}
-function spelStop(){spel.aan=false;stopTimer();$('#speler').classList.remove('aan');$('#notities').classList.remove('aan');if(document.fullscreenElement)document.exitFullscreen();sel=spel.i;alles()}
+function spelStop(){spel.aan=false;stopTimer();stopLive();$('#speler').classList.remove('aan');$('#notities').classList.remove('aan');if(document.fullscreenElement)document.exitFullscreen();sel=spel.i;alles()}
 function spelSchaal(){const s=Math.min(innerWidth/1280,innerHeight/720);spel.st.style.transform='translate('+((innerWidth-1280*s)/2)+'px,'+((innerHeight-720*s)/2)+'px) scale('+s+')'}
 function stappen(){return spel.st?[...spel.st.querySelectorAll('[data-s]')].sort((a,b)=>(+a.dataset.s||0)-(+b.dataset.s||0)):[]}
-function toonDia(terug){stopTimer();const sp=$('#speler');sp.innerHTML='';const d=les.dias[spel.i];spel.st=teken(d,spel.i,'speel');sp.appendChild(spel.st);spelSchaal();
+function toonDia(terug){stopTimer();stopLive();const sp=$('#speler');sp.innerHTML='';const d=les.dias[spel.i];spel.st=teken(d,spel.i,'speel');sp.appendChild(spel.st);spelSchaal();
   const s=stappen();spel.stap=terug?s.length:0;s.forEach((e,k)=>e.classList.toggle('v',k<spel.stap));
   spel.st.querySelectorAll('[data-timer]').forEach(t=>t.addEventListener('click',ev=>{ev.stopPropagation();wisselTimer()}));
   spel.st.querySelectorAll('[data-kies]').forEach(t=>t.addEventListener('click',ev=>{ev.stopPropagation();kiezerOpen()}));
-  spel.rest=(d.minuten||0)*60;$('#notities').textContent=d.notities||'(geen notities)';}
-function verder(){const s=stappen();if(spel.stap<s.length){const g=s[spel.stap].dataset.g;do{s[spel.stap++].classList.add('v')}while(g&&spel.stap<s.length&&s[spel.stap].dataset.g===g);return}if(spel.i<les.dias.length-1){spel.i++;toonDia()}}
+  if(LIVE_TYPES.includes(d.type))startLive(spel.st,d);spel.rest=(d.minuten||0)*60;$('#notities').textContent=d.notities||'(geen notities)';}
+function verder(){if(liveVerder())return;const s=stappen();if(spel.stap<s.length){const g=s[spel.stap].dataset.g;do{s[spel.stap++].classList.add('v')}while(g&&spel.stap<s.length&&s[spel.stap].dataset.g===g);return}if(spel.i<les.dias.length-1){spel.i++;toonDia()}}
 function vorige(){const s=stappen();if(spel.stap>0){const g=s[spel.stap-1].dataset.g;do{s[--spel.stap].classList.remove('v')}while(g&&spel.stap>0&&s[spel.stap-1].dataset.g===g);return}if(spel.i>0){spel.i--;toonDia(true)}}
 function zetTijd(){if(!spel.st)return;spel.st.querySelectorAll('[data-timer]').forEach(t=>{const g=t.querySelector('.getal')||t;g.textContent=spel.rest>0?fmt(spel.rest):'Tijd is om';t.classList.toggle('klaar',spel.rest<=0);const o=t.querySelector('.t24');if(o)o.textContent=spel.timer?'Klik = pauze':spel.rest>0?'Klik om te starten':''})}
 function wisselTimer(){if(!les.dias[spel.i].minuten)return;if(spel.timer){stopTimer();zetTijd();return}if(spel.rest<=0)spel.rest=les.dias[spel.i].minuten*60;const eind=Date.now()+spel.rest*1000;spel.timer=setInterval(()=>{spel.rest=(eind-Date.now())/1000;if(spel.rest<=0){spel.rest=0;stopTimer()}zetTijd()},250);zetTijd()}
