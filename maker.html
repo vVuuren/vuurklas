@@ -202,7 +202,7 @@ function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
       case 'terug':{const dl=(les.dias.find(x=>x.type==='doelen')||{items:[]}).items.filter(Boolean);const s=h('div','stapel');dl.forEach((t,k)=>{const p=h('div','pan');p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34',t));s.appendChild(p)});if(!dl.length)s.appendChild(h('div','pan t24','Voeg een dia Leerdoelen toe, dan komen ze hier vanzelf.'));vak.appendChild(s);const v=h('div','voet');v.appendChild(h('span','','Kies voor jezelf: snap ik, bijna of nog niet?'));st.appendChild(v);break}
       case 'uitleg':{const heeftR=(d.rechts||'').trim();const w=h('div',heeftR?'twee':'');w.style.height='100%';const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=stap(h('div','pan'),d.perKlik);p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34 wit',t));s.appendChild(p)});w.appendChild(s);if(heeftR){const r=stap(h('div','pan t34 wit',d.rechts),d.perKlik);r.style.display='flex';r.style.alignItems='center';w.appendChild(r)}vak.appendChild(w);break}
       case 'idwdjd':{const w=h('div','drie');[['Ik doe',d.ik],['Wij doen',d.wij],['Jij doet',d.jij]].forEach(([k,t],n)=>{const p=n?stap(h('div','pan'),true):h('div','pan');p.appendChild(h('div','kop',k));p.appendChild(h('div','t34 wit',t||''));w.appendChild(p)});vak.appendChild(w);break}
-      case 'vraag':{const p=h('div','pan t34 wit',d.antwoord||'');p.dataset.s='1';p.style.height='100%';if(d.antwoord)vak.appendChild(p);if(d.cue)st.appendChild(cue('Ik wijs willekeurig iemand aan'));break}
+      case 'vraag':{const p=h('div','pan t34 wit',d.antwoord||'');p.dataset.s='1';p.style.height='100%';if(d.antwoord)vak.appendChild(p);if(d.cue||d.schrijf){const v=h('div','voet');if(d.schrijf)v.appendChild(h('span','','Schrijf op'));if(d.cue){const s=h('span','cue','Ik wijs willekeurig iemand aan');s.dataset.kies='1';v.appendChild(s)}st.appendChild(v)}break}
       case 'terugblik':{const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=h('div','pan');p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34 wit',t));const a=(d.antwoorden||[])[k];if(a){const an=h('div','t34',a);an.style.marginLeft='auto';an.style.color='var(--blue)';an.dataset.s='1';p.appendChild(an)}s.appendChild(p)});vak.appendChild(s);if(d.cue)st.appendChild(cue('Ik wijs willekeurig iemand aan'));break}
       case 'opdracht':{const w=h('div','opd');[['Wat',d.wat],['Hoe',d.hoe]].forEach(([k,t])=>{const p=h('div','pan');p.appendChild(h('div','kop',k));p.appendChild(h('div','t34 wit',t||''));w.appendChild(p)});const tp=h('div','pan tijd');tp.appendChild(h('div','kop','Tijd'));tp.appendChild(h('div','getal',fmt((d.minuten||0)*60)));tp.appendChild(h('div','t24',modus==='speel'?'':'min'));tp.dataset.timer='1';w.appendChild(tp);vak.appendChild(w);if(d.schrijf)st.appendChild(cue('Schrijf op',true));break}
     }
@@ -233,7 +233,7 @@ function tekenPptx(st,d){
     if(e.fill)el.style.background=S&&lumi(e.fill)!==null?(donkerVlak?S.acc:S.panel):e.fill;
     if(e.lijn)el.style.boxShadow='inset 0 0 0 '+Math.max(1,e.lijnW||1)+'px '+e.lijn;
     if(e.rond)el.style.borderRadius=e.rond;
-    if(e.img){const im=h('img');im.src=e.img;im.alt='';el.appendChild(im)}
+    if(e.img){const im=h('img');im.src=e.img;im.alt='';if(e.passend)im.style.objectFit='contain';el.appendChild(im)}
     if(e.tabel){const t=h('table');e.tabel.forEach(r=>{const tr=h('tr');r.forEach(c=>{const td=h('td','',c.t);if(c.fill)td.style.background=c.fill;td.style.fontSize=(c.sz||e.tsz||18)+'px';if(c.b)td.style.fontWeight='700';tr.appendChild(td)});t.appendChild(tr)});el.appendChild(t)}
     if(e.paras){
       Object.assign(el.style,{padding:(e.pad||[7,10,7,10]).map(v=>v+'px').join(' '),justifyContent:e.anker==='ctr'?'center':e.anker==='b'?'flex-end':'flex-start'});
@@ -284,7 +284,7 @@ function tekenPaneel(){
     case 'terug':veld(p,'Titel',d,'titel');p.appendChild(h('div','uitleg','De leerdoelen komen vanzelf van je dia Leerdoelen.'));break;
     case 'uitleg':veld(p,'Titel',d,'titel');veld(p,'Stappen (één per regel)',d,'items','lijst');veld(p,'Rechterkant (voorbeeld, som of model, mag leeg)',d,'rechts','lang');vink(p,'Elke stap pas na een klik tonen',d,'perKlik',true);break;
     case 'idwdjd':veld(p,'Titel',d,'titel');veld(p,'Ik doe (voordoen)',d,'ik','lang');veld(p,'Wij doen (samen)',d,'wij','lang');veld(p,'Jij doet (zelf)',d,'jij','lang');p.appendChild(h('div','uitleg','Wij doen en Jij doet verschijnen per klik.'));break;
-    case 'vraag':veld(p,'Vraag',d,'titel','lang');veld(p,'Antwoord (verschijnt na een klik)',d,'antwoord','lang');vink(p,'Toon "Ik wijs willekeurig iemand aan"',d,'cue',true);break;
+    case 'vraag':veld(p,'Vraag',d,'titel','lang');veld(p,'Antwoord (verschijnt na een klik)',d,'antwoord','lang');vink(p,'Toon "Schrijf op"',d,'schrijf',false);vink(p,'Toon "Ik wijs willekeurig iemand aan"',d,'cue',true);break;
     case 'terugblik':veld(p,'Titel',d,'titel');veld(p,'Vragen (één per regel)',d,'items','lijst');veld(p,'Antwoorden (zelfde volgorde, verschijnen per klik)',d,'antwoorden','lijst');vink(p,'Toon "Ik wijs willekeurig iemand aan"',d,'cue',true);break;
     case 'opdracht':veld(p,'Titel',d,'titel');veld(p,'Wat',d,'wat','lang');veld(p,'Hoe',d,'hoe','lang');vink(p,'Toon "Schrijf op"',d,'schrijf',false);break;
     case 'pptx':pptxPaneel(p,d);break;
