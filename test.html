@@ -1,0 +1,21 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuurklas verbindingstest</title>
+<style>body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;margin:0;color:#16213a;background:#f6f8fc;font-size:19px}main{max-width:720px;margin:40px auto;padding:0 20px}h1{font-size:36px;margin:0 0 6px}p{color:#5f6676}.rij{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:16px 20px;margin:12px 0;box-shadow:0 0 0 1px #dfe5ef}.st{margin-left:auto;font-weight:700}.ok{color:#2e8540}.nee{color:#c62828}.bezig{color:#5f6676}input{font:inherit;width:100%;padding:10px 12px;border:1px solid #dfe5ef;border-radius:10px;box-sizing:border-box}button{font:inherit;font-weight:700;background:#e8590c;color:#fff;border:0;border-radius:10px;padding:12px 22px;margin-top:14px;cursor:pointer}</style></head><body><main>
+<h1>Verbindingstest</h1><p>Open deze pagina op school, op de schoolwifi. Hij kijkt of de live-functies daar werken. Er wordt niets opgeslagen.</p>
+<label>Adres van de Cloudflare-test (eindigt op .workers.dev)</label><input id="cf" placeholder="https://vuurklas-test.jouwnaam.workers.dev">
+<button id="go">Test starten</button>
+<div id="uit"></div>
+<p id="sam"></p>
+</main><script>
+const FB='https://vuurklas-b9b6c-default-rtdb.europe-west1.firebasedatabase.app';
+const cf=document.getElementById('cf');cf.value=new URLSearchParams(location.search).get('cf')||localStorage.getItem('vuurklas-cftest')||'';
+function rij(n){const r=document.createElement('div');r.className='rij';r.innerHTML='<span>'+n+'</span><span class="st bezig">bezig…</span>';document.getElementById('uit').appendChild(r);return(ok,t)=>{const s=r.querySelector('.st');s.className='st '+(ok?'ok':'nee');s.textContent=t||(ok?'werkt':'geblokkeerd');return ok}}
+const tijd=(p,ms=8000)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n('tijd'),ms))]);
+async function test(){document.getElementById('uit').innerHTML='';const u=cf.value.trim().replace(/\/$/,'');localStorage.setItem('vuurklas-cftest',u);const res={};
+  let z=rij('Firebase (nu in gebruik): ophalen');try{const r=await tijd(fetch(FB+'/.json?shallow=true'));res.fb=z(r.status<500)}catch(_){res.fb=z(false)}
+  z=rij('Firebase: live meeluisteren');try{res.fbs=z(await tijd(new Promise((ok,n)=>{const e=new EventSource(FB+'/kamers/TEST.json');e.onopen=()=>{e.close();ok(true)};e.onerror=()=>{e.close();n()}})))}catch(_){res.fbs=z(false)}
+  if(!u){rij('Cloudflare')(false,'vul eerst het adres in');return}
+  z=rij('Cloudflare: ophalen');try{const r=await tijd(fetch(u));const j=await r.json();res.cf=z(!!j.ok)}catch(_){res.cf=z(false)}
+  z=rij('Cloudflare: live verbinding (WebSocket)');try{res.cfw=z(await tijd(new Promise((ok,n)=>{const w=new WebSocket(u.replace(/^http/,'ws'));w.onopen=()=>w.send('hoi');w.onmessage=e=>{w.close();e.data==='echo:hoi'?ok(true):n()};w.onerror=()=>n()})))}catch(_){res.cfw=z(false)}
+  document.getElementById('sam').textContent=(res.cf&&res.cfw)?'Cloudflare werkt hier. Overstappen kan.':(res.fb&&res.fbs)?'Cloudflare werkt hier niet, Firebase wel. Blijf voorlopig bij Firebase.':'Allebei lukt niet op dit netwerk. Probeer 4G of de VPN.'}
+document.getElementById('go').onclick=test;
+</script></body></html>
