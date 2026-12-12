@@ -32,8 +32,10 @@ function start(){if(!/^[A-Z]{4}$/.test(code))return invoer(code?'Een code heeft 
 function luister(){if(es)es.close();es=new EventSource(DB+'/kamers/'+code+'/status.json');
  const op=e=>{fetch(DB+'/kamers/'+code+'/status.json').then(r=>r.json()).then(s=>{st=s;toon();});};
  es.addEventListener('put',op);es.addEventListener('patch',op);es.onerror=()=>{};}
+function getalVan(s){s=String(s==null?'':s).replace(/[^0-9,.\-]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s);}
+const GETALVAK='<input id="gv" inputmode="decimal" autocomplete="off" placeholder="Je antwoord" style="text-transform:none;letter-spacing:0"><button class="go" id="gok">Versturen</button><p class="t" id="gf"></p>';
 function naamEerst(){if(st&&st.namen==='zelf'){const p=qspeler();if(!p.zelf){naamForm(p,toon);return true}}return false}
-function toon(){if(st&&st.type==='eiland')return eiland();if(st&&st.type==='quiz')return quiz();if(st&&st.type==='kraak')return kraak();if(naamEerst())return;if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p class="big">Wacht tot de vraag op het bord komt.</p>';return;}
+function toon(){if(st&&st.type==='eiland')return eiland();if(st&&st.type==='quiz')return quiz();if(st&&st.type==='kraak')return kraak();if(naamEerst())return;if(st&&st.type==='open')return open_();if(!st||st.vraag==null){m.innerHTML='<h1>Je bent binnen.</h1><p class="big">Wacht tot de vraag op het bord komt.</p>';return;}
  const k='vk-'+code+'-'+st.vraag;
  if(opslag.get(k)){m.innerHTML='<h1>Je antwoord is verstuurd.</h1><p class="big">Kijk naar het bord.</p><p class="t">Wacht op de volgende vraag.</p>';return;}
  if(st.type==='reflectie')return reflectie(k);
@@ -102,11 +104,14 @@ function quiz(){const p=qspeler();
  if(st.fase==='lobby'){m.innerHTML=wie+'<h1>Je doet mee!</h1><p class="big">Wacht tot de quiz begint.</p>';return;}
  if(st.fase==='vraag'){const k='vk-'+code+'-'+st.vraag;if(qvraag!==st.vraag){qvraag=st.vraag;qt0=performance.now();}
   if(opslag.get(k)!=null){m.innerHTML=wie+'<h1>Antwoord verstuurd.</h1><p class="big">Kijk naar het bord.</p>';return;}
+  if(st.soort==='getal'){m.innerHTML=wie+'<p class="t">Vraag '+(st.nr+1)+' van '+st.aantal+'</p><h1 style="font-size:26px">'+st.tekst+'</h1>'+GETALVAK;const gv=document.getElementById('gv');gv.focus();
+   document.getElementById('gok').onclick=()=>{const a=getalVan(gv.value);if(isNaN(a)){document.getElementById('gf').textContent='Typ een getal.';return;}const ms=Math.round(performance.now()-qt0);document.getElementById('gok').disabled=true;
+    fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:st.vraag,a,id:p.id,ms})}).then(r=>{if(!r.ok)throw 0;opslag.set(k,String(a));toon();}).catch(()=>{document.getElementById('gok').disabled=false;alert('Versturen lukte niet. Probeer opnieuw.');});};gv.onkeydown=e=>{if(e.key==='Enter')document.getElementById('gok').click();};return;}
   m.innerHTML=wie+'<p class="t">Vraag '+(st.nr+1)+' van '+st.aantal+'</p><h1 style="font-size:26px">'+st.tekst+'</h1>'+st.opties.map((o,i)=>'<button data-i="'+i+'" style="background:'+EZK[i]+';color:#fff"><b>'+EZL[i]+'</b>&nbsp; '+o+'</button>').join('');
   m.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const ms=Math.round(performance.now()-qt0);m.querySelectorAll('button').forEach(x=>x.disabled=true);const a=+b.dataset.i;
    fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify({v:st.vraag,a:st.optI?st.optI[a]:a,i:a,id:p.id,ms})}).then(r=>{if(!r.ok)throw 0;opslag.set(k,String(a));toon();}).catch(()=>{m.querySelectorAll('button').forEach(x=>x.disabled=false);alert('Versturen lukte niet. Probeer opnieuw.');});});return;}
- if(st.fase==='uitslag'){const k='vk-'+code+'-'+st.vraag,mijnA=opslag.get(k);const goed=mijnA!=null&&+mijnA===st.goed;
-  m.innerHTML=wie+'<p class="melding" style="color:'+(goed?'#2b8a3e':'#e8590c')+'">'+(mijnA==null?'Te laat!':goed?'Goed!':'Helaas.')+'</p><p class="big">Goed antwoord: '+EZL[st.goed]+'. '+st.opties[st.goed]+'</p>'+(st.uitleg?'<p class="t">'+st.uitleg+'</p>':'')+(st.modus==='toren'?(goed?'<p class="big">Jij legde een blok op de toren!</p>':'')+'<p class="t">Toren: '+st.blokken+' van '+st.doel+' blokken</p>':mijn?'<p class="big">'+mijn.p+' punten · plek '+mijn.r+'</p>':'');return;}
+ if(st.fase==='uitslag'){const k='vk-'+code+'-'+st.vraag,mijnA=opslag.get(k);const goed=mijnA!=null&&(st.soort==='getal'?Math.abs(+mijnA-st.antwoord)<=(st.marge||0)+1e-9:+mijnA===st.goed);
+  m.innerHTML=wie+'<p class="melding" style="color:'+(goed?'#2b8a3e':'#e8590c')+'">'+(mijnA==null?'Te laat!':goed?'Goed!':'Helaas.')+'</p><p class="big">Goed antwoord: '+(st.soort==='getal'?String(st.antwoord).replace('.',','):EZL[st.goed]+'. '+st.opties[st.goed])+'</p>'+(st.uitleg?'<p class="t">'+st.uitleg+'</p>':'')+(st.modus==='toren'?(goed?'<p class="big">Jij legde een blok op de toren!</p>':'')+'<p class="t">Toren: '+st.blokken+' van '+st.doel+' blokken</p>':mijn?'<p class="big">'+mijn.p+' punten · plek '+mijn.r+'</p>':'');return;}
  if(st.modus==='toren'){m.innerHTML=wie+'<h1>'+(st.gehaald?'Gehaald!':'Bijna!')+'</h1><p class="big">De klas bouwde '+st.blokken+' blokken.</p>';return;}
  m.innerHTML=wie+'<h1>Klaar!</h1>'+(mijn?'<p class="big">Jij werd '+mijn.r+'e met '+mijn.p+' punten.</p>':'<p class="big">Kijk naar het bord.</p>');}
 /* ---------- codekraker (eigen tempo) ---------- */
@@ -118,9 +123,16 @@ function kraak(){const p=qspeler();if(st.namen==='zelf'&&!p.zelf){naamForm(p,kra
  const open=st.vragen.map((q,i)=>i).filter(i=>!goed.includes(i));
  if(!open.length){m.innerHTML=wie+vakjes()+'<h1>Gekraakt!</h1><p class="big">De code is '+st.code+'. Kijk naar het bord.</p>';return;}
  const i=open[0],q=st.vragen[i];
+ const raak=()=>{goed.push(i);opslag.set(kk,JSON.stringify(goed));const klaar=goed.length===st.vragen.length;fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify(Object.assign({v:st.vraag,id:p.id,k:i},klaar?{klaar:1,t:Date.now()}:{}))}).catch(()=>{});kraak();};
+ if(q.getal!=null){m.innerHTML=wie+vakjes()+'<p class="t">Vraag '+(i+1)+' van '+st.vragen.length+'</p><h1 style="font-size:26px">'+q.t+'</h1>'+GETALVAK;const gv=document.getElementById('gv');gv.focus();document.getElementById('gok').onclick=()=>{const a=getalVan(gv.value);if(isNaN(a)){document.getElementById('gf').textContent='Typ een getal.';return;}if(Math.abs(a-q.getal)<=(q.marge||0)+1e-9)raak();else{document.getElementById('gf').textContent='Nog niet goed. Reken het nog eens na.';gv.select();}};gv.onkeydown=e=>{if(e.key==='Enter')document.getElementById('gok').click();};return;}
  m.innerHTML=wie+vakjes()+'<p class="t">Vraag '+(i+1)+' van '+st.vragen.length+'</p><h1 style="font-size:26px">'+q.t+'</h1>'+q.o.map((o,j)=>'<button data-j="'+j+'"><b>'+EZL[j]+'</b>&nbsp; '+o+'</button>').join('')+'<p class="t" id="fb"></p>';
  m.querySelectorAll('button[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j!==q.g){b.disabled=true;b.style.background='#fde2d6';document.getElementById('fb').textContent='Nog niet goed. Probeer een ander antwoord.';return;}
   goed.push(i);opslag.set(kk,JSON.stringify(goed));const klaar=goed.length===st.vragen.length;
   fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify(Object.assign({v:st.vraag,id:p.id,k:i},klaar?{klaar:1,t:Date.now()}:{}))}).catch(()=>{});kraak();});}
+/* ---------- open vraag (woordwolk) ---------- */
+function open_(){const k='vk-'+code+'-'+st.vraag;if(opslag.get(k)){m.innerHTML='<h1>Verstuurd.</h1><p class="big">Kijk naar het bord.</p>';return;}if(document.getElementById('ow'))return;
+ m.innerHTML='<h1>'+st.tekst+'</h1><input id="ow" maxlength="30" autocomplete="off" style="text-transform:none;letter-spacing:0;font-size:28px"><button class="go" id="ok">Versturen</button><p class="t" id="of"></p>'+(st.namen==='zelf'?'':'<div class="anon">Anoniem: niemand ziet wat jij typt.</div>');
+ const ow=document.getElementById('ow');ow.focus();document.getElementById('ok').onclick=()=>{const t=ow.value.replace(/\s+/g,' ').trim();if(!t)return;if(VIES.test(t)){document.getElementById('of').textContent='Kies andere woorden.';return;}document.getElementById('ok').disabled=true;
+  fetch(DB+'/kamers/'+code+'/antwoorden.json',{method:'POST',body:JSON.stringify(Object.assign({v:st.vraag,t},st.namen==='zelf'?{n:qspeler().n}:{}))}).then(r=>{if(!r.ok)throw 0;opslag.set(k,'1');toon();}).catch(()=>{document.getElementById('ok').disabled=false;alert('Versturen lukte niet. Probeer opnieuw.');});};ow.onkeydown=e=>{if(e.key==='Enter')document.getElementById('ok').click();};}
 start();
 </script></html>

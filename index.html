@@ -35,7 +35,7 @@
 <div class="vak"><ol>
 <li>Open de <a href="maker.html">lesmaker</a>. Kies <b>Nieuwe les</b>, of <b>PowerPoint importeren</b> om een bestaande pptx in te laden.</li>
 <li>Bekende dia's (leerdoelen, "terug naar de leerdoelen", opdrachten met Wat/Hoe/Tijd) worden vanzelf vuurklas-dia's. Andere dia's zet je om met <b>Omzetten naar</b>, of je laat ze zoals ze zijn. Animaties waarmee iets verschijnt worden klikstappen.</li>
-<li>Met <b>+ Dia toevoegen</b> kies je uit drie groepen: <b>Dia's</b> (uitleg, opdracht, vraag), <b>Interactief</b> (peiling, leerdoelencheck) en <b>Spellen</b> (quiz, 3D-race, 3D-torenbouw, codekraker, 3D-eiland).</li>
+<li>Met <b>+ Dia toevoegen</b> kies je uit drie groepen: <b>Dia's</b> (uitleg, opdracht, vraag), <b>Interactief</b> (peiling, woordwolk, leerdoelencheck) en <b>Spellen</b> (quiz, 3D-race, 3D-torenbouw, codekraker, 3D-eiland).</li>
 <li>Kies rechts een <b>stijl voor de hele les</b>. Met het vinkje krijgen ook je PowerPoint-dia's die stijl.</li>
 <li>Klik <b>Presenteren</b>. Klok, fase-streepjes, timer (<kbd>T</kbd>), naamkiezer (<kbd>K</kbd>) en notities (<kbd>N</kbd>) werken op elke dia.</li>
 <li>Je les wordt bewaard in je browser, op dit apparaat. Via <b>Mijn lessen</b> open of verwijder je een les. Met <b>Opslaan als bestand</b> neem je hem mee naar een ander apparaat of deel je hem met een collega.</li>
@@ -45,13 +45,35 @@
 <div class="vak"><ul>
 <li><b>Peiling</b> (interactief): meerkeuzevraag aan de klas. De uitslag komt pas als jij klikt, zodat niemand de groep napraat.</li>
 <li><b>Leerdoelencheck</b> (interactief): leerlingen kiezen per leerdoel "snap ik", "bijna" of "nog niet". Je ziet per doel hoe de klas ervoor staat.</li>
-<li>Bij peiling en leerdoelencheck kies je zelf: <b>anoniem</b> of <b>met naam</b>. Met naam typen leerlingen hun voornaam en zie jij na de uitslag wie wat koos, bijvoorbeeld wie een leerdoel nog niet snapt.</li>
+<li><b>Woordwolk</b> (interactief): iedereen typt een woord of korte zin, het bord maakt er een woordwolk van. Handig om voorkennis op te halen.</li>
+<li>Bij peiling, woordwolk en leerdoelencheck kies je zelf: <b>anoniem</b> of <b>met naam</b>. Met naam typen leerlingen hun voornaam en zie jij na de uitslag wie wat koos, bijvoorbeeld wie een leerdoel nog niet snapt.</li>
 <li><b>3D-torenbouw</b> (klas samen): elk goed antwoord is een blok. Haalt de klas samen de wolken?</li>
 <li><b>3D-race</b> (tegen elkaar): goed en snel antwoorden laat je bal harder naar de finish rollen.</li>
 <li><b>Codekraker</b> (ieder apart): iedereen werkt in eigen tempo. Elk goed antwoord geeft een cijfer van de geheime code. Op het bord zie je wie hoe ver is.</li>
 <li><b>Quiz</b> (tegen elkaar): vragen met een tijd. Goed en snel geeft meer punten, met een tussenstand en eindstand. Na elke vraag kun je uitleg tonen.</li>
 <li><b>3D-eiland</b> (tegen elkaar): iedereen loopt met een eigen bol naar het antwoord. Zo zie je meteen of de klas achter elkaar aan loopt.</li>
 </ul><p class="klein">Namen: standaard krijgen leerlingen een willekeurige schuilnaam. Bij de quiz kun je als docent ook kiezen voor "zelf een naam kiezen". Er zit een filter op scheldwoorden, je haalt een naam met één klik weg, en na de quiz worden de namen gewist.</p></div>
+
+<h2>Vraagsoorten</h2>
+<div class="vak"><ul>
+<li><b>A/B/C/D:</b> meerkeuze met 2 tot 4 antwoorden.</li>
+<li><b>Juist/onjuist:</b> snelle check met 2 knoppen.</li>
+<li><b>Getal invullen:</b> de leerling typt het antwoord, bijvoorbeeld 880 of € 880,00. Gokken kan niet. Je kunt een marge instellen (bijv. 1 voor afronden). Op het bord zie je ook de vaakst gegeven foute antwoorden, zodat je denkfouten direct kunt bespreken.</li>
+</ul><p class="klein">Quiz, 3D-race, 3D-torenbouw en codekraker kunnen alle drie de soorten aan. Het 3D-eiland werkt met A/B/C/D en juist/onjuist.</p></div>
+
+<h2>Vragen importeren (met je eigen AI)</h2>
+<div class="vak"><ol>
+<li>Kies in de lesmaker een spel, bijv. de quiz. Rechts staat het blok <b>Vragen importeren</b>.</li>
+<li>Klik <b>AI-prompt kopiëren</b> en plak de prompt in je eigen AI (bijv. ChatGPT, Claude of Gemini). Vul het onderwerp en de klas in.</li>
+<li>Kopieer de tabel die de AI teruggeeft, plak hem in het vak en klik <b>Toevoegen</b>.</li>
+<li>Liever zelf typen? Klik <b>Sjabloon (Excel)</b>, vul het in Excel in, sla het op als CSV en kies het met <b>Bestand kiezen</b>.</li>
+</ol>
+<p>Het formaat is één regel per vraag: <code>vraag;A;B;C;D;goed;uitleg</code></p>
+<ul>
+<li>Meerkeuze: bij <b>goed</b> de letter (A, B, C of D).</li>
+<li>Juist/onjuist: A = Juist, B = Onjuist, goed = A of B.</li>
+<li>Getal invullen: laat A t/m D leeg en zet bij goed het getal.</li>
+</ul><p class="klein">Controleer AI-vragen altijd zelf voordat je ze in de klas gebruikt: een AI kan fouten maken. Een Blooket-CSV werkt ook.</p></div>
 
 <h2>Waarom zo?</h2>
 <div class="vak"><ul>
@@ -61,6 +83,7 @@
 <li><b>Ik doe, wij doen, jij doet.</b> Eerst voordoen, dan samen, dan zelf. Dit is een van de principes van goede instructie (Rosenshine, 2012).</li>
 <li><b>Opdracht met wat, hoe en tijd in beeld, en een timer.</b> Duidelijke verwachtingen geven rust en minder vragen als "wat moeten we doen?".</li>
 <li><b>Willekeurig iemand aanwijzen.</b> Iedereen moet nadenken, niet alleen wie altijd de vinger opsteekt (Lemov, 2015).</li>
+<li><b>Getal invullen bij rekenen.</b> Zelf een antwoord maken laat beter zien wat een leerling kan dan kiezen uit opties, en de foute antwoorden laten zien welke denkfout de klas maakt. Daar kun je meteen op inspelen (Black &amp; Wiliam, 1998).</li>
 <li><b>Anoniem of met naam.</b> Anoniem durven leerlingen eerlijker te antwoorden. Met naam weet jij precies wie extra hulp nodig heeft. Daarom kies je dit per dia.</li>
 <li><b>Klas samen, ieder apart of tegen elkaar.</b> Samen een doel halen (torenbouw) maakt iedereen verantwoordelijk voor het groepsresultaat (Johnson &amp; Johnson, 2009). In eigen tempo werken (codekraker) past bij verschillen tussen leerlingen, met directe feedback per vraag (Hattie &amp; Timperley, 2007). Tegen elkaar (quiz, race) geeft energie, maar gebruik het met mate.</li>
 <li><b>Spellen met mate.</b> Quiz-spellen zoals Kahoot verhogen betrokkenheid en kunnen leren verbeteren, maar tijdsdruk kan ook stress geven (Wang &amp; Tahir, 2020). Gebruik de quiz daarom als oefening, en kies bij een gevoelig onderwerp een anonieme peiling.</li>
