@@ -1,74 +1,115 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuurklas</title>
-<style>body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;margin:0;background:#fff;color:#16213a;font-size:19px;line-height:1.45}header{background:#16213a;color:#fff;padding:28px 24px}header p{margin:6px 0 0;color:#9fb0cf}h1{margin:0;font-size:44px}h2{font-size:28px;margin:34px 0 8px}main{max-width:760px;margin:0 auto;padding:12px 16px 40px}a.k{display:block;background:#eef2f8;border-radius:14px;padding:20px 24px;margin:14px 0;color:#16213a;text-decoration:none;font-size:26px;font-weight:700}a.k span{display:block;font-size:18px;font-weight:400;color:#5f6676}.vak{background:#eef2f8;border-radius:14px;padding:14px 22px}.vak ol,.vak ul{padding-left:22px;margin:6px 0}kbd{background:#fff;border-radius:6px;padding:1px 8px;font:inherit;font-weight:700}.klein{color:#5f6676;font-size:16px}</style>
-<header><h1>Vuurklas</h1><p>Lessen voor op het digibord, met live meedoen op laptop of telefoon.</p></header>
-<main>
-<h2>Zelf een les maken</h2>
-<a class="k" href="maker.html">Lesmaker<span>Maak een les met kant-en-klare dia's, live-vragen en spellen (quiz, torenbouw, codekraker), of laad je eigen PowerPoint in. Je krijgt er automatisch de klok, fase-streepjes, timer en naamkiezer bij. Alles blijft op je eigen apparaat. Uitleg en verantwoording staan hieronder.</span></a>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuurklas</title>
+<style>
+:root{--ink:#16213a;--blue:#1f5fbf;--or:#e8590c;--grey:#5f6676;--panel:#eef2f8;--alt:#f6f8fc;--line:#dfe5ef}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;margin:0;color:var(--ink);font-size:19px;line-height:1.55;background:#fff}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{font-size:26px;font-weight:700;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}.logo i{width:12px;height:12px;border-radius:3px;background:var(--or);display:inline-block}
+nav .links{display:flex;gap:24px;margin-left:auto}nav .links a{color:var(--grey);text-decoration:none;font-size:17px}nav .links a:hover{color:var(--ink)}
+.knop{display:inline-flex;align-items:center;gap:8px;background:var(--or);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;font-size:18px}.knop:hover{filter:brightness(1.08)}
+.knop.licht{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.hero{padding:72px 0 64px;background:linear-gradient(180deg,#fff, var(--alt))}
+.hero .wrap{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center}
+.hero h1{font-size:54px;line-height:1.08;margin:0 0 18px;letter-spacing:-.01em}.hero h1 em{font-style:normal;color:var(--or)}
+.hero p.lead{font-size:22px;color:var(--grey);margin:0 0 30px;max-width:34em}
+.hero .knoppen{display:flex;gap:14px;flex-wrap:wrap}
+.shot{border-radius:14px;box-shadow:0 18px 50px rgba(22,33,58,.18),0 0 0 1px var(--line);width:100%;display:block}
+section{padding:72px 0}section.alt{background:var(--alt)}
+h2{font-size:38px;margin:0 0 10px;letter-spacing:-.01em}.sub{color:var(--grey);font-size:20px;margin:0 0 36px;max-width:46em}
+h3{font-size:24px;margin:0 0 12px}h4{font-size:21px;margin:0 0 6px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.kaart{background:#fff;border-radius:16px;padding:26px 28px;box-shadow:0 0 0 1px var(--line)}section.alt .kaart{box-shadow:0 1px 2px rgba(22,33,58,.06),0 0 0 1px var(--line)}
+.kaart p{margin:0;color:var(--grey)}.kaart ol,.kaart ul{margin:0;padding-left:22px}.kaart li{margin:0 0 10px}.kaart li:last-child{margin:0}
+a.les{text-decoration:none;color:var(--ink);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}a.les:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(22,33,58,.12),0 0 0 1px var(--line)}
+a.les .open{margin-top:auto;padding-top:16px;color:var(--blue);font-weight:700}a.les.nieuw{background:var(--ink);color:#fff}a.les.nieuw p{color:#c9d3e6}a.les.nieuw .open{color:#ffb38a}
+.stap{display:flex;gap:18px}.stap .nr{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--panel);color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:14px}.ico svg{width:24px;height:24px}
+.tag{display:inline-block;align-self:flex-start;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);background:var(--panel);border-radius:6px;padding:2px 8px;margin-bottom:10px}
+.handleiding{display:grid;grid-template-columns:240px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:96px;display:flex;flex-direction:column;gap:4px}.toc a{color:var(--grey);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:17px}.toc a:hover{background:var(--panel);color:var(--ink)}
+.blok{margin:0 0 56px}.blok:last-child{margin:0}.blok>h3{font-size:28px}
+.klein{color:var(--grey);font-size:16px}kbd{background:#fff;border-radius:6px;padding:1px 8px;font:inherit;font-weight:700;box-shadow:0 0 0 1px var(--line),0 2px 0 var(--line)}
+code{background:var(--panel);padding:2px 8px;border-radius:6px;font-size:17px}
+.ai{background:var(--ink);color:#fff;border-radius:20px;padding:40px 44px;display:grid;grid-template-columns:1fr 1fr;gap:40px}.ai h3{font-size:30px}.ai p{color:#c9d3e6;margin:0 0 14px}.ai ol{margin:0;padding-left:24px}.ai li{margin:0 0 12px}.ai b{color:#fff}.ai code{background:rgba(255,255,255,.12);color:#fff}
+.kaart .klein{margin:14px 0 0}
+footer{padding:40px 0;color:var(--grey);font-size:16px;border-top:1px solid var(--line)}
+@media (max-width:980px){.hero .wrap,.handleiding,.ai{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.toc{display:none}nav .links{display:none}.hero h1{font-size:42px}}
+@media (max-width:640px){.wrap{padding:0 18px}.grid3,.grid2{grid-template-columns:1fr}.hero{padding:40px 0}section{padding:48px 0}h2{font-size:30px}.hero h1{font-size:34px}.ai{padding:28px 24px}nav .knop{display:none}}
+</style></head><body>
+<nav><div class="wrap"><a class="logo" href="#"><i></i>Vuurklas</a><div class="links"><a href="#lessen">Lessen</a><a href="#hoe">Zo werkt het</a><a href="#handleiding">Handleiding</a><a href="#waarom">Waarom zo?</a></div><a class="knop" href="maker.html">Open de lesmaker</a></div></nav>
 
-<h2>Lessen</h2>
-<a class="k" href="lessen/tegen-pesten.html">Les tegen pesten<span>Een plek voor iedereen! Toch? (Week tegen Pesten 2026). Met anonieme vragen, bordspel voor de hele klas en een 3D-dorp als afsluiting.</span></a>
+<header class="hero"><div class="wrap">
+<div><h1>Lessen voor het digibord, <em>met de klas live erbij.</em></h1>
+<p class="lead">Maak een les of laad je PowerPoint in. Je krijgt vanzelf een klok, timer, naamkiezer, live-vragen en spellen. Gratis, zonder account, en alles blijft op je eigen computer.</p>
+<div class="knoppen"><a class="knop" href="maker.html">Open de lesmaker</a><a class="knop licht" href="lessen/voorbeeld-lenen.html">Bekijk de voorbeeldles</a></div></div>
+<img class="shot" src="img/dia-geldbalk.jpg" alt="Een dia uit de voorbeeldles: losse briefjes zijn één geldbalk geworden, blauw geleend en oranje extra.">
+</div></header>
 
-<a class="k" href="lessen/voorbeeld-lenen.html">Voorbeeldles: Wat kost lenen?<span>Economie, paragraaf over lenen en kredietkosten. Laat zien wat de lesmaker kan: geldbalk die per klik een balk wordt, een eigen animatie (langer lenen, meer betalen), uitleg in stappen, een toren als check en de leerdoelencheck. Je kunt hem meteen presenteren of aanpassen.</span></a>
+<section id="lessen"><div class="wrap">
+<h2>Lessen</h2><p class="sub">Open een les en druk op Presenteren. Je kunt elke les ook aanpassen in de lesmaker.</p>
+<div class="grid3">
+<a class="kaart les" href="lessen/voorbeeld-lenen.html"><div class="tag">Economie</div><h3>Voorbeeldles: Wat kost lenen?</h3><p>Laat zien wat de lesmaker kan: briefjes die een geldbalk worden, een eigen animatie, uitleg in stappen, een toren als check en de leerdoelencheck.</p><span class="open">Openen →</span></a>
+<a class="kaart les" href="lessen/tegen-pesten.html"><div class="tag">Mentorles</div><h3>Les tegen pesten</h3><p>Een plek voor iedereen! Toch? (Week tegen Pesten 2026). Anonieme vragen, een bordspel voor de hele klas en een 3D-dorp als afsluiting.</p><span class="open">Openen →</span></a>
+<a class="kaart les nieuw" href="maker.html"><div class="tag" style="background:rgba(255,255,255,.12);color:#fff">Zelf maken</div><h3>Nieuwe les</h3><p>Begin leeg of laad je eigen PowerPoint in. Je les blijft op je eigen apparaat.</p><span class="open">Naar de lesmaker →</span></a>
+</div></div></section>
 
-<h2>Zo gebruik je een les</h2>
-<div class="vak"><ol>
+<section id="hoe" class="alt"><div class="wrap">
+<h2>Zo werkt het</h2><p class="sub">Drie stappen, geen installatie en geen account.</p>
+<div class="grid3" style="margin-bottom:56px">
+<div class="kaart stap"><div class="nr">1</div><div><h4>Maak je les</h4><p>Kies dia's zoals leerdoelen, uitleg in stappen of een opdracht met timer. Of laad je PowerPoint in.</p></div></div>
+<div class="kaart stap"><div class="nr">2</div><div><h4>Presenteer op het bord</h4><p>Klik Presenteren. Klok, fase-streepjes, timer en naamkiezer staan er vanzelf bij.</p></div></div>
+<div class="kaart stap"><div class="nr">3</div><div><h4>De klas doet mee</h4><p>Bij een live-dia scannen leerlingen een QR-code met hun telefoon of laptop. Anoniem of met naam.</p></div></div>
+</div>
+<div class="grid3">
+<div class="kaart"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></svg></div><h4>Timer en klok</h4><p>Op elke dia. De tijd voor een opdracht blijft in beeld, net als wat en hoe.</p></div>
+<div class="kaart"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></div><h4>Naamkiezer</h4><p>Druk <kbd>K</kbd>. Iedereen komt één keer aan de beurt. Namen blijven op jouw computer.</p></div>
+<div class="kaart"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></svg></div><h4>Live meedoen</h4><p>Peiling, woordwolk en leerdoelencheck. Jij bepaalt wanneer de uitslag verschijnt.</p></div>
+<div class="kaart"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></div><h4>Spellen</h4><p>Quiz, 3D-torenbouw, 3D-race en codekraker. Met de hele klas samen, tegen elkaar of ieder apart.</p></div>
+<div class="kaart"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></svg></div><h4>Met je eigen AI</h4><p>Laat je AI vragen maken of een les aanpassen. De uitleg voor de AI zit al in het bestand.</p></div>
+<div class="kaart"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></div><h4>Privacy</h4><p>Geen account. Lessen en namenlijsten blijven op je eigen apparaat. Online gaan alleen antwoorden.</p></div>
+</div></div></section>
+
+<section><div class="wrap">
+<div class="grid2" style="align-items:center;gap:48px">
+<div><h2>De lesmaker</h2><p class="sub" style="margin-bottom:18px">Links je dia's, in het midden de dia zelf, rechts de instellingen. Je typt gewoon op de dia, net als in PowerPoint.</p>
+<p><a class="knop" href="maker.html">Open de lesmaker</a></p></div>
+<img class="shot" src="img/lesmaker.jpg" alt="De lesmaker: links de dia's, in het midden een dia met groeiende balken, rechts de instellingen." loading="lazy">
+</div></div></section>
+
+<section id="handleiding" class="alt"><div class="wrap">
+<h2>Handleiding</h2><p class="sub">Alles op een rij. Kies links een onderwerp.</p>
+<div class="handleiding">
+<div class="toc"><a href="#h-presenteren">Presenteren</a><a href="#h-maken">Een les maken</a><a href="#h-dia">Op de dia werken</a><a href="#h-delen">Bewaren en delen</a><a href="#h-ai">Met je eigen AI</a><a href="#h-live">Live meedoen</a><a href="#h-spellen">Spellen</a><a href="#h-vragen">Vraagsoorten en importeren</a><a href="#h-kiezer">Naamkiezer</a></div>
+<div>
+<div class="blok" id="h-presenteren"><h3>Presenteren</h3><div class="kaart"><ol>
 <li>Open de les op de computer van het digibord. Installeren of inloggen is niet nodig.</li>
 <li>Druk op <kbd>F</kbd> voor volledig scherm. Verder met pijltje rechts of een klik, terug met pijltje links.</li>
 <li><kbd>N</kbd> toont je notities. <kbd>T</kbd> zet de timer terug.</li>
-</ol></div>
-
-<h2>Willekeurig iemand aanwijzen</h2>
-<div class="vak"><ol>
-<li>Druk op <kbd>K</kbd> (of klik op "Ik wijs willekeurig iemand aan").</li>
-<li>Klik de eerste keer op <b>Namen invullen</b>. Geef de klas een naam en plak de namenlijst, één naam per regel.</li>
-<li>Je kunt meerdere klassen opslaan en per les kiezen welke je nu hebt. Iedereen komt één keer aan de beurt voordat iemand opnieuw gekozen wordt.</li>
-</ol><p class="klein">De namen blijven alleen op die computer, in die browser. Ze gaan nooit online. Op een andere computer vul je ze opnieuw in.</p></div>
-
-<h2>Live meedoen (anoniem)</h2>
-<div class="vak"><ol>
+</ol></div></div>
+<div class="blok" id="h-maken"><h3>Een les maken</h3><div class="kaart"><ol><li>Open de <a href="maker.html">lesmaker</a>. Kies <b>Nieuwe les</b>, of <b>PowerPoint importeren</b> om een bestaande pptx in te laden.</li><li>Bekende dia's (leerdoelen, "terug naar de leerdoelen", opdrachten met Wat/Hoe/Tijd) worden vanzelf vuurklas-dia's. Andere dia's zet je om met <b>Omzetten naar</b>, of je laat ze zoals ze zijn. Animaties waarmee iets verschijnt worden klikstappen.</li><li>Met <b>+ Dia toevoegen</b> kies je uit drie groepen: <b>Dia's</b> (uitleg, opdracht, vraag, geldbalk), <b>Interactief</b> (peiling, woordwolk, leerdoelencheck) en <b>Spellen</b> (quiz, 3D-race, 3D-torenbouw, codekraker, 3D-eiland).</li><li>Kies rechts een <b>stijl voor de hele les</b>. Met het vinkje krijgen ook je PowerPoint-dia's die stijl.</li><li>Klik <b>Presenteren</b>. Klok, fase-streepjes, timer (<kbd>T</kbd>), naamkiezer (<kbd>K</kbd>) en notities (<kbd>N</kbd>) werken op elke dia.</li></ol></div></div>
+<div class="blok" id="h-dia"><h3>Op de dia werken</h3><div class="kaart"><ul class=""><li>Tekst pas je aan door op de dia zelf te klikken, of rechts in het paneel. Selecteer een woord en klik een kleurvakje (of rechtsklik). Klik je een kleurvakje zonder iets te selecteren, dan wordt wat je daarna op de dia typt in die kleur, net als in Word om een kernbegrip te laten opvallen. Doe dat spaarzaam: alleen het woord waar het om draait.</li><li>Rechtsklik op een lege plek van de dia voor <b>Tekstvak hier toevoegen</b>. Sleep een tekstvak aan het blauwe blokje, en maak het groter of kleiner met het rondje rechtsonder. Dat slepen werkt ook voor de timer en voor de vlakken op geïmporteerde PowerPoint-dia's. Iets fout gegaan? <kbd>Ctrl</kbd>+<kbd>Z</kbd> maakt het ongedaan, <kbd>Ctrl</kbd>+<kbd>Y</kbd> doet het opnieuw.</li><li><b>Afbeelding toevoegen:</b> plak een plaatje (<kbd>Ctrl</kbd>+<kbd>V</kbd>), sleep het op de dia, of rechtsklik en kies <b>Afbeelding toevoegen</b>. Via <b>Icoon toevoegen</b> kies je uit vaste lijn-iconen (Lucide) die je een kleur kunt geven. Gebruik beeld alleen als het iets uitlegt.</li></ul></div></div>
+<div class="blok" id="h-delen"><h3>Bewaren en delen</h3><div class="kaart"><ul class=""><li>Je les wordt bewaard in je browser, op dit apparaat. Via <b>Mijn lessen</b> open of verwijder je een les. Met <b>Opslaan als bestand</b> neem je hem mee naar een ander apparaat of deel je hem met een collega.</li><li><b>Exporteer als HTML</b> maakt één los bestand van je les. Dubbelklik en hij opent in je browser, ook zonder deze site. Handig voor een usb-stick of om naar een collega te mailen. Live-dia's en 3D-spellen hebben wel internet nodig.</li><li><b>Eigen dia (HTML).</b> Voor een animatie die niet in de vaste dia's zit. Je AI schrijft de HTML en CSS, en jij bepaalt met klikken wanneer iets verschijnt of beweegt. De voorbeeldles heeft er een.</li></ul></div></div>
+<div class="blok" id="h-ai"><div class="ai">
+<div><h3>Met je eigen AI</h3><p>Gebruik ChatGPT, Claude, Gemini of een andere AI. In het lesbestand staat al een instructie voor de AI: welke dia's er zijn en hoe het bestand werkt. Je hoeft zelf niets uit te leggen.</p><p>Controleer wat de AI maakt altijd zelf, een AI kan fouten maken.</p></div>
+<div><h4 style="color:#fff">Een les aanpassen</h4><ol><li>Klik in de lesmaker op <b>Opslaan als bestand</b>.</li><li>Geef dat .vuurklas-bestand aan je AI en vraag wat je wilt: "maak dia 4 makkelijker", "voeg 5 quizvragen toe" of "maak een animatie die laat zien dat ...".</li><li>Sla het bestand op dat de AI teruggeeft en open het met <b>Bestand openen</b>.</li></ol>
+<h4 style="color:#fff;margin-top:22px">Alleen vragen maken</h4><ol><li>Kies een spel, bijv. de quiz. Klik rechts op <b>AI-prompt kopiëren</b>.</li><li>Plak de prompt in je AI, vul onderwerp en klas in.</li><li>Plak de tabel die terugkomt in het vak en klik <b>Toevoegen</b>.</li></ol></div>
+</div></div>
+<div class="blok" id="h-live"><h3>Live meedoen</h3><div class="kaart"><ol>
 <li>Op een live-dia staan een QR-code en een code van 4 letters.</li>
 <li>Leerlingen scannen de QR-code met hun telefoon, of gaan naar <b>vvuuren.github.io/vuurklas/doe</b> en typen de code.</li>
 <li>Op het bord zie je eerst alleen hoeveel er hebben geantwoord. Klik <b>Toon uitslag</b> als je de antwoorden wilt laten zien.</li>
-<li>Aan het eind kiest of typt iedereen een belofte. Elke belofte wordt een huisje in een 3D-dorp. Eigen teksten worden gefilterd en je kunt ze verbergen.</li></ol><p class="klein">Leerlingen vullen geen naam in. Tip: open de les via deze website, niet vanuit een voorbeeldvenster, anders is er geen verbinding.</p></div>
-
-<h2>De lesmaker gebruiken</h2>
-<div class="vak"><ol>
-<li>Open de <a href="maker.html">lesmaker</a>. Kies <b>Nieuwe les</b>, of <b>PowerPoint importeren</b> om een bestaande pptx in te laden.</li>
-<li>Bekende dia's (leerdoelen, "terug naar de leerdoelen", opdrachten met Wat/Hoe/Tijd) worden vanzelf vuurklas-dia's. Andere dia's zet je om met <b>Omzetten naar</b>, of je laat ze zoals ze zijn. Animaties waarmee iets verschijnt worden klikstappen.</li>
-<li>Met <b>+ Dia toevoegen</b> kies je uit drie groepen: <b>Dia's</b> (uitleg, opdracht, vraag, geldbalk), <b>Interactief</b> (peiling, woordwolk, leerdoelencheck) en <b>Spellen</b> (quiz, 3D-race, 3D-torenbouw, codekraker, 3D-eiland).</li>
-<li>Tekst pas je aan door op de dia zelf te klikken, of rechts in het paneel. Selecteer een woord en klik een kleurvakje (of rechtsklik). Klik je een kleurvakje zonder iets te selecteren, dan wordt wat je daarna op de dia typt in die kleur, net als in Word om een kernbegrip te laten opvallen. Doe dat spaarzaam: alleen het woord waar het om draait.</li>
-<li>Rechtsklik op een lege plek van de dia voor <b>Tekstvak hier toevoegen</b>. Sleep een tekstvak aan het blauwe blokje, en maak het groter of kleiner met het rondje rechtsonder. Dat slepen werkt ook voor de timer en voor de vlakken op geïmporteerde PowerPoint-dia's. Iets fout gegaan? <kbd>Ctrl</kbd>+<kbd>Z</kbd> maakt het ongedaan, <kbd>Ctrl</kbd>+<kbd>Y</kbd> doet het opnieuw.</li>
-<li>Kies rechts een <b>stijl voor de hele les</b>. Met het vinkje krijgen ook je PowerPoint-dia's die stijl.</li>
-<li><b>Afbeelding toevoegen:</b> plak een plaatje (<kbd>Ctrl</kbd>+<kbd>V</kbd>), sleep het op de dia, of rechtsklik en kies <b>Afbeelding toevoegen</b>. Via <b>Icoon toevoegen</b> kies je uit vaste lijn-iconen (Lucide) die je een kleur kunt geven. Gebruik beeld alleen als het iets uitlegt.</li>
-<li>Klik <b>Presenteren</b>. Klok, fase-streepjes, timer (<kbd>T</kbd>), naamkiezer (<kbd>K</kbd>) en notities (<kbd>N</kbd>) werken op elke dia.</li>
-<li><b>Exporteer als HTML</b> maakt één los bestand van je les. Dubbelklik en hij opent in je browser, ook zonder deze site. Handig voor een usb-stick of om naar een collega te mailen. Live-dia's en 3D-spellen hebben wel internet nodig.</li>
-<li><b>Aanpassen met je eigen AI.</b> Kies <b>Opslaan als bestand</b> en geef dat .vuurklas-bestand aan je AI. Er staat een instructie voor de AI in, dus je hoeft niets uit te leggen. Vraag bijvoorbeeld "maak dia 4 makkelijker", "voeg 5 quizvragen toe" of "maak een animatie die laat zien dat ...". Het nieuwe bestand open je weer met <b>Bestand openen</b>. Het kan ook met de HTML-export, maar dat bestand is groter.</li>
-<li><b>Eigen dia (HTML).</b> Voor een animatie die niet in de vaste dia's zit. Je AI schrijft de HTML en CSS, en jij bepaalt met klikken wanneer iets verschijnt of beweegt. De voorbeeldles heeft er een.</li>
-<li>Je les wordt bewaard in je browser, op dit apparaat. Via <b>Mijn lessen</b> open of verwijder je een les. Met <b>Opslaan als bestand</b> neem je hem mee naar een ander apparaat of deel je hem met een collega.</li>
-</ol></div>
-
-<h2>Spellen en live-dia's</h2>
-<div class="vak"><ul>
-<li><b>Peiling</b> (interactief): meerkeuzevraag aan de klas. De uitslag komt pas als jij klikt, zodat niemand de groep napraat.</li>
-<li><b>Leerdoelencheck</b> (interactief): leerlingen kiezen per leerdoel "snap ik", "bijna" of "nog niet". Je ziet per doel hoe de klas ervoor staat.</li>
-<li><b>Woordwolk</b> (interactief): iedereen typt een woord of korte zin, het bord maakt er een woordwolk van. Handig om voorkennis op te halen.</li>
-<li>Bij peiling, woordwolk en leerdoelencheck kies je zelf: <b>anoniem</b> of <b>met naam</b>. Met naam typen leerlingen hun voornaam en zie jij na de uitslag wie wat koos, bijvoorbeeld wie een leerdoel nog niet snapt.</li>
-<li><b>3D-torenbouw</b> (klas samen): elk goed antwoord is een blok. Haalt de klas samen de wolken?</li>
-<li><b>3D-race</b> (tegen elkaar): goed en snel antwoorden laat je bal harder naar de finish rollen.</li>
-<li><b>Codekraker</b> (ieder apart): iedereen werkt in eigen tempo. Elk goed antwoord geeft een cijfer van de geheime code. Op het bord zie je wie hoe ver is.</li>
-<li><b>Quiz</b> (tegen elkaar): vragen met een tijd. Goed en snel geeft meer punten, met een tussenstand en eindstand. Na elke vraag kun je uitleg tonen.</li>
-<li><b>3D-eiland</b> (tegen elkaar): iedereen loopt met een eigen bol naar het antwoord. Zo zie je meteen of de klas achter elkaar aan loopt.</li>
-</ul><p class="klein">Namen: standaard krijgen leerlingen een willekeurige schuilnaam. Bij de quiz kun je als docent ook kiezen voor "zelf een naam kiezen". Er zit een filter op scheldwoorden, je haalt een naam met één klik weg, en na de quiz worden de namen gewist.</p></div>
-
-<h2>Vraagsoorten</h2>
-<div class="vak"><ul>
+<li>Aan het eind kiest of typt iedereen een belofte. Elke belofte wordt een huisje in een 3D-dorp. Eigen teksten worden gefilterd en je kunt ze verbergen.</li></ol><p class="klein">Leerlingen vullen geen naam in. Tip: open de les via deze website, niet vanuit een voorbeeldvenster, anders is er geen verbinding.</p></div></div>
+<div class="blok" id="h-spellen"><h3>Spellen en live-dia's</h3>
+<div class="grid2"><div class="kaart"><div class="tag">interactief</div><h4>Peiling</h4><p>Meerkeuzevraag aan de klas. De uitslag komt pas als jij klikt, zodat niemand de groep napraat.</p></div><div class="kaart"><div class="tag">interactief</div><h4>Leerdoelencheck</h4><p>Leerlingen kiezen per leerdoel "snap ik", "bijna" of "nog niet". Je ziet per doel hoe de klas ervoor staat.</p></div><div class="kaart"><div class="tag">interactief</div><h4>Woordwolk</h4><p>Iedereen typt een woord of korte zin, het bord maakt er een woordwolk van. Handig om voorkennis op te halen.</p></div><div class="kaart"><div class="tag">klas samen</div><h4>3D-torenbouw</h4><p>Elk goed antwoord is een blok. Haalt de klas samen de wolken?</p></div><div class="kaart"><div class="tag">tegen elkaar</div><h4>3D-race</h4><p>Goed en snel antwoorden laat je bal harder naar de finish rollen.</p></div><div class="kaart"><div class="tag">ieder apart</div><h4>Codekraker</h4><p>Iedereen werkt in eigen tempo. Elk goed antwoord geeft een cijfer van de geheime code. Op het bord zie je wie hoe ver is.</p></div><div class="kaart"><div class="tag">tegen elkaar</div><h4>Quiz</h4><p>Vragen met een tijd. Goed en snel geeft meer punten, met een tussenstand en eindstand. Na elke vraag kun je uitleg tonen.</p></div><div class="kaart"><div class="tag">tegen elkaar</div><h4>3D-eiland</h4><p>Iedereen loopt met een eigen bol naar het antwoord. Zo zie je meteen of de klas achter elkaar aan loopt.</p></div></div>
+<p class="klein" style="margin-top:18px">Bij peiling, woordwolk en leerdoelencheck kies je zelf: <b>anoniem</b> of <b>met naam</b>. Met naam typen leerlingen hun voornaam en zie jij na de uitslag wie wat koos, bijvoorbeeld wie een leerdoel nog niet snapt. Namen: standaard krijgen leerlingen een willekeurige schuilnaam. Bij de quiz kun je als docent ook kiezen voor "zelf een naam kiezen". Er zit een filter op scheldwoorden, je haalt een naam met één klik weg, en na de quiz worden de namen gewist.</p></div>
+<div class="blok" id="h-vragen"><h3>Vraagsoorten en importeren</h3><div class="grid2"><div class="kaart"><ul>
 <li><b>A/B/C/D:</b> meerkeuze met 2 tot 4 antwoorden.</li>
 <li><b>Juist/onjuist:</b> snelle check met 2 knoppen.</li>
 <li><b>Getal invullen:</b> de leerling typt het antwoord, bijvoorbeeld 880 of € 880,00. Gokken kan niet. Je kunt een marge instellen (bijv. 1 voor afronden). Op het bord zie je ook de vaakst gegeven foute antwoorden, zodat je denkfouten direct kunt bespreken.</li>
-</ul><p class="klein">Quiz, 3D-race, 3D-torenbouw en codekraker kunnen alle drie de soorten aan. Het 3D-eiland werkt met A/B/C/D en juist/onjuist.</p></div>
-
-<h2>Vragen importeren (met je eigen AI)</h2>
-<div class="vak"><ol>
+</ul><p class="klein">Quiz, 3D-race, 3D-torenbouw en codekraker kunnen alle drie de soorten aan. Het 3D-eiland werkt met A/B/C/D en juist/onjuist.</p></div><div class="kaart"><ol>
 <li>Kies in de lesmaker een spel, bijv. de quiz. Rechts staat het blok <b>Vragen importeren</b>.</li>
 <li>Klik <b>AI-prompt kopiëren</b> en plak de prompt in je eigen AI (bijv. ChatGPT, Claude of Gemini). Vul het onderwerp en de klas in.</li>
 <li>Kopieer de tabel die de AI teruggeeft, plak hem in het vak en klik <b>Toevoegen</b>.</li>
@@ -79,25 +120,19 @@
 <li>Meerkeuze: bij <b>goed</b> de letter (A, B, C of D).</li>
 <li>Juist/onjuist: A = Juist, B = Onjuist, goed = A of B.</li>
 <li>Getal invullen: laat A t/m D leeg en zet bij goed het getal.</li>
-</ul><p class="klein">Controleer AI-vragen altijd zelf voordat je ze in de klas gebruikt: een AI kan fouten maken. Een Blooket-CSV werkt ook.</p></div>
+</ul><p class="klein">Controleer AI-vragen altijd zelf voordat je ze in de klas gebruikt: een AI kan fouten maken. Een Blooket-CSV werkt ook.</p></div></div></div>
+<div class="blok" id="h-kiezer"><h3>Naamkiezer</h3><div class="kaart"><ol>
+<li>Druk op <kbd>K</kbd> (of klik op "Ik wijs willekeurig iemand aan").</li>
+<li>Klik de eerste keer op <b>Namen invullen</b>. Geef de klas een naam en plak de namenlijst, één naam per regel.</li>
+<li>Je kunt meerdere klassen opslaan en per les kiezen welke je nu hebt. Iedereen komt één keer aan de beurt voordat iemand opnieuw gekozen wordt.</li>
+</ol><p class="klein">De namen blijven alleen op die computer, in die browser. Ze gaan nooit online. Op een andere computer vul je ze opnieuw in.</p></div></div>
+</div></div></div></section>
 
-<h2>Waarom zo?</h2>
-<div class="vak"><ul>
-<li><b>Leerdoelen aan het begin en terug aan het eind.</b> Leerlingen weten waar ze naartoe werken en checken zelf of ze er zijn. Dat is formatief handelen: jij ziet waar je moet bijsturen (Black &amp; Wiliam, 1998).</li>
-<li><b>Terugblik en quiz: kennis ophalen.</b> Iets uit je geheugen ophalen werkt beter dan het nog een keer lezen (Roediger &amp; Karpicke, 2006). Daarom zijn de quiz en de terugblik er voor oefenen, niet voor cijfers.</li>
-<li><b>Uitleg in stappen, per klik.</b> Niet alles tegelijk op het scherm, zodat het werkgeheugen niet overvol raakt (Sweller, 1988; Mayer, 2009).</li>
-<li><b>Geldbalk: van briefjes naar balk.</b> Eerst echt geld (briefjes), dan schuiven ze in één balk: het model. Van concreet naar abstract helpt leerlingen een rekenmodel echt te snappen (concreteness fading; Fyfe e.a., 2014). Het onbekende staat er als <b>?</b> voordat je rekent.</li>
-<li><b>Kleur en beeld spaarzaam.</b> Eén kleur voor het kernbegrip stuurt de aandacht (signaleren), en alles wat niets uitlegt laat je weg (Mayer, 2009). Daarom geen versierende plaatjes, alleen beeld dat iets uitlegt.</li>
-<li><b>Ik doe, wij doen, jij doet.</b> Eerst voordoen, dan samen, dan zelf. Dit is een van de principes van goede instructie (Rosenshine, 2012).</li>
-<li><b>Opdracht met wat, hoe en tijd in beeld, en een timer.</b> Duidelijke verwachtingen geven rust en minder vragen als "wat moeten we doen?".</li>
-<li><b>Willekeurig iemand aanwijzen.</b> Iedereen moet nadenken, niet alleen wie altijd de vinger opsteekt (Lemov, 2015).</li>
-<li><b>Getal invullen bij rekenen.</b> Zelf een antwoord maken laat beter zien wat een leerling kan dan kiezen uit opties, en de foute antwoorden laten zien welke denkfout de klas maakt. Daar kun je meteen op inspelen (Black &amp; Wiliam, 1998).</li>
-<li><b>Anoniem of met naam.</b> Anoniem durven leerlingen eerlijker te antwoorden. Met naam weet jij precies wie extra hulp nodig heeft. Daarom kies je dit per dia.</li>
-<li><b>Klas samen, ieder apart of tegen elkaar.</b> Samen een doel halen (torenbouw) maakt iedereen verantwoordelijk voor het groepsresultaat (Johnson &amp; Johnson, 2009). In eigen tempo werken (codekraker) past bij verschillen tussen leerlingen, met directe feedback per vraag (Hattie &amp; Timperley, 2007). Tegen elkaar (quiz, race) geeft energie, maar gebruik het met mate.</li>
-<li><b>Spellen met mate.</b> Quiz-spellen zoals Kahoot verhogen betrokkenheid en kunnen leren verbeteren, maar tijdsdruk kan ook stress geven (Wang &amp; Tahir, 2020). Gebruik de quiz daarom als oefening, en kies bij een gevoelig onderwerp een anonieme peiling.</li>
-<li><b>Privacy (AVG).</b> Namenlijsten en foto's blijven op jouw apparaat. Online staan alleen antwoorden, schuilnamen of zelf getypte voornamen, en die namen worden gewist als je stopt met presenteren.</li>
-</ul>
-<p class="klein">Bronnen: Black, P. &amp; Wiliam, D. (1998). Inside the black box. <i>Phi Delta Kappan</i>. · Fyfe, E. R., McNeil, N. M., Son, J. Y. &amp; Goldstone, R. L. (2014). Concreteness fading in mathematics and science instruction. <i>Educational Psychology Review</i>, 26, 9-25. · Hattie, J. &amp; Timperley, H. (2007). The power of feedback. <i>Review of Educational Research</i>. · Johnson, D. W. &amp; Johnson, R. T. (2009). An educational psychology success story: social interdependence theory and cooperative learning. <i>Educational Researcher</i>. · Lemov, D. (2015). <i>Teach Like a Champion 2.0</i>. · Mayer, R. E. (2009). <i>Multimedia Learning</i>. · Roediger, H. L. &amp; Karpicke, J. D. (2006). Test-enhanced learning. <i>Psychological Science</i>. · Rosenshine, B. (2012). Principles of Instruction. <i>American Educator</i>. · Sweller, J. (1988). Cognitive load during problem solving. <i>Cognitive Science</i>. · Wang, A. I. &amp; Tahir, R. (2020). The effect of using Kahoot! for learning: a literature review. <i>Computers &amp; Education</i>.</p></div>
+<section id="waarom"><div class="wrap">
+<h2>Waarom zo?</h2><p class="sub">Elke functie heeft een reden uit onderzoek naar goed lesgeven.</p>
+<div class="grid3"><div class="kaart"><h4>Leerdoelen aan het begin en terug aan het eind</h4><p>Leerlingen weten waar ze naartoe werken en checken zelf of ze er zijn. Dat is formatief handelen: jij ziet waar je moet bijsturen (Black &amp; Wiliam, 1998).</p></div><div class="kaart"><h4>Terugblik en quiz: kennis ophalen</h4><p>Iets uit je geheugen ophalen werkt beter dan het nog een keer lezen (Roediger &amp; Karpicke, 2006). Daarom zijn de quiz en de terugblik er voor oefenen, niet voor cijfers.</p></div><div class="kaart"><h4>Uitleg in stappen, per klik</h4><p>Niet alles tegelijk op het scherm, zodat het werkgeheugen niet overvol raakt (Sweller, 1988; Mayer, 2009).</p></div><div class="kaart"><h4>Geldbalk: van briefjes naar balk</h4><p>Eerst echt geld (briefjes), dan schuiven ze in één balk: het model. Van concreet naar abstract helpt leerlingen een rekenmodel echt te snappen (concreteness fading; Fyfe e.a., 2014). Het onbekende staat er als <b>?</b> voordat je rekent.</p></div><div class="kaart"><h4>Kleur en beeld spaarzaam</h4><p>Eén kleur voor het kernbegrip stuurt de aandacht (signaleren), en alles wat niets uitlegt laat je weg (Mayer, 2009). Daarom geen versierende plaatjes, alleen beeld dat iets uitlegt.</p></div><div class="kaart"><h4>Ik doe, wij doen, jij doet</h4><p>Eerst voordoen, dan samen, dan zelf. Dit is een van de principes van goede instructie (Rosenshine, 2012).</p></div><div class="kaart"><h4>Opdracht met wat, hoe en tijd in beeld, en een timer</h4><p>Duidelijke verwachtingen geven rust en minder vragen als "wat moeten we doen?".</p></div><div class="kaart"><h4>Willekeurig iemand aanwijzen</h4><p>Iedereen moet nadenken, niet alleen wie altijd de vinger opsteekt (Lemov, 2015).</p></div><div class="kaart"><h4>Getal invullen bij rekenen</h4><p>Zelf een antwoord maken laat beter zien wat een leerling kan dan kiezen uit opties, en de foute antwoorden laten zien welke denkfout de klas maakt. Daar kun je meteen op inspelen (Black &amp; Wiliam, 1998).</p></div><div class="kaart"><h4>Anoniem of met naam</h4><p>Anoniem durven leerlingen eerlijker te antwoorden. Met naam weet jij precies wie extra hulp nodig heeft. Daarom kies je dit per dia.</p></div><div class="kaart"><h4>Klas samen, ieder apart of tegen elkaar</h4><p>Samen een doel halen (torenbouw) maakt iedereen verantwoordelijk voor het groepsresultaat (Johnson &amp; Johnson, 2009). In eigen tempo werken (codekraker) past bij verschillen tussen leerlingen, met directe feedback per vraag (Hattie &amp; Timperley, 2007). Tegen elkaar (quiz, race) geeft energie, maar gebruik het met mate.</p></div><div class="kaart"><h4>Spellen met mate</h4><p>Quiz-spellen zoals Kahoot verhogen betrokkenheid en kunnen leren verbeteren, maar tijdsdruk kan ook stress geven (Wang &amp; Tahir, 2020). Gebruik de quiz daarom als oefening, en kies bij een gevoelig onderwerp een anonieme peiling.</p></div><div class="kaart"><h4>Privacy (AVG)</h4><p>Namenlijsten en foto's blijven op jouw apparaat. Online staan alleen antwoorden, schuilnamen of zelf getypte voornamen, en die namen worden gewist als je stopt met presenteren.</p></div></div>
+<p class="klein" style="margin-top:28px">Bronnen: Black, P. &amp; Wiliam, D. (1998). Inside the black box. <i>Phi Delta Kappan</i>. · Fyfe, E. R., McNeil, N. M., Son, J. Y. &amp; Goldstone, R. L. (2014). Concreteness fading in mathematics and science instruction. <i>Educational Psychology Review</i>, 26, 9-25. · Hattie, J. &amp; Timperley, H. (2007). The power of feedback. <i>Review of Educational Research</i>. · Johnson, D. W. &amp; Johnson, R. T. (2009). An educational psychology success story: social interdependence theory and cooperative learning. <i>Educational Researcher</i>. · Lemov, D. (2015). <i>Teach Like a Champion 2.0</i>. · Mayer, R. E. (2009). <i>Multimedia Learning</i>. · Roediger, H. L. &amp; Karpicke, J. D. (2006). Test-enhanced learning. <i>Psychological Science</i>. · Rosenshine, B. (2012). Principles of Instruction. <i>American Educator</i>. · Sweller, J. (1988). Cognitive load during problem solving. <i>Cognitive Science</i>. · Wang, A. I. &amp; Tahir, R. (2020). The effect of using Kahoot! for learning: a literature review. <i>Computers &amp; Education</i>.</p>
+</div></section>
 
-<p class="klein" style="margin-top:34px">Gemaakt door Renzo van Vuuren.</p>
-</main></html>
+<footer><div class="wrap">Gemaakt door Renzo van Vuuren · Vuurklas is gratis en werkt zonder account.</div></footer>
+</body></html>
