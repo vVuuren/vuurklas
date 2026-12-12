@@ -211,7 +211,7 @@ function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
   }
   const S=STIJLEN[les.stijl];
   if(d.type!=='pptx'){if(S)zetStijl(st,S);else pasThemaToe(st,d)}
-  if(d.type==='pptx'){st.classList.add('pp');const m=(d.bgKleur||'').match(/\d+/g);if(m&&(+m[0]*.3+ +m[1]*.59+ +m[2]*.11)<110)st.classList.add('donker');if(S&&les.ookPptx)st.classList.toggle('donker',!!S.donker)}
+  if(d.type==='pptx'){if(!d.vrij)st.classList.add('pp');const m=(d.bgKleur||'').match(/\d+/g);if(m&&(+m[0]*.3+ +m[1]*.59+ +m[2]*.11)<110)st.classList.add('donker');if(S&&les.ookPptx)st.classList.toggle('donker',!!S.donker)}
   if(!(d.type==='pptx'&&d.balk===false)){tekenRoute(st,i);st.appendChild(h('div','uurklok',klok()))}
   if(d.minuten>0&&d.type!=='opdracht'){const c=h('div','chip',fmt(d.minuten*60));c.dataset.timer='1';st.appendChild(c)}
   return st;
