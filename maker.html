@@ -195,7 +195,7 @@ function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
     const vak=h('div','vak');
     switch(d.type){
       case 'titel':{const b=h('div','titelblok');b.appendChild(h('div','groot',d.titel));b.appendChild(h('div','sub',d.sub||''));st.appendChild(b);break}
-      case 'doelen':{const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=h('div','pan');p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34',t));s.appendChild(p)});vak.appendChild(s);break}
+      case 'doelen':{const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=stap(h('div','pan'),d.perKlik);p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34',t));s.appendChild(p)});vak.appendChild(s);break}
       case 'terug':{const dl=(les.dias.find(x=>x.type==='doelen')||{items:[]}).items.filter(Boolean);const s=h('div','stapel');dl.forEach((t,k)=>{const p=h('div','pan');p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34',t));s.appendChild(p)});if(!dl.length)s.appendChild(h('div','pan t24','Voeg een dia Leerdoelen toe, dan komen ze hier vanzelf.'));vak.appendChild(s);const v=h('div','voet');v.appendChild(h('span','','Kies voor jezelf: snap ik, bijna of nog niet?'));st.appendChild(v);break}
       case 'uitleg':{const heeftR=(d.rechts||'').trim();const w=h('div',heeftR?'twee':'');w.style.height='100%';const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=stap(h('div','pan'),d.perKlik);p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34 wit',t));s.appendChild(p)});w.appendChild(s);if(heeftR){const r=stap(h('div','pan t34 wit',d.rechts),d.perKlik);r.style.display='flex';r.style.alignItems='center';w.appendChild(r)}vak.appendChild(w);break}
       case 'idwdjd':{const w=h('div','drie');[['Ik doe',d.ik],['Wij doen',d.wij],['Jij doet',d.jij]].forEach(([k,t],n)=>{const p=n?stap(h('div','pan'),true):h('div','pan');p.appendChild(h('div','kop',k));p.appendChild(h('div','t34 wit',t||''));w.appendChild(p)});vak.appendChild(w);break}
@@ -224,6 +224,7 @@ function tekenPptx(st,d){
   (d.els||[]).forEach(e=>{
     const el=h('div','el');Object.assign(el.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px'});
     if(e.rot)el.style.transform='rotate('+e.rot+'deg)';
+    if(e.anim){el.dataset.s=e.anim;el.dataset.g=e.anim}
     const cx=e.x+e.w/2,cy=e.y+e.h/2;const donkerVlak=(e.fill&&lumi(e.fill)!==null&&lumi(e.fill)<120)||(!e.fill&&donkerRects.some(q=>cx>q.x&&cx<q.x+q.w&&cy>q.y&&cy<q.y+q.h));if(e.fill&&lumi(e.fill)!==null&&lumi(e.fill)<120)donkerRects.push(e);
     if(e.fill)el.style.background=S&&lumi(e.fill)!==null?(donkerVlak?S.acc:S.panel):e.fill;
     if(e.lijn)el.style.boxShadow='inset 0 0 0 '+Math.max(1,e.lijnW||1)+'px '+e.lijn;
@@ -236,7 +237,7 @@ function tekenPptx(st,d){
         if(p.bullet){const b=h('span','',p.bullet+' ');b.style.fontSize=((p.runs[0]||{}).sz||p.sz||18)+'px';pe.appendChild(b)}
         if(!p.runs.length||p.runs.every(r=>!r.t)){pe.style.fontSize=(p.sz||18)+'px';pe.innerHTML='&nbsp;'}
         p.runs.forEach(r=>{if(r.br){pe.appendChild(h('br'));return}const s=h('span','',r.t);s.style.fontSize=(r.sz||18)+'px';if(r.b)s.style.fontWeight='700';if(r.i)s.style.fontStyle='italic';if(r.u)s.style.textDecoration='underline';if(S){const l=lumi(r.c);s.style.color=donkerVlak?(lumi(S.acc)>150?'#1d1d1d':'#fff'):e.titel||(r.sz||0)>=40?S.titel:(l!==null&&l>200&&!S.donker)?S.ink:(l!==null&&l<120)||!r.c?S.ink:r.c;s.style.fontFamily=e.titel||(r.sz||0)>=40?S.tfont:S.font}else{if(r.c)s.style.color=r.c;if(r.f)s.style.fontFamily='"'+r.f+'",Calibri,Carlito,Arial,sans-serif'}pe.appendChild(s)});
-        if(d.perKlik&&!e.titel&&p.runs.some(r=>r.t&&r.t.trim())){pe.dataset.s=++stapNr}
+        if(e.paraAnim&&e.paraAnim[pi]){pe.dataset.s=e.paraAnim[pi];pe.dataset.g=e.paraAnim[pi]}else if(d.perKlik&&!e.titel&&p.runs.some(r=>r.t&&r.t.trim())){pe.dataset.s=++stapNr}
         el.appendChild(pe)});
     }
     if(e.paras&&/willekeurig iemand/i.test(e.paras.map(p=>p.runs.map(r=>r.t||'').join('')).join(' '))){el.dataset.kies='1';el.style.cursor='pointer'}
@@ -275,7 +276,7 @@ function tekenPaneel(){
   p.appendChild(h('label','','Lesfase (streepjes bovenaan)'));const fs=h('select');FASES.forEach(f=>{const o=h('option','',f);o.selected=(d.fase||'Uitleg')===f;fs.appendChild(o)});fs.onchange=()=>{d.fase=fs.value;verander();tekenLijst()};p.appendChild(fs);
   switch(d.type){
     case 'titel':veld(p,'Titel',d,'titel');veld(p,'Onderregel',d,'sub');break;
-    case 'doelen':veld(p,'Titel',d,'titel');veld(p,'Leerdoelen (één per regel)',d,'items','lijst','Zet een taaldoel gewoon als laatste leerdoel.');break;
+    case 'doelen':veld(p,'Titel',d,'titel');veld(p,'Leerdoelen (één per regel)',d,'items','lijst','Zet een taaldoel gewoon als laatste leerdoel.');vink(p,'Leerdoelen één voor één tonen (per klik)',d,'perKlik',false);break;
     case 'terug':veld(p,'Titel',d,'titel');p.appendChild(h('div','uitleg','De leerdoelen komen vanzelf van je dia Leerdoelen.'));break;
     case 'uitleg':veld(p,'Titel',d,'titel');veld(p,'Stappen (één per regel)',d,'items','lijst');veld(p,'Rechterkant (voorbeeld, som of model, mag leeg)',d,'rechts','lang');vink(p,'Elke stap pas na een klik tonen',d,'perKlik',true);break;
     case 'idwdjd':veld(p,'Titel',d,'titel');veld(p,'Ik doe (voordoen)',d,'ik','lang');veld(p,'Wij doen (samen)',d,'wij','lang');veld(p,'Jij doet (zelf)',d,'jij','lang');p.appendChild(h('div','uitleg','Wij doen en Jij doet verschijnen per klik.'));break;
@@ -296,7 +297,7 @@ function pptxPaneel(p,d){
   p.appendChild(h('label','','Omzetten naar vuurklas-dia'));const rr=h('div','rij');rr.style.marginTop='0';const sel2=h('select');Object.entries(SJ).forEach(([k,s])=>{const o=h('option','',s.naam);o.value=k;sel2.appendChild(o)});const gok=herken(d);if(gok)sel2.value=gok;sel2.style.flex='1';const ob=h('button','','Omzetten');ob.onclick=()=>{les.dias[sel]=omzetten(d,sel2.value);alles();opslaanLater();meld('Omgezet. Kijk of de tekst klopt.')};rr.appendChild(sel2);rr.appendChild(ob);p.appendChild(rr);
   p.appendChild(h('div','uitleg','Dan krijg je de vuurklas-functies van dat soort dia (bijv. leerdoelen terug laten komen aan het eind, stappen per klik, timer-blok). Je kunt altijd terug naar de PowerPoint-versie.'));p.appendChild(h('hr'));
   vink(p,'Vuurklas-balk tonen (fase-streepjes en klok)',d,'balk',true);
-  vink(p,'Tekst per alinea na een klik tonen',d,'perKlik',false);
+  if(d.heeftAnim)p.appendChild(h('div','uitleg','Deze dia heeft animaties uit PowerPoint: die worden klikstappen.'));else vink(p,'Tekst per alinea na een klik tonen',d,'perKlik',false);
   const teksten=(d.els||[]).filter(e=>e.paras);
   if(teksten.length)p.appendChild(h('label','','Teksten op deze dia'));
   teksten.forEach(e=>{const t=h('textarea');t.value=e.paras.map(pa=>pa.runs.filter(r=>!r.br).map(r=>r.t).join('')).join('\n');
@@ -366,9 +367,9 @@ async function leesPptx(file){
       const ep=kid(p,'endParaRPr');pa.sz=+((ep&&ep.getAttribute('sz')?+ep.getAttribute('sz')/100:basisSz)*sc*PT).toFixed(1);return pa});
     const ins=k=>bp&&bp.getAttribute(k)!=null?+bp.getAttribute(k)*S:null;
     return{paras,anker:bp&&bp.getAttribute('anchor')||null,pad:[ins('tIns')??45720*S,ins('rIns')??91440*S,ins('bIns')??45720*S,ins('lIns')??91440*S].map(v=>+v.toFixed(1))}}
-  async function vormen(tree,basis,rs,lagen,master,uit,g){
-    for(const c of tree.children){const n=c.localName;
-      if(n==='grpSp'){const x=diep(kid(c,'grpSpPr'),'xfrm');let ng=g;if(x){const o=kid(x,'off'),e=kid(x,'ext'),co=kid(x,'chOff'),ce=kid(x,'chExt');const b=xf(x,g);ng={ox:b.x,oy:b.y,cx:+co.getAttribute('x'),cy:+co.getAttribute('y'),sx:b.w/(+ce.getAttribute('cx')||1),sy:b.h/(+ce.getAttribute('cy')||1)}}await vormen(c,basis,rs,lagen,master,uit,ng);continue}
+  async function vormen(tree,basis,rs,lagen,master,uit,g,grp){
+    for(const c of tree.children){const n=c.localName;const cnv=diep(c.firstElementChild,'cNvPr');const spid=cnv&&cnv.getAttribute('id');const vorig=uit.length;
+      if(n==='grpSp'){const x=diep(kid(c,'grpSpPr'),'xfrm');let ng=g;if(x){const o=kid(x,'off'),e=kid(x,'ext'),co=kid(x,'chOff'),ce=kid(x,'chExt');const b=xf(x,g);ng={ox:b.x,oy:b.y,cx:+co.getAttribute('x'),cy:+co.getAttribute('y'),sx:b.w/(+ce.getAttribute('cx')||1),sy:b.h/(+ce.getAttribute('cy')||1)}}await vormen(c,basis,rs,lagen,master,uit,ng,(grp||[]).concat(spid));continue}
       if(n==='sp'||n==='cxnSp'){const sp=kid(c,'spPr');const ph=diep(kid(c,'nvSpPr')||kid(c,'nvCxnSpPr'),'ph');if(ph&&!lagen)continue;let x=xf(diep(sp,'xfrm'),g);let erf=null;if(ph&&lagen){erf=zoekPh(ph,lagen);if(!x&&erf)x=xf(erf.xfrm,g)}if(!x)continue;
         const e={x:x.x*S,y:x.y*S,w:x.w*S,h:x.h*S,rot:x.rot||0};if(ph&&/title/i.test(ph.getAttribute('type')||''))e.titel=true;
         const sf=kid(sp,'solidFill');if(sf)e.fill=kleur(sf);else if(!kid(sp,'noFill')){const st=kid(c,'style');const fr=st&&kid(st,'fillRef');if(fr&&+fr.getAttribute('idx')>0&&n==='sp')e.fill=kleur(fr)}
@@ -379,11 +380,11 @@ async function leesPptx(file){
         const fk=kleur(diep(kid(c,'style'),'fontRef'));const t=tekst(body,basisSz,fk);
         if(t&&t.paras.some(p=>p.runs.some(r=>r.t&&r.t.trim()))){Object.assign(e,t);if(!t.anker&&erf){const eb=kid(erf.body,'bodyPr');if(eb&&eb.getAttribute('anchor'))e.anker=eb.getAttribute('anchor')}if(!e.anker&&e.titel)e.anker='ctr'}
         else if(ph)continue;
-        if(!e.fill&&!e.lijn&&!e.paras)continue;uit.push(e);continue}
+        if(!e.fill&&!e.lijn&&!e.paras)continue;e.spid=spid;e.grp=grp;uit.push(e);continue}
       if(n==='pic'){const nv=kid(c,'nvPicPr');const media=diep(nv,'videoFile')||diep(nv,'audioFile');const x=xf(diep(kid(c,'spPr'),'xfrm'),g);
         if(media){const r=rs[media.getAttribute('r:link')||media.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','link')];const cn=kid(nv,'cNvPr');const naam=((cn&&cn.getAttribute('name'))||'')+' '+decodeURIComponent((r&&r.t)||'');const mm=naam.match(/(\d+)\s*min/i);if(mm)uit.timer=+mm[1];continue}
-        if(!x)continue;const bl=diep(c,'blip');const rid=bl&&(bl.getAttribute('r:embed')||bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed'));const src=rid&&await beeld(basis,rid,rs);if(src)uit.push({x:x.x*S,y:x.y*S,w:x.w*S,h:x.h*S,rot:x.rot,img:src});continue}
-      if(n==='graphicFrame'){const tb=diep(c,'tbl');const x=xf(kid(c,'xfrm'),g);if(!tb||!x)continue;const rows=[...tb.getElementsByTagNameNS('*','tr')].map(tr=>kids(tr,'tc').map(tc=>{const ts=[...tc.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(' ');const rp=diep(tc,'rPr');const tp=kid(tc,'tcPr');return{t:ts,sz:rp&&rp.getAttribute('sz')?+(rp.getAttribute('sz')/100*PT).toFixed(1):+(18*PT).toFixed(1),b:rp&&rp.getAttribute('b')==='1',fill:tp&&kleur(kid(tp,'solidFill'))}}));uit.push({x:x.x*S,y:x.y*S,w:x.w*S,h:x.h*S,tabel:rows});continue}
+        if(!x)continue;const bl=diep(c,'blip');const rid=bl&&(bl.getAttribute('r:embed')||bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed'));const src=rid&&await beeld(basis,rid,rs);if(src)uit.push({x:x.x*S,y:x.y*S,w:x.w*S,h:x.h*S,rot:x.rot,img:src,spid,grp});continue}
+      if(n==='graphicFrame'){const tb=diep(c,'tbl');const x=xf(kid(c,'xfrm'),g);if(!tb||!x)continue;const rows=[...tb.getElementsByTagNameNS('*','tr')].map(tr=>kids(tr,'tc').map(tc=>{const ts=[...tc.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(' ');const rp=diep(tc,'rPr');const tp=kid(tc,'tcPr');return{t:ts,sz:rp&&rp.getAttribute('sz')?+(rp.getAttribute('sz')/100*PT).toFixed(1):+(18*PT).toFixed(1),b:rp&&rp.getAttribute('b')==='1',fill:tp&&kleur(kid(tp,'solidFill'))}}));uit.push({x:x.x*S,y:x.y*S,w:x.w*S,h:x.h*S,tabel:rows,spid,grp});continue}
     }}
   async function achtergrond(x,basis,rs){const bg=diep(x,'bg');if(!bg)return null;const bp=kid(bg,'bgPr');if(bp){const sf=kid(bp,'solidFill');if(sf)return{kleur:kleur(sf)};const bf=kid(bp,'blipFill');if(bf){const bl=diep(bf,'blip');const rid=bl.getAttribute('r:embed')||bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');return{beeld:await beeld(basis,rid,rs)}}const gf=kid(bp,'gradFill');if(gf){const g=diep(gf,'gs');return{kleur:kleur(g)}}}const br=kid(bg,'bgRef');if(br)return{kleur:kleur(br)};return null}
   const ids=[...pres.getElementsByTagNameNS('*','sldId')];const dias=[];let herkend=0;
@@ -396,8 +397,10 @@ async function leesPptx(file){
     if(M&&M.x&&sx.documentElement.getAttribute('showMasterSp')!=='0'&&(!L||L.x.documentElement.getAttribute('showMasterSp')!=='0'))await vormen(diep(M.x,'spTree'),M.pad,M.rels,null,M,els);
     if(L&&L.x&&sx.documentElement.getAttribute('showMasterSp')!=='0')await vormen(diep(L.x,'spTree'),L.pad,L.rels,null,M,els);
     const eigen=[];await vormen(diep(sx,'spTree'),sp,srs,[L,M].filter(Boolean),M,eigen);
+    let stap=0,heeftAnim=false;[...sx.getElementsByTagNameNS('*','cTn')].forEach(ct=>{const nt=ct.getAttribute('nodeType');if(!/^(clickEffect|withEffect|afterEffect)$/.test(nt||''))return;if(nt==='clickEffect')stap++;if(ct.getAttribute('presetClass')!=='entr')return;const tg=diep(ct,'spTgt');if(!tg)return;const id=tg.getAttribute('spid'),pr=diep(tg,'pRg');const s=Math.max(stap,0);if(!s)return;heeftAnim=true;
+      eigen.forEach(e=>{if(e.spid===id||(e.grp||[]).includes(id)){if(pr&&e.paras){e.paraAnim=e.paraAnim||{};for(let k=+pr.getAttribute('st');k<=+pr.getAttribute('end');k++)if(e.paraAnim[k]==null)e.paraAnim[k]=s}else if(e.anim==null)e.anim=s}})});
     let bg=await achtergrond(sx,sp,srs)||(L&&await achtergrond(L.x,L.pad,L.rels))||(M&&await achtergrond(M.x,M.pad,M.rels))||{};
-    const d={id:uid(),type:'pptx',els:els.concat(eigen),bgKleur:bg.kleur||'#fff',bgBeeld:bg.beeld||null,balk:true,perKlik:false,notities:'',minuten:eigen.timer||0};
+    const d={id:uid(),type:'pptx',els:els.concat(eigen),bgKleur:bg.kleur||'#fff',bgBeeld:bg.beeld||null,balk:true,perKlik:false,heeftAnim,notities:'',minuten:eigen.timer||0};
     const nr=Object.values(srs).find(r=>r.soort.endsWith('/notesSlide'));if(nr){const nx=await xml(pad(sp,nr.t));if(nx){const nb=kids(diep(nx,'spTree'),'sp').find(s=>{const ph=diep(s,'ph');return ph&&ph.getAttribute('type')==='body'});if(nb)d.notities=kids(kid(nb,'txBody'),'p').map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).join('\n').trim()}}
     const tekstEls=d.els.filter(e=>e.paras),groot=e=>Math.max(0,...e.paras.flatMap(p=>p.runs.map(r=>r.t&&r.t.trim()?r.sz||0:0)));const titel=(eigen.find(e=>e.titel&&e.paras)||tekstEls.filter(e=>eigen.includes(e)).sort((a,b)=>groot(b)-groot(a))[0]||{paras:[]}).paras.map(p=>p.runs.map(r=>r.t||'').join('')).join(' ').toLowerCase();
     d.fase=k===0?'Start':/terug naar|reflect|afsluit|exit/.test(titel)?'Afsluiten':/leerdoel|vorige les|terugblik/.test(titel)?'Start':(d.minuten||/aan de slag|opdracht|zelf aan|werk/.test(titel))?'Zelf':/vraag|samen|bespreek/.test(titel)?'Samen':'Uitleg';
@@ -426,7 +429,7 @@ function herken(d){const L=leesDia(d),t=L.titel.toLowerCase();
   if(zoekLabel(L.blokken,'wat')!=null&&(zoekLabel(L.blokken,'hoe')!=null||zoekLabel(L.blokken,'tijd')!=null))return 'opdracht';
   return null}
 function omzetten(d,type){const L=leesDia(d),b=L.blokken,n=Object.assign({id:uid()},SJ[type].maak());
-  n.fase=d.fase||n.fase;n.notities=d.notities||'';n.minuten=d.minuten||0;n.orig=d;n.thema=themaVan(d);
+  n.fase=d.fase||n.fase;if(d.heeftAnim&&/doelen|uitleg/.test(type))n.perKlik=true;n.notities=d.notities||'';n.minuten=d.minuten||0;n.orig=d;n.thema=themaVan(d);
   const lijst=regelsVan(b);
   switch(type){
     case 'titel':n.titel=L.titel||lijst[0]||n.titel;n.sub=lijst.filter(x=>x!==n.titel).join(' · ');break;
@@ -455,8 +458,8 @@ function toonDia(terug){stopTimer();const sp=$('#speler');sp.innerHTML='';const 
   spel.st.querySelectorAll('[data-timer]').forEach(t=>t.addEventListener('click',ev=>{ev.stopPropagation();wisselTimer()}));
   spel.st.querySelectorAll('[data-kies]').forEach(t=>t.addEventListener('click',ev=>{ev.stopPropagation();kiezerOpen()}));
   spel.rest=(d.minuten||0)*60;$('#notities').textContent=d.notities||'(geen notities)';}
-function verder(){const s=stappen();if(spel.stap<s.length){s[spel.stap++].classList.add('v');return}if(spel.i<les.dias.length-1){spel.i++;toonDia()}}
-function vorige(){const s=stappen();if(spel.stap>0){s[--spel.stap].classList.remove('v');return}if(spel.i>0){spel.i--;toonDia(true)}}
+function verder(){const s=stappen();if(spel.stap<s.length){const g=s[spel.stap].dataset.g;do{s[spel.stap++].classList.add('v')}while(g&&spel.stap<s.length&&s[spel.stap].dataset.g===g);return}if(spel.i<les.dias.length-1){spel.i++;toonDia()}}
+function vorige(){const s=stappen();if(spel.stap>0){const g=s[spel.stap-1].dataset.g;do{s[--spel.stap].classList.remove('v')}while(g&&spel.stap>0&&s[spel.stap-1].dataset.g===g);return}if(spel.i>0){spel.i--;toonDia(true)}}
 function zetTijd(){if(!spel.st)return;spel.st.querySelectorAll('[data-timer]').forEach(t=>{const g=t.querySelector('.getal')||t;g.textContent=spel.rest>0?fmt(spel.rest):'Tijd is om';t.classList.toggle('klaar',spel.rest<=0);const o=t.querySelector('.t24');if(o)o.textContent=spel.timer?'Klik = pauze':spel.rest>0?'Klik om te starten':''})}
 function wisselTimer(){if(!les.dias[spel.i].minuten)return;if(spel.timer){stopTimer();zetTijd();return}if(spel.rest<=0)spel.rest=les.dias[spel.i].minuten*60;const eind=Date.now()+spel.rest*1000;spel.timer=setInterval(()=>{spel.rest=(eind-Date.now())/1000;if(spel.rest<=0){spel.rest=0;stopTimer()}zetTijd()},250);zetTijd()}
 function stopTimer(){clearInterval(spel.timer);spel.timer=null}
