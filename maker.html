@@ -48,6 +48,7 @@ button{cursor:pointer}
 #menu{position:absolute;z-index:50;background:#fff;border-radius:10px;box-shadow:0 6px 30px rgba(0,0,0,.2);padding:6px;width:280px}
 #menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:6px}
 #menu button:hover{background:var(--panel)}
+#menu .lr{display:flex;align-items:center;gap:4px;border-radius:6px}#menu .lr:hover{background:var(--panel)}#menu .lr.nu{background:var(--panel2)}#menu .lr>button:first-child{flex:1}#menu .lr .x{width:34px;flex:none;text-align:center;color:var(--grey);font-size:20px;padding:4px}#menu .lr .x:hover{color:#b3261e;background:#fbe3e1}#menu .vraag{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:14px}#menu .vraag button{width:auto;display:inline-block;border:1px solid var(--line);padding:4px 10px}#menu .vraag .ja{background:#b3261e;color:#fff;border:0}
 #menu button small{display:block;color:var(--grey)}
 #melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
 #melding.aan{opacity:1}
@@ -116,7 +117,7 @@ button{cursor:pointer}
 <div id="app">
   <div id="top">
     <a class="logo" href="./">Vuurklas</a>
-    <select id="lessen" title="Mijn lessen"></select>
+    <button id="lessenKnop" title="Mijn lessen op dit apparaat"></button>
     <button id="bNieuw">Nieuwe les</button>
     <label class="knop" title="Een PowerPoint (.pptx) inladen als nieuwe les">PowerPoint importeren<input type="file" id="fPptx" accept=".pptx"></label>
     <label class="knop">Bestand openen<input type="file" id="fOpen" accept=".vuurklas,.json"></label>
@@ -308,8 +309,16 @@ function toonMenu(knop,waar){
   document.body.appendChild(m);const r=knop.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-300)+'px';m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-10)+'px';
   setTimeout(()=>document.addEventListener('click',function z(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('click',z)}}),0);
 }
-function vulLessen(){const s=$('#lessen');s.innerHTML='';alle.sort((a,b)=>b.gewijzigd-a.gewijzigd);if(!alle.find(x=>x.id===les.id))alle.unshift(les);alle.forEach(l=>{const o=h('option','',l.naam||'Zonder naam');o.value=l.id;o.selected=l.id===les.id;s.appendChild(o)})}
-$('#lessen').onchange=async e=>{await bewaar();les=alle.find(x=>x.id===e.target.value);sel=0;alles()};
+function vulLessen(){alle.sort((a,b)=>b.gewijzigd-a.gewijzigd);if(!alle.find(x=>x.id===les.id))alle.unshift(les);$('#lessenKnop').textContent='Mijn lessen ('+alle.length+') ▾'}
+function datum(ms){return new Date(ms).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}
+$('#lessenKnop').onclick=e=>{e.stopPropagation();const oud=$('#menu');if(oud){oud.remove();return}const m=h('div');m.id='menu';m.style.width='340px';
+  alle.forEach(l=>{const rij=h('div','lr'+(l.id===les.id?' nu':''));const b=h('button','',l.naam||'Zonder naam');b.appendChild(h('small','',(l.dias||[]).length+" dia's · "+datum(l.gewijzigd)));b.onclick=async()=>{m.remove();if(l.id===les.id)return;await bewaar();les=l;sel=0;alles()};
+    const x=h('button','x','×');x.title='Les verwijderen';x.onclick=ev=>{ev.stopPropagation();const v=h('div','vraag');v.appendChild(h('span','','"'+(l.naam||'Zonder naam')+'" verwijderen?'));const ja=h('button','ja','Verwijderen');const nee=h('button','','Nee');v.appendChild(ja);v.appendChild(nee);rij.replaceWith(v);
+      nee.onclick=e2=>{e2.stopPropagation();v.replaceWith(rij)};
+      ja.onclick=async e2=>{e2.stopPropagation();await DB.weg(l.id);alle=alle.filter(y=>y.id!==l.id);if(l.id===les.id){les=alle[0]||nieuweLes();if(!alle.length)alle.push(les);sel=0;await bewaar();alles()}else vulLessen();v.remove();meld('Les verwijderd');if(!m.querySelector('.lr'))m.remove()}};
+    rij.appendChild(b);rij.appendChild(x);m.appendChild(rij)});
+  document.body.appendChild(m);const r=e.currentTarget.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+6)+'px';m.style.maxHeight='70vh';m.style.overflow='auto';
+  setTimeout(()=>document.addEventListener('click',function z(ev){if(!m.contains(ev.target)&&document.body.contains(ev.target)){m.remove();document.removeEventListener('click',z)}}),0)};
 $('#bNieuw').onclick=async()=>{await bewaar();les=nieuweLes();alle.push(les);sel=0;await bewaar();alles()};
 $('#bBewaar').onclick=()=>{const b=new Blob([JSON.stringify({vuurklas:1,les})],{type:'application/json'});const a=h('a');a.href=URL.createObjectURL(b);a.download=(les.naam||'les').replace(/[\\/:*?"<>|]/g,'')+'.vuurklas';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const l=j.les||j;if(!l.dias)throw 0;l.id=uid();les=l;alle.push(les);sel=0;await bewaar();alles();meld('Les geopend')}catch(_){meld('Dit is geen vuurklas-bestand')}};
