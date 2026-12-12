@@ -1663,6 +1663,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
+<script src="../lib/db.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id),stage=$('stage');
 const ZK=['#1f5fbf','#e8590c','#2b8a3e','#7048e8'],ZL=['A','B','C','D'];
@@ -1711,19 +1712,15 @@ function speler(id,d){let p=SPELERS.get(id);
  if(d.n!=null){p.n=d.n;p.l.textContent=d.n;}if(d.k){p.m.material.color.set(d.k);p.l.style.color=d.k;}
  if(d.x!=null)p.x=d.x;if(d.z!=null)p.z=d.z;p.seen=performance.now();return p;}
 function weg(id){const p=SPELERS.get(id);if(!p)return;scene.remove(p.m);p.l.remove();SPELERS.delete(id);}
-/* ---------- Firebase ---------- */
-const DB='https://vuurklas-b9b6c-default-rtdb.europe-west1.firebasedatabase.app';
+/* ---------- verbinding (../lib/db.js) ---------- */
 const LET='ABCDEFGHJKLMNPRSTUVWXYZ',C=Array.from({length:4},()=>LET[Math.floor(Math.random()*LET.length)]).join('');
-let QR='';try{const q=qrcode(0,'M');q.addData('https://vvuuren.github.io/vuurklas/doe?c='+C);q.make();QR=q.createSvgTag({cellSize:4,margin:1,scalable:true});}catch(e){}
+let QR='';try{const q=qrcode(0,'M');q.addData('https://vvuuren.github.io/vuurklas/doe?c='+C+vkB());q.make();QR=q.createSvgTag({cellSize:4,margin:1,scalable:true});}catch(e){}
 let fout='';
-function put(body){fetch(DB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify(body)}).then(r=>{if(!r.ok){fout='Firebase zegt: '+r.status+(r.status==401?' (regels nog niet bijgewerkt?)':'');paneel();}}).catch(()=>{fout='Geen verbinding. Open dit via de website.';paneel();});}
+function put(body){fetch(VKDB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify(body)}).then(r=>{if(!r.ok){fout='Server zegt: '+r.status;paneel();}}).catch(()=>{fout='Geen verbinding. Open dit via de website.';paneel();});}
 function pas(path,data){const d=path.split('/').filter(Boolean);
  if(!d.length){const ids=new Set(Object.keys(data||{}));[...SPELERS.keys()].forEach(id=>{if(!ids.has(id)&&!id.startsWith('bot'))weg(id);});for(const id in (data||{}))if(data[id])speler(id,data[id]);return;}
  const id=d[0];if(d.length===1){data?speler(id,data):weg(id);}else if(SPELERS.has(id)||d[1]){const o={};o[d[1]]=data;speler(id,o);}}
-try{const es=new EventSource(DB+'/kamers/'+C+'/spelers.json');
- es.addEventListener('put',e=>{const v=JSON.parse(e.data);pas(v.path,v.data);});
- es.addEventListener('patch',e=>{const v=JSON.parse(e.data);for(const k in v.data)pas(v.path.replace(/\/$/,'')+'/'+k,v.data[k]);});
- es.onerror=()=>{};}catch(e){}
+try{vkLuister('/kamers/'+C+'/spelers',pas);}catch(e){}
 /* ---------- spelverloop ---------- */
 let fase='lobby',nr=-1,eind=0,telling=[0,0,0,0],score=[],verberg=false;
 function aantal(){return [...SPELERS.values()].length;}

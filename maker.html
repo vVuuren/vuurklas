@@ -6,7 +6,8 @@
 <title>Vuurklas lesmaker</title>
 <script src="lib/jszip.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="lib/live.js?v=12"></script>
+<script src="lib/db.js?v=1"></script>
+<script src="lib/live.js?v=13"></script>
 <script src="lib/iconen.js?v=1"></script>
 <style>
 :root{--blue:#1f5fbf;--or:#e8590c;--ink:#16213a;--grey:#5f6676;--bg:#fff;--panel:#eef2f8;--panel2:#dfe6f1;--line:#d4dbe7}
@@ -17,7 +18,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 /* ===== app ===== */
 #app{display:grid;grid-template-rows:56px 1fr;height:100%}
-#top{display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--ink);color:#fff}
+#top{position:relative;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--ink);color:#fff}
 #top .logo{font-weight:700;font-size:20px;margin-right:10px;color:#fff;text-decoration:none}
 #top button,#top label.knop{background:rgba(255,255,255,.1);border:0;border-radius:8px;padding:8px 14px;color:#fff}
 #top button:hover,#top label.knop:hover{background:rgba(255,255,255,.2)}
@@ -25,6 +26,10 @@ button{cursor:pointer}
 #top select{background:rgba(255,255,255,.1);border:0;border-radius:8px;padding:8px;color:#fff;max-width:240px}
 #top select option{color:var(--ink)}
 #top input[type=file]{display:none}
+#bInst{padding:7px 9px!important}#bInst.nood{background:var(--or)!important}
+#inst{position:absolute;right:12px;top:calc(100% + 6px);z-index:50;width:330px;background:#fff;color:var(--ink);border-radius:12px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:14px}
+#inst b{display:block;font-size:16px;margin-bottom:10px}#inst label{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
+#inst p{margin:8px 0 0;color:var(--grey);line-height:1.4}#inst #iStaat{color:var(--ink)}
 #werk{display:grid;grid-template-columns:230px 1fr 380px;min-height:0}
 #lijst{overflow:auto;padding:12px;border-right:1px solid var(--line);background:#fff}
 .mini{position:relative;margin-bottom:12px;cursor:pointer;border-radius:8px;outline:3px solid transparent}
@@ -145,6 +150,12 @@ button{cursor:pointer}
     <button id="bBewaar">Opslaan als bestand</button>
     <button id="bExport" title="Eén .html-bestand dat werkt zonder de site (usb, mail, collega)">Exporteer als HTML</button>
     <button class="speel" id="bSpeel">Presenteren</button>
+    <button id="bInst" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <div id="inst" hidden><b>Instellingen</b>
+      <label><input type="checkbox" id="iNood"> Noodknop: live via reserveserver</label>
+      <p>Alleen aanzetten als live meedoen (code, QR, spellen) niet werkt. Geldt alleen voor dit apparaat. Telefoons volgen vanzelf via de QR-code of de code.</p>
+      <p id="iStaat"></p>
+    </div>
   </div>
   <div id="werk">
     <div id="lijst"></div>
@@ -364,9 +375,9 @@ function sleepDrop(){const v=$('#voorbeeld');if(!v)return;v.addEventListener('dr
 /* ---------- les exporteren als één los .html-bestand ---------- */
 const AI_UITLEG='INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST\n- Verander ALLEEN de JSON in <script type="application/json" id="vuurklas-les"> hieronder. De rest is de app: niet aanraken.\n- Geef geldige JSON terug. Verhoog les.gewijzigd (tijd in ms), dan neemt de browser de nieuwe versie over.\n- Elke dia in les.dias heeft: id (uniek), type, fase (Start | Uitleg | Samen | Zelf | Afsluiten), notities (voor de docent), minuten (timer, 0 = geen).\n- Types en velden:\n  titel {titel, sub} | doelen {titel, items[], perKlik} | terugblik {titel, items[], antwoorden[], cue} | uitleg {titel, items[], rechts, perKlik}\n  idwdjd {titel, ik, wij, jij} | vraag {titel, antwoord, schrijf, cue} | opdracht {titel, wat, hoe, minuten, schrijf} | terug {titel}\n  geldbalk {titel, geleend, meer, delen, zin, labG, labX}: briefjes schuiven bij klik 1 in een balk\n  peiling {titel, opties[], namen: anoniem|zelf} | woordwolk {titel, namen} | doelcheck {titel, namen}\n  quiz | race | toren | kraak | eiland {titel, tijd, namen: schuil|zelf, vragen[]}; vraag = {t, o:[4 opties], g: index goed, n: uitleg, soort: abcd|jo|getal, getal, marge}\n  eigen {titel, html}: VRIJE DIA VOOR ANIMATIES. html = HTML + <style>. Vlak is 1152 x 440 px.\n    Klikstappen: zet data-s="1", data-s="2" ... op elementen; bij die klik krijgen ze class "v". Animeer met CSS, bijv.\n    .balk{width:0;transition:width 1s} .balk.v{width:600px}. Ook @keyframes mag. Scripts worden NIET uitgevoerd.\n    Kleuren: var(--ink) tekst, var(--blue), var(--or), var(--panel) vlak. Letters: 34px tekst, 24px klein.\n- Tekst: *woord* = oranje, _woord_ = blauw, {groen:woord}, {rood:woord}, {paars:woord}. Bedragen als \u20ac1.980,00.\n- Vrije tekstvakken/afbeeldingen per dia: extra[] met {x,y,w,h,t,sz} of {img (data-url)} of {icoon (lucide-naam), kl}.\n- Geen namen van leerlingen in een gedeeld bestand (AVG).';
 async function exporteerHtml(){try{meld('Export wordt gemaakt…');const haal=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()});
-  let src=await haal('maker.html');const [qr,lv,ic]=await Promise.all([haal('lib/qrcode.js'),haal('lib/live.js'),haal('lib/iconen.js')]);
+  let src=await haal('maker.html');const [qr,lv,ic,db]=await Promise.all([haal('lib/qrcode.js'),haal('lib/live.js'),haal('lib/iconen.js'),haal('lib/db.js')]);
   const inl=t=>'<script>'+t.replace(/<\/script/gi,'<\\/script')+'</'+'script>';
-  src=src.replace(/<script src="lib\/qrcode\.js[^"]*"><\/script>/,()=>inl(qr)).replace(/<script src="lib\/live\.js[^"]*"><\/script>/,()=>inl(lv)).replace(/<script src="lib\/iconen\.js[^"]*"><\/script>/,()=>inl(ic));
+  src=src.replace(/<script src="lib\/qrcode\.js[^"]*"><\/script>/,()=>inl(qr)).replace(/<script src="lib\/live\.js[^"]*"><\/script>/,()=>inl(lv)).replace(/<script src="lib\/iconen\.js[^"]*"><\/script>/,()=>inl(ic)).replace(/<script src="lib\/db\.js[^"]*"><\/script>/,()=>inl(db));
   const uitleg='\n<!--\n================ VUURKLAS-LES: '+(les.naam||'')+' ================\nOpenen: dubbelklik, kies Presenteren. Aanpassen: in dit bestand, of in de lesmaker (vvuuren.github.io/vuurklas/maker.html).\n\n'+AI_UITLEG.replace(/<\//g,'<\\/')+'\n-->\n';
   const json=JSON.stringify({vuurklas:1,les},null,1).replace(/<\//g,'<\\/');
   src=src.replace('<meta charset="utf-8">','<meta charset="utf-8">'+uitleg+'<script type="application/json" id="vuurklas-les">\n'+json+'\n</'+'script>\n<base href="https://vvuuren.github.io/vuurklas/">');
@@ -490,6 +501,12 @@ $('#lessenKnop').onclick=e=>{e.stopPropagation();const oud=$('#menu');if(oud){ou
   setTimeout(()=>document.addEventListener('click',function z(ev){if(!m.contains(ev.target)&&document.body.contains(ev.target)){m.remove();document.removeEventListener('click',z)}}),0)};
 $('#bNieuw').onclick=async()=>{await bewaar();les=nieuweLes();alle.push(les);sel=0;await bewaar();alles()};
 $('#bExport').onclick=exporteerHtml;
+/* ---------- instellingen: noodknop live-server (alleen dit apparaat) ---------- */
+function instToon(){const n=!vkCF();$('#iNood').checked=n;$('#bInst').classList.toggle('nood',n);$('#iStaat').textContent=n?'Nu: reserveserver (Firebase). Zet uit zodra het weer werkt.':'Nu: gewone server (Cloudflare).'}
+$('#bInst').onclick=e=>{e.stopPropagation();const p=$('#inst');p.hidden=!p.hidden;instToon()};
+$('#inst').onclick=e=>e.stopPropagation();document.addEventListener('click',()=>{$('#inst').hidden=true});
+$('#iNood').onchange=e=>{if(!VK_CF_AAN){e.target.checked=true;return meld('De gewone server staat nog niet online. Live gaat nu via de reserveserver.')}try{e.target.checked?localStorage.setItem('vuurklas-reserve','1'):localStorage.removeItem('vuurklas-reserve')}catch(x){}VKDB=e.target.checked?VK_FB:VK_CF;if(LIVE.code)liveQr();instToon();meld(e.target.checked?'Noodknop aan: live gaat via de reserveserver.':'Noodknop uit: live gaat weer via de gewone server.')};
+instToon();
 $('#bBewaar').onclick=()=>{const b=new Blob([JSON.stringify({vuurklas:1,voorAI:AI_UITLEG.replace('Verander ALLEEN de JSON in <script type="application/json" id="vuurklas-les"> hieronder. De rest is de app: niet aanraken.','Dit bestand is een les (JSON). Verander alleen "les". Daarna openen via Bestand openen in de lesmaker.').split('\n'),les},null,1)],{type:'application/json'});const a=h('a');a.href=URL.createObjectURL(b);a.download=(les.naam||'les').replace(/[\\/:*?"<>|]/g,'')+'.vuurklas';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const l=j.les||j;if(!l.dias)throw 0;l.id=uid();les=l;alle.push(les);sel=0;await bewaar();alles();meld('Les geopend')}catch(_){meld('Dit is geen vuurklas-bestand')}};
 $('#fPptx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;meld('PowerPoint wordt ingelezen...');try{const l=await leesPptx(f);await bewaar();les=l;alle.push(les);sel=0;await bewaar();alles();meld(l.dias.length+" dia's ingeladen"+(l.herkend?', '+l.herkend+' herkend als vuurklas-dia':''));delete l.herkend}catch(err){console.error(err);meld('Inlezen lukte niet: '+(err.message||err))}};

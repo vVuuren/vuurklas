@@ -1,0 +1,8 @@
+{
+  // Vuurklas live-server (Cloudflare Worker + Durable Object per kamer).
+  "name": "vuurklas",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "KAMER", "class_name": "Kamer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Kamer"] }]
+}
