@@ -188,7 +188,11 @@ function nieuweLes(){return{id:uid(),naam:'Nieuwe les',gewijzigd:Date.now(),dias
 
 /* ---------- toestand ---------- */
 let les=null,sel=0,alle=[];
-async function bewaar(){les.gewijzigd=Date.now();await DB.zet(les);vulLessen()}
+const ON={hist:[],vooruit:[],laatst:null,id:null};
+function snap(){const nu=JSON.stringify(les.dias);if(ON.id!==les.id){ON.id=les.id;ON.hist=[];ON.vooruit=[];ON.laatst=nu;return}if(ON.laatst!==null&&nu!==ON.laatst){ON.hist.push(ON.laatst);if(ON.hist.length>60)ON.hist.shift();ON.vooruit=[]}ON.laatst=nu}
+function ongedaan(terug){if(bewaarT){clearTimeout(bewaarT);bewaarT=null;snap()}const van=terug?ON.hist:ON.vooruit,naar=terug?ON.vooruit:ON.hist;if(!van.length){meld(terug?'Niets meer om ongedaan te maken':'Niets om opnieuw te doen');return}
+  naar.push(JSON.stringify(les.dias));les.dias=JSON.parse(van.pop());ON.laatst=JSON.stringify(les.dias);sel=Math.min(sel,les.dias.length-1);alles();les.gewijzigd=Date.now();DB.zet(les)}
+async function bewaar(){bewaarT=null;snap();les.gewijzigd=Date.now();await DB.zet(les);vulLessen()}
 let bewaarT;function opslaanLater(){clearTimeout(bewaarT);bewaarT=setTimeout(bewaar,400)}
 
 /* ---------- dia tekenen ---------- */
@@ -219,12 +223,12 @@ function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
     opmaak(st);
   }
   (d.extra||[]).forEach((b,k)=>{const w=h('div','vrijvak');w.dataset.extra=k;Object.assign(w.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',fontSize:(b.sz||34)+'px'});if(b.vet)w.style.fontWeight='700';const t=h('div','vtxt',b.t||'');t.dataset.extraT=k;w.appendChild(t);if(d.type!=='pptx')opmaak(w);else opmaak(w);st.appendChild(w)});
-  if(modus==='edit'){bewerkbaar(st,d);sleepbaar(st,d)}
   const S=STIJLEN[les.stijl];
   if(d.type!=='pptx'){if(S)zetStijl(st,S);else pasThemaToe(st,d)}
   if(d.type==='pptx'){if(!d.vrij)st.classList.add('pp');const m=(d.bgKleur||'').match(/\d+/g);if(m&&(+m[0]*.3+ +m[1]*.59+ +m[2]*.11)<110)st.classList.add('donker');if(S&&les.ookPptx)st.classList.toggle('donker',!!S.donker)}
   if(!(d.type==='pptx'&&d.balk===false)){tekenRoute(st,i);st.appendChild(h('div','uurklok',klok()))}
-  if(d.minuten>0&&d.type!=='opdracht'){const c=h('div','chip',fmt(d.minuten*60));c.dataset.timer='1';st.appendChild(c)}
+  if(d.minuten>0&&d.type!=='opdracht'){const c=h('div','chip',fmt(d.minuten*60));c.dataset.timer='1';if(d.timer)zetChip(c,d.timer);st.appendChild(c)}
+  if(modus==='edit'){bewerkbaar(st,d);sleepbaar(st,d)}
   return st;
 }
 /* *woord* = oranje, _woord_ = blauw (alleen in vuurklas-dia's) */
@@ -279,12 +283,14 @@ function kleurSel(el,kl){const s=getSelection();if(!s.rangeCount||s.isCollapsed)
   [...el.querySelectorAll('.ho,.hb')].forEach(x=>{if(!x.textContent)x.remove()});el.blur()}
 document.addEventListener('contextmenu',ctxMenu);document.addEventListener('mousedown',e=>{if(!e.target.closest('#ctx'))sluitCtx()});
 /* tekstvakken (en PowerPoint-vlakken) slepen en groter/kleiner maken */
+function zetChip(c,o){Object.assign(c.style,{left:o.x+'px',top:o.y+'px',right:'auto',bottom:'auto',width:o.w+'px',height:o.h+'px',fontSize:Math.round(o.h*.55)+'px',padding:'0',display:'flex',alignItems:'center',justifyContent:'center'})}
 function sleepbaar(st,d){
   const vakken=[...st.querySelectorAll('.vrijvak')].map(w=>({w,o:d.extra[+w.dataset.extra]}));
+  const chip=st.querySelector('.chip');if(chip){vakken.push({w:chip,o:d.timer||{x:1080,y:640,w:176,h:60},chip:1})}
   if(d.type==='pptx')st.querySelectorAll('.el').forEach((w,i)=>{const o=(d.els||[])[i];if(o)vakken.push({w,o})});
-  vakken.forEach(({w,o})=>{w.classList.add('sleep');const g=h('div','greep','⠿');g.title='Slepen';const r=h('div','rand');r.title='Groter of kleiner';w.appendChild(g);w.appendChild(r);
+  vakken.forEach(({w,o,chip})=>{w.classList.add('sleep');const g=h('div','greep','⠿');g.title='Slepen';const r=h('div','rand');r.title='Groter of kleiner';w.appendChild(g);w.appendChild(r);
     const start=(ev,soort)=>{ev.preventDefault();ev.stopPropagation();const sc=st.getBoundingClientRect().width/1280,x0=ev.clientX,y0=ev.clientY,b={x:o.x,y:o.y,w:o.w,h:o.h};
-      const mv=e=>{const dx=(e.clientX-x0)/sc,dy=(e.clientY-y0)/sc;if(soort==='m'){o.x=Math.round(b.x+dx);o.y=Math.round(b.y+dy)}else{o.w=Math.max(40,Math.round(b.w+dx));o.h=Math.max(30,Math.round(b.h+dy))}Object.assign(w.style,{left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px'})};
+      const mv=e=>{const dx=(e.clientX-x0)/sc,dy=(e.clientY-y0)/sc;if(soort==='m'){o.x=Math.round(b.x+dx);o.y=Math.round(b.y+dy)}else{o.w=Math.max(40,Math.round(b.w+dx));o.h=Math.max(30,Math.round(b.h+dy))}if(chip){d.timer=o;zetChip(w,o)}else Object.assign(w.style,{left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px'})};
       const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);tekenLijst();opslaanLater()};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
     g.onpointerdown=e=>start(e,'m');r.onpointerdown=e=>start(e,'r')});
 }
@@ -331,7 +337,7 @@ function tekenLijst(){
 }
 function tekenVoorbeeld(){const v=$('#voorbeeld');v.innerHTML='';const d=les.dias[sel];if(!d)return;const st=teken(d,sel,'edit');v.appendChild(st);schaal(v,st)}
 function verander(){tekenVoorbeeld();const m=$('#lijst').children[sel];if(m){const hd=m.querySelector('.hold');hd.innerHTML='';hd.appendChild(teken(les.dias[sel],sel,'mini'))}opslaanLater()}
-function alles(){tekenLijst();tekenVoorbeeld();tekenPaneel()}
+function alles(){if(ON.id!==les.id){ON.id=les.id;ON.hist=[];ON.vooruit=[];ON.laatst=JSON.stringify(les.dias)}tekenLijst();tekenVoorbeeld();tekenPaneel()}
 
 function veld(p,lab,d,k,soort,uitleg){p.appendChild(h('label','',lab));let e;
   if(soort==='lang'){e=h('textarea');e.value=d[k]||''}
@@ -545,6 +551,7 @@ $('#speler').addEventListener('click',e=>{if(e.clientX<innerWidth*0.2)vorige();e
 $('#bSpeel').onclick=spelStart;
 document.addEventListener('keydown',e=>{
   if($('#kiezer').classList.contains('aan')){if(e.key==='Escape')kiezerDicht();else if((e.key===' '||e.key==='Enter')&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();kies()}return}
+  if(!spel.aan&&(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){const t=e.target;if(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable)return;e.preventDefault();ongedaan(e.key.toLowerCase()==='z'&&!e.shiftKey);return}
   if(!spel.aan)return;const k=e.key.toLowerCase();
   if(['arrowright',' ','pagedown','enter'].includes(k)){e.preventDefault();verder()}
   else if(['arrowleft','pageup','backspace'].includes(k)){e.preventDefault();vorige()}
