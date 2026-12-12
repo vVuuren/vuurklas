@@ -6,8 +6,8 @@
 <title>Vuurklas lesmaker</title>
 <script src="lib/jszip.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="lib/db.js?v=2"></script>
-<script src="lib/live.js?v=14"></script>
+<script src="lib/db.js?v=3"></script>
+<script src="lib/live.js?v=15"></script>
 <script src="lib/iconen.js?v=1"></script>
 <style>
 :root{--blue:#1f5fbf;--or:#e8590c;--ink:#16213a;--grey:#5f6676;--bg:#fff;--panel:#eef2f8;--panel2:#dfe6f1;--line:#d4dbe7}
@@ -378,11 +378,11 @@ async function exporteerHtml(){try{meld('Export wordt gemaakt…');const haal=u=
   let src=await haal('maker.html');const [qr,lv,ic,db]=await Promise.all([haal('lib/qrcode.js'),haal('lib/live.js'),haal('lib/iconen.js'),haal('lib/db.js')]);
   const inl=t=>'<script>'+t.replace(/<\/script/gi,'<\\/script')+'</'+'script>';
   src=src.replace(/<script src="lib\/qrcode\.js[^"]*"><\/script>/,()=>inl(qr)).replace(/<script src="lib\/live\.js[^"]*"><\/script>/,()=>inl(lv)).replace(/<script src="lib\/iconen\.js[^"]*"><\/script>/,()=>inl(ic)).replace(/<script src="lib\/db\.js[^"]*"><\/script>/,()=>inl(db));
-  const uitleg='\n<!--\n================ VUURKLAS-LES: '+(les.naam||'')+' ================\nOpenen: dubbelklik, kies Presenteren. Aanpassen: in dit bestand, of in de lesmaker (vvuuren.github.io/vuurklas/maker.html).\n\n'+AI_UITLEG.replace(/<\//g,'<\\/')+'\n-->\n';
+  const uitleg='\n<!--\n================ VUURKLAS-LES: '+(les.naam||'')+' ================\nOpenen: dubbelklik, kies Presenteren. Aanpassen: in dit bestand, of in de lesmaker (vuurklas.pages.dev/maker.html).\n\n'+AI_UITLEG.replace(/<\//g,'<\\/')+'\n-->\n';
   const json=JSON.stringify({vuurklas:1,les},null,1).replace(/<\//g,'<\\/');
-  src=src.replace('<meta charset="utf-8">','<meta charset="utf-8">'+uitleg+'<script type="application/json" id="vuurklas-les">\n'+json+'\n</'+'script>\n<base href="https://vvuuren.github.io/vuurklas/">');
+  src=src.replace('<meta charset="utf-8">','<meta charset="utf-8">'+uitleg+'<script type="application/json" id="vuurklas-les">\n'+json+'\n</'+'script>\n<base href="https://vuurklas.pages.dev/">');
   const b=new Blob([src],{type:'text/html'});const a=h('a');a.href=URL.createObjectURL(b);a.download=(les.naam||'les').replace(/[\\/:*?"<>|]/g,'')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);meld('Losse les gedownload')}
-  catch(_){meld('Exporteren lukt alleen vanaf de site (vvuuren.github.io/vuurklas)')}}
+  catch(_){meld('Exporteren lukt alleen vanaf de site (vuurklas.pages.dev)')}}
 /* eigen HTML-dia: scripts en event-attributen eruit, CSS blijft (animaties via .v) */
 function veiligHtml(t){const tpl=document.createElement('template');tpl.innerHTML=t;tpl.content.querySelectorAll('script,iframe,object,embed,link,meta,base,form').forEach(x=>x.remove());
   tpl.content.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))x.removeAttribute(a.name)}));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!--
 ================ VUURKLAS-LES: Voorbeeldles: Wat kost lenen? ================
-Openen: dubbelklik, kies Presenteren. Aanpassen: in dit bestand, of in de lesmaker (vvuuren.github.io/vuurklas/maker.html).
+Openen: dubbelklik, kies Presenteren. Aanpassen: in dit bestand, of in de lesmaker (vuurklas.pages.dev/maker.html).
 
 INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
 - Verander ALLEEN de JSON in <script type="application/json" id="vuurklas-les"> hieronder. De rest is de app: niet aanraken.
@@ -832,7 +832,7 @@ INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
  }
 }
 </script>
-<base href="https://vvuuren.github.io/vuurklas/">
+<base href="https://vuurklas.pages.dev/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vuurklas lesmaker</title>
 <script src="lib/jszip.min.js"></script>
@@ -2436,7 +2436,7 @@ function tekenLiveVoorbeeld(st,d){
   l.appendChild(h('div','t24',info));
   if(d.namen)l.appendChild(h('div','t24',d.namen==='zelf'?'Leerlingen kiezen zelf een naam':d.namen==='anoniem'?'Anoniem':'Leerlingen krijgen een schuilnaam'));
   const r=h('div','pan');r.style.display='flex';r.style.flexDirection='column';r.style.justifyContent='center';r.style.gap='10px';
-  r.appendChild(h('div','t24','Leerlingen doen mee op'));r.appendChild(h('div','t34','vvuuren.github.io/vuurklas/doe'));r.appendChild(h('div','t24','Code en QR verschijnen bij Presenteren'));
+  r.appendChild(h('div','t24','Leerlingen doen mee op'));r.appendChild(h('div','t34','vuurklas.pages.dev/doe'));r.appendChild(h('div','t24','Code en QR verschijnen bij Presenteren'));
   w.appendChild(l);w.appendChild(r);vak.appendChild(w);st.appendChild(vak);
 }
 
@@ -2500,7 +2500,7 @@ function woordwolkStart(L){const d=L.d,v=d.id;const vak=L.st.querySelector('.lva
 
 /* ---------- presenteren ---------- */
 const LIVE={code:null,qr:'',spelers:{},punten:{},weg:new Set()};
-function liveCode(){if(!LIVE.code){const L='ABCDEFGHJKLMNPRSTUVWXYZ';LIVE.code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join('');try{localStorage.setItem('vuurklas-kamers',JSON.stringify(kamerLijst().concat(LIVE.code).slice(-20)))}catch(e){}try{const q=qrcode(0,'M');q.addData('https://vvuuren.github.io/vuurklas/doe?c='+LIVE.code);q.make();LIVE.qr=q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){}}return LIVE.code}
+function liveCode(){if(!LIVE.code){const L='ABCDEFGHJKLMNPRSTUVWXYZ';LIVE.code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join('');try{localStorage.setItem('vuurklas-kamers',JSON.stringify(kamerLijst().concat(LIVE.code).slice(-20)))}catch(e){}try{const q=qrcode(0,'M');q.addData('https://vuurklas.pages.dev/doe?c='+LIVE.code);q.make();LIVE.qr=q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){}}return LIVE.code}
 function lput(pad,body,methode){return fetch(LDB+'/kamers/'+LIVE.code+pad+'.json',{method:methode||'PUT',body:body==null?undefined:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('Firebase '+r.status);return r}).catch(e=>{liveFout(e.message.includes('Firebase')?e.message+' (regels?)':'Geen verbinding');})}
 let INDEX_OK=true;
 function lAnt(v){if(INDEX_OK)return fetch(LDB+'/kamers/'+LIVE.code+'/antwoorden.json?orderBy=%22v%22&equalTo='+encodeURIComponent(JSON.stringify(v))).then(r=>{if(!r.ok){INDEX_OK=false;return lget('/antwoorden')}return r.json()}).catch(()=>null);return lget('/antwoorden')}
@@ -2522,7 +2522,7 @@ function liveOpruimen(){const c=LIVE.code;if(!c)return;LIVE.spelers={};LIVE.code
 setTimeout(()=>kamerLijst().forEach(kamerWeg),3000);
 function liveVerder(){const L=spel.live;return L&&L.verder?L.verder():false}
 function codeBlok(klein){const b=h('div','pan');b.style.cssText='display:flex;align-items:center;gap:24px;'+(klein?'padding:16px':'');const q=h('div');q.innerHTML=LIVE.qr;q.style.cssText='width:'+(klein?150:220)+'px;height:'+(klein?150:220)+'px;background:#fff;border-radius:10px;padding:6px;flex:none';b.appendChild(q);
-  const t=h('div');t.appendChild(h('div','t24','Scan of ga naar vvuuren.github.io/vuurklas/doe'));const c=h('div','',LIVE.code);c.style.cssText='font-size:'+(klein?64:96)+'px;font-weight:700;letter-spacing:.12em';t.appendChild(c);b.appendChild(t);return b}
+  const t=h('div');t.appendChild(h('div','t24','Scan of ga naar vuurklas.pages.dev/doe'));const c=h('div','',LIVE.code);c.style.cssText='font-size:'+(klein?64:96)+'px;font-weight:700;letter-spacing:.12em';t.appendChild(c);b.appendChild(t);return b}
 function balken(el,tellingen,labels,goed){el.innerHTML='';const tot=Math.max(1,tellingen.reduce((a,b)=>a+b,0));const g=h('div');g.style.cssText='display:flex;flex-direction:column;gap:14px;height:100%;justify-content:center';
   labels.forEach((lab,k)=>{const r=h('div');r.style.cssText='display:grid;grid-template-columns:330px 1fr 70px;gap:16px;align-items:center;font-size:28px'+(goed!=null&&goed!==k?';opacity:.4':'');r.appendChild(h('div','',lab));const bar=h('div');bar.style.cssText='height:44px;background:var(--panel2);border-radius:8px;overflow:hidden';const i=h('i');i.style.cssText='display:block;height:100%;width:0;transition:width .8s;background:'+(LZK[k%4]);bar.appendChild(i);r.appendChild(bar);r.appendChild(h('b','',tellingen[k]));g.appendChild(r);setTimeout(()=>i.style.width=(100*tellingen[k]/tot)+'%',30)});el.appendChild(g)}
 
@@ -3007,11 +3007,11 @@ async function exporteerHtml(){try{meld('Export wordt gemaakt…');const haal=u=
   let src=await haal('maker.html');const [qr,lv,ic]=await Promise.all([haal('lib/qrcode.js'),haal('lib/live.js'),haal('lib/iconen.js')]);
   const inl=t=>'<script>'+t.replace(/<\/script/gi,'<\\/script')+'</'+'script>';
   src=src.replace(/<script src="lib\/qrcode\.js[^"]*"><\/script>/,()=>inl(qr)).replace(/<script src="lib\/live\.js[^"]*"><\/script>/,()=>inl(lv)).replace(/<script src="lib\/iconen\.js[^"]*"><\/script>/,()=>inl(ic));
-  const uitleg='\n<!--\n================ VUURKLAS-LES: '+(les.naam||'')+' ================\nOpenen: dubbelklik, kies Presenteren. Aanpassen: in dit bestand, of in de lesmaker (vvuuren.github.io/vuurklas/maker.html).\n\n'+AI_UITLEG.replace(/<\//g,'<\\/')+'\n-->\n';
+  const uitleg='\n<!--\n================ VUURKLAS-LES: '+(les.naam||'')+' ================\nOpenen: dubbelklik, kies Presenteren. Aanpassen: in dit bestand, of in de lesmaker (vuurklas.pages.dev/maker.html).\n\n'+AI_UITLEG.replace(/<\//g,'<\\/')+'\n-->\n';
   const json=JSON.stringify({vuurklas:1,les},null,1).replace(/<\//g,'<\\/');
-  src=src.replace('<meta charset="utf-8">','<meta charset="utf-8">'+uitleg+'<script type="application/json" id="vuurklas-les">\n'+json+'\n</'+'script>\n<base href="https://vvuuren.github.io/vuurklas/">');
+  src=src.replace('<meta charset="utf-8">','<meta charset="utf-8">'+uitleg+'<script type="application/json" id="vuurklas-les">\n'+json+'\n</'+'script>\n<base href="https://vuurklas.pages.dev/">');
   const b=new Blob([src],{type:'text/html'});const a=h('a');a.href=URL.createObjectURL(b);a.download=(les.naam||'les').replace(/[\\/:*?"<>|]/g,'')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);meld('Losse les gedownload')}
-  catch(_){meld('Exporteren lukt alleen vanaf de site (vvuuren.github.io/vuurklas)')}}
+  catch(_){meld('Exporteren lukt alleen vanaf de site (vuurklas.pages.dev)')}}
 /* eigen HTML-dia: scripts en event-attributen eruit, CSS blijft (animaties via .v) */
 function veiligHtml(t){const tpl=document.createElement('template');tpl.innerHTML=t;tpl.content.querySelectorAll('script,iframe,object,embed,link,meta,base,form').forEach(x=>x.remove());
   tpl.content.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))x.removeAttribute(a.name)}));

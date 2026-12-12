@@ -1663,7 +1663,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script src="../lib/db.js?v=2"></script>
+<script src="../lib/db.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id),stage=$('stage');
 const ZK=['#1f5fbf','#e8590c','#2b8a3e','#7048e8'],ZL=['A','B','C','D'];
@@ -1714,7 +1714,7 @@ function speler(id,d){let p=SPELERS.get(id);
 function weg(id){const p=SPELERS.get(id);if(!p)return;scene.remove(p.m);p.l.remove();SPELERS.delete(id);}
 /* ---------- verbinding (../lib/db.js) ---------- */
 const LET='ABCDEFGHJKLMNPRSTUVWXYZ',C=Array.from({length:4},()=>LET[Math.floor(Math.random()*LET.length)]).join('');
-let QR='';try{const q=qrcode(0,'M');q.addData('https://vvuuren.github.io/vuurklas/doe?c='+C+vkB());q.make();QR=q.createSvgTag({cellSize:4,margin:1,scalable:true});}catch(e){}
+let QR='';try{const q=qrcode(0,'M');q.addData('https://'+VK_SITE+'/doe?c='+C+vkB());q.make();QR=q.createSvgTag({cellSize:4,margin:1,scalable:true});}catch(e){}
 let fout='';
 function put(body){fetch(VKDB+'/kamers/'+C+'/status.json',{method:'PUT',body:JSON.stringify(body)}).then(r=>{if(!r.ok){fout='Server zegt: '+r.status;paneel();}}).catch(()=>{fout='Geen verbinding. Open dit via de website.';paneel();});}
 function pas(path,data){const d=path.split('/').filter(Boolean);
@@ -1730,7 +1730,7 @@ function kop(){const k=$('kop');
  else if(fase==='einde')k.innerHTML='<span class="klein">Klaar</span>Zo deed de klas het';
  else k.innerHTML='<span class="klein">Vraag '+(nr+1)+' van '+VR.length+'</span>'+VR[nr].t;}
 function paneel(){let h='';const n=aantal();
- if(fase==='lobby')h='<div class="qr">'+QR+'</div><div class="klein">Scan of ga naar<br>vvuuren.github.io/vuurklas/doe</div><div class="code">'+C+'</div><div class="groot" id="nsp">'+n+' speler'+(n==1?'':'s')+' op het eiland</div><div class="klein">'+(fout||'Tik op je telefoon op het eiland om te lopen. Je krijgt een schuilnaam.')+'</div><button class="knop" id="act">Eerste vraag</button>';
+ if(fase==='lobby')h='<div class="qr">'+QR+'</div><div class="klein">Scan of ga naar<br>'+VK_SITE+'/doe</div><div class="code">'+C+'</div><div class="groot" id="nsp">'+n+' speler'+(n==1?'':'s')+' op het eiland</div><div class="klein">'+(fout||'Tik op je telefoon op het eiland om te lopen. Je krijgt een schuilnaam.')+'</div><button class="knop" id="act">Eerste vraag</button>';
  else if(fase==='vraag')h=VR[nr].o.map((o,k)=>'<div class="opt"><span class="l" style="background:'+ZK[k]+'">'+ZL[k]+'</span><span>'+o+'</span></div>').join('')+'<div id="tijd"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="#dfe6f1" stroke-width="10"/><circle id="ring" cx="55" cy="55" r="48" fill="none" stroke="#16213a" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6"/></svg><b id="sec">'+TIJD+'</b></div><button class="knop" id="act">Stop en toon uitslag</button>';
  else if(fase==='uitslag'){const tot=telling.reduce((a,b)=>a+b,0)||1;h=VR[nr].o.map((o,k)=>'<div class="opt'+(k===VR[nr].g?'':' uit')+'"><span class="l" style="background:'+ZK[k]+'">'+ZL[k]+'</span><span>'+o+'</span><span class="n">'+telling[k]+'</span></div>').join('')
   +'<div class="groot" style="color:#2b8a3e">'+Math.round(100*telling[VR[nr].g]/tot)+'% stond goed</div><button class="knop" id="act">'+(nr<VR.length-1?'Volgende vraag':'Afsluiten')+'</button>';}
