@@ -76,6 +76,10 @@ button{cursor:pointer}
 .st .drie .pan{display:flex;flex-direction:column;gap:14px}
 .st .drie h3{margin:0;font-size:34px}
 .st .bew{outline:2px dashed transparent;outline-offset:4px;border-radius:4px;cursor:text}.st .bew:hover{outline-color:#9fb0cf}.st .bew:focus{outline:2px solid var(--blue)}
+.st .vrijvak{position:absolute;display:flex;align-items:flex-start;line-height:1.2;color:var(--ink);z-index:4}.st .vrijvak .vtxt{width:100%;min-height:1em;white-space:pre-line}
+.st .sleep{outline:1px dashed transparent}.st .sleep:hover,.st .sleep:focus-within{outline-color:#9fb0cf}.st .greep,.st .rand{display:none;position:absolute;z-index:6}.st .sleep:hover>.greep,.st .sleep:hover>.rand,.st .sleep:focus-within>.greep,.st .sleep:focus-within>.rand{display:block}
+.st .greep{left:-2px;top:-34px;font-size:22px;line-height:30px;width:32px;text-align:center;background:var(--blue,#1f5fbf);color:#fff;border-radius:6px;cursor:move}.st .rand{right:-9px;bottom:-9px;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #1f5fbf;cursor:nwse-resize}
+#ctx .c-rood{color:#c0392b}
 #ctx{position:fixed;z-index:99;background:#fff;border:1px solid #d4dbe7;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:180px}#ctx button{all:unset;padding:7px 12px;border-radius:6px;font-size:14px;cursor:pointer}#ctx button:hover{background:#eef2f8}#ctx hr{border:0;border-top:1px solid #e3e8f0;margin:4px 0}#ctx .c-or{color:var(--or);font-weight:700}#ctx .c-bl{color:var(--blue);font-weight:700}
 .kleurrij{display:flex;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px;color:#5f6676;flex-wrap:wrap}.kleurrij .kk{padding:3px 10px;border:1px solid #d4dbe7;border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:13px}.kleurrij .kktip{margin-left:4px}
 .st .ho{color:var(--or);font-weight:700}.st .hb{color:var(--blue);font-weight:700}.st.donker .hb{color:#8fb6ff}.st.donker .ho{color:#ffa463}
@@ -214,7 +218,8 @@ function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
     if(LIVE_TYPES.includes(d.type))tekenLiveVoorbeeld(st,d);
     opmaak(st);
   }
-  if(modus==='edit')bewerkbaar(st,d);
+  (d.extra||[]).forEach((b,k)=>{const w=h('div','vrijvak');w.dataset.extra=k;Object.assign(w.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',fontSize:(b.sz||34)+'px'});if(b.vet)w.style.fontWeight='700';const t=h('div','vtxt',b.t||'');t.dataset.extraT=k;w.appendChild(t);if(d.type!=='pptx')opmaak(w);else opmaak(w);st.appendChild(w)});
+  if(modus==='edit'){bewerkbaar(st,d);sleepbaar(st,d)}
   const S=STIJLEN[les.stijl];
   if(d.type!=='pptx'){if(S)zetStijl(st,S);else pasThemaToe(st,d)}
   if(d.type==='pptx'){if(!d.vrij)st.classList.add('pp');const m=(d.bgKleur||'').match(/\d+/g);if(m&&(+m[0]*.3+ +m[1]*.59+ +m[2]*.11)<110)st.classList.add('donker');if(S&&les.ookPptx)st.classList.toggle('donker',!!S.donker)}
@@ -241,20 +246,27 @@ function vv(e,v){e.dataset.veld=v;return e}
 function zetVeld(d,pad,val){let m;if((m=pad.match(/^(\w+)#(\d+)$/))){const a=d[m[1]]=d[m[1]]||[];let n=-1;for(let i=0;i<a.length;i++){if(a[i])n++;if(n===+m[2]){a[i]=val;return}}a.push(val)}else if((m=pad.match(/^(\w+)\.(\d+)$/))){(d[m[1]]=d[m[1]]||[])[+m[2]]=val}else d[pad]=val}
 function leesVeld(el){let t='';const loop=n=>n.childNodes.forEach(c=>{if(c.nodeType===3)t+=c.nodeValue;else if(c.nodeName==='BR')t+='\n';else if(c.classList&&c.classList.contains('ho'))t+='*'+c.textContent+'*';else if(c.classList&&c.classList.contains('hb'))t+='_'+c.textContent+'_';else{if(c.nodeName==='DIV'&&t&&!t.endsWith('\n'))t+='\n';loop(c)}});loop(el);return t.replace(/ /g,' ').replace(/\n+$/,'')}
 function bewerkbaar(st,d){
-  const doelen=st.querySelectorAll(d.type==='pptx'?'[data-pp]':'[data-veld]');
+  const doelen=st.querySelectorAll(d.type==='pptx'?'[data-pp],[data-extra-t]':'[data-veld],[data-extra-t]');
   doelen.forEach(el=>{el.contentEditable='true';el.spellcheck=false;el.classList.add('bew');el._oud=d.type==='pptx'?el.textContent:leesVeld(el);
-    el.onkeydown=e=>{if(e.key==='Escape'){el.blur()}if(e.key==='Enter'&&!e.shiftKey&&!/^(rechts|items#|antwoorden)/.test(el.dataset.veld||'x')&&d.type!=='pptx'){e.preventDefault();el.blur()}};
+    el.onkeydown=e=>{if(e.key==='Escape'){el.blur()}if(e.key==='Enter'&&!e.shiftKey&&!/^(rechts|items#|antwoorden)/.test(el.dataset.veld||'x')&&d.type!=='pptx'&&!el.dataset.extraT){e.preventDefault();el.blur()}};
     el.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))};
     el.onblur=()=>bewaarVeld(el,d)});
 }
 function bewaarVeld(el,d){const oud=el._oud;
+  if(el.dataset.extraT!=null){const nw=leesVeld(el);if(nw===oud)return;d.extra[+el.dataset.extraT].t=nw;el._oud=nw;tekenLijst();opslaanLater();return}
   if(d.type==='pptx'){const nw=el.textContent;if(nw===oud)return;const [ei,pi]=el.dataset.pp.split('.').map(Number);const e=d.els[ei],pa=e.paras[pi];const r0=Object.assign({},pa.runs.find(r=>!r.br&&r.t)||pa.runs[0]||{sz:pa.sz||18});r0.t=nw;delete r0.br;pa.runs=[r0];}
   else{const nw=leesVeld(el);if(nw===oud)return;zetVeld(d,el.dataset.veld,nw)}
   el._oud=d.type==='pptx'?el.textContent:leesVeld(el);tekenLijst();tekenPaneel();opslaanLater();
 }
-function ctxMenu(e){const el=e.target.closest&&e.target.closest('.bew');if(!el)return;e.preventDefault();sluitCtx();
+function ctxMenu(e){const st=e.target.closest&&e.target.closest('#voorbeeld .st');if(!st)return;const el=e.target.closest('.bew');e.preventDefault();sluitCtx();
   const d=les.dias[sel],m=h('div','ctx');m.id='ctx';const item=(t,f,kl)=>{const b=h('button',kl||'',t);b.onmousedown=x=>x.preventDefault();b.onclick=()=>{f();sluitCtx()};m.appendChild(b)};
-  if(d.type!=='pptx'){item('Oranje',()=>kleurSel(el,'ho'),'c-or');item('Blauw',()=>kleurSel(el,'hb'),'c-bl');item('Gewone kleur',()=>kleurSel(el,''));m.appendChild(h('hr'))}
+  const sc=st.getBoundingClientRect().width/1280,px=(e.clientX-st.getBoundingClientRect().left)/sc,py=(e.clientY-st.getBoundingClientRect().top)/sc;
+  const vak=e.target.closest('.vrijvak');
+  item('Tekstvak hier toevoegen',()=>{d.extra=d.extra||[];d.extra.push({x:Math.round(Math.min(px,1280-400)),y:Math.round(Math.min(py,720-80)),w:400,h:70,t:'Tekst',sz:34});verander();setTimeout(()=>{const n=$('#voorbeeld [data-extra-t="'+(d.extra.length-1)+'"]');if(n){n.focus();document.execCommand('selectAll')}},50)});
+  if(vak){const k=+vak.dataset.extra,b=d.extra[k];item('Tekst groter',()=>{b.sz=Math.min(80,(b.sz||34)+4);verander()});item('Tekst kleiner',()=>{b.sz=Math.max(16,(b.sz||34)-4);verander()});item(b.vet?'Niet vet':'Vet',()=>{b.vet=!b.vet;verander()});item('Tekstvak verwijderen',()=>{d.extra.splice(k,1);verander()},'c-rood')}
+  if(!el){m.style.left=Math.min(e.clientX,innerWidth-220)+'px';m.style.top=Math.min(e.clientY,innerHeight-260)+'px';document.body.appendChild(m);return}
+  m.appendChild(h('hr'));
+  if(d.type!=='pptx'||el.dataset.extraT!=null){item('Oranje',()=>kleurSel(el,'ho'),'c-or');item('Blauw',()=>kleurSel(el,'hb'),'c-bl');item('Gewone kleur',()=>kleurSel(el,''));m.appendChild(h('hr'))}
   item('Knippen',()=>document.execCommand('cut'));item('Kopiëren',()=>document.execCommand('copy'));
   item('Plakken',async()=>{try{const t=await navigator.clipboard.readText();el.focus();document.execCommand('insertText',false,t)}catch(_){meld('Plakken: gebruik Ctrl+V')}});
   item('Alles selecteren',()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)});
@@ -266,6 +278,16 @@ function kleurSel(el,kl){const s=getSelection();if(!s.rangeCount||s.isCollapsed)
   r.deleteContents();const n=kl?h('span',kl,t):document.createTextNode(t);r.insertNode(n);el.normalize();s.removeAllRanges();
   [...el.querySelectorAll('.ho,.hb')].forEach(x=>{if(!x.textContent)x.remove()});el.blur()}
 document.addEventListener('contextmenu',ctxMenu);document.addEventListener('mousedown',e=>{if(!e.target.closest('#ctx'))sluitCtx()});
+/* tekstvakken (en PowerPoint-vlakken) slepen en groter/kleiner maken */
+function sleepbaar(st,d){
+  const vakken=[...st.querySelectorAll('.vrijvak')].map(w=>({w,o:d.extra[+w.dataset.extra]}));
+  if(d.type==='pptx')st.querySelectorAll('.el').forEach((w,i)=>{const o=(d.els||[])[i];if(o)vakken.push({w,o})});
+  vakken.forEach(({w,o})=>{w.classList.add('sleep');const g=h('div','greep','⠿');g.title='Slepen';const r=h('div','rand');r.title='Groter of kleiner';w.appendChild(g);w.appendChild(r);
+    const start=(ev,soort)=>{ev.preventDefault();ev.stopPropagation();const sc=st.getBoundingClientRect().width/1280,x0=ev.clientX,y0=ev.clientY,b={x:o.x,y:o.y,w:o.w,h:o.h};
+      const mv=e=>{const dx=(e.clientX-x0)/sc,dy=(e.clientY-y0)/sc;if(soort==='m'){o.x=Math.round(b.x+dx);o.y=Math.round(b.y+dy)}else{o.w=Math.max(40,Math.round(b.w+dx));o.h=Math.max(30,Math.round(b.h+dy))}Object.assign(w.style,{left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px'})};
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);tekenLijst();opslaanLater()};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+    g.onpointerdown=e=>start(e,'m');r.onpointerdown=e=>start(e,'r')});
+}
 function cue(t,geen){const v=h('div','voet');const s=h('span',geen?'':'cue',t);if(!geen)s.dataset.kies='1';v.appendChild(s);return v}
 function klok(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
 function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
