@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vuurklas lesmaker</title>
+<script src="lib/jszip.min.js"></script>
+<style>
+:root{--blue:#1f5fbf;--or:#e8590c;--ink:#16213a;--grey:#5f6676;--bg:#fff;--panel:#eef2f8;--panel2:#dfe6f1;--line:#d4dbe7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f6f8fb;font-size:16px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+/* ===== app ===== */
+#app{display:grid;grid-template-rows:56px 1fr;height:100%}
+#top{display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--ink);color:#fff}
+#top .logo{font-weight:700;font-size:20px;margin-right:10px;color:#fff;text-decoration:none}
+#top button,#top label.knop{background:rgba(255,255,255,.1);border:0;border-radius:8px;padding:8px 14px;color:#fff}
+#top button:hover,#top label.knop:hover{background:rgba(255,255,255,.2)}
+#top .speel{background:var(--or);font-weight:700;margin-left:auto}
+#top select{background:rgba(255,255,255,.1);border:0;border-radius:8px;padding:8px;color:#fff;max-width:240px}
+#top select option{color:var(--ink)}
+#top input[type=file]{display:none}
+#werk{display:grid;grid-template-columns:230px 1fr 380px;min-height:0}
+#lijst{overflow:auto;padding:12px;border-right:1px solid var(--line);background:#fff}
+.mini{position:relative;margin-bottom:12px;cursor:pointer;border-radius:8px;outline:3px solid transparent}
+.mini.sel{outline-color:var(--blue)}
+.mini .nr{position:absolute;left:-2px;top:-2px;background:var(--ink);color:#fff;font-size:12px;border-radius:6px;padding:1px 6px;z-index:2}
+.mini .hold{width:198px;height:111.4px;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.mini .hold>.st{transform:scale(.1547);transform-origin:0 0}
+#nieuw{width:100%;border:2px dashed var(--line);background:none;border-radius:8px;padding:10px;color:var(--grey)}
+#midden{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden;gap:12px}
+#voorbeeld{position:relative;width:100%;max-width:1100px;aspect-ratio:16/9;box-shadow:0 2px 14px rgba(22,33,58,.15);border-radius:6px;overflow:hidden;background:#fff}
+#voorbeeld>.st{transform-origin:0 0}
+.tip{color:var(--grey);font-size:14px}
+#paneel{overflow:auto;padding:16px;border-left:1px solid var(--line);background:#fff}
+#paneel h2{font-size:18px;margin:0 0 12px}
+#paneel label{display:block;font-size:14px;color:var(--grey);margin:12px 0 4px}
+#paneel input[type=text],#paneel input[type=number],#paneel textarea,#paneel select{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+#paneel textarea{min-height:70px;resize:vertical}
+#paneel .rij{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+#paneel .rij button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px}
+#paneel .rij button.weg{color:#b3261e}
+#paneel .vink{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+#paneel hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+#paneel .uitleg{font-size:13px;color:var(--grey);margin-top:4px}
+#menu{position:absolute;z-index:50;background:#fff;border-radius:10px;box-shadow:0 6px 30px rgba(0,0,0,.2);padding:6px;width:280px}
+#menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:6px}
+#menu button:hover{background:var(--panel)}
+#menu button small{display:block;color:var(--grey)}
+#melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+#melding.aan{opacity:1}
+
+/* ===== dia (1280x720) ===== */
+.st{position:absolute;left:0;top:0;width:1280px;height:720px;background:var(--bg);overflow:hidden;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+.st .route{position:absolute;left:64px;right:160px;top:40px;height:6px;display:flex;gap:8px;z-index:5}
+.st .route b{flex:1;border-radius:3px;background:var(--panel2)}.st .route b.af{background:#9fb0cf}.st .route b.nu{background:var(--ink)}
+.st .uurklok{position:absolute;right:64px;top:22px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;z-index:5}
+.st.donker .route b{background:rgba(255,255,255,.2)}.st.donker .route b.af{background:rgba(255,255,255,.45)}.st.donker .route b.nu{background:#fff}
+.st.pp .route{left:24px;right:120px;top:14px;height:5px;opacity:.85}
+.st.pp .uurklok{right:24px;top:2px;font-size:24px;background:rgba(255,255,255,.75);padding:0 8px;border-radius:8px}
+.st h1{position:absolute;left:64px;right:64px;top:108px;margin:0;font-size:50px;line-height:1.1;font-weight:700}
+.st .vak{position:absolute;left:64px;right:64px;top:200px;height:440px}
+.st .voet{position:absolute;left:64px;right:64px;top:664px;display:flex;justify-content:space-between;font-size:24px;color:var(--grey)}
+.st .pan{background:var(--panel);border-radius:14px;padding:28px}
+.st .t34{font-size:34px;line-height:1.25}.st .t24{font-size:24px;color:var(--grey)}
+.st .nr{width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;flex:none}
+.st .stapel{display:flex;flex-direction:column;gap:20px;height:100%}
+.st .stapel>.pan{flex:1;display:flex;align-items:center;gap:24px}
+.st .twee{display:grid;grid-template-columns:1fr 1fr;gap:28px;height:100%}
+.st .drie{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;height:100%}
+.st .drie .pan{display:flex;flex-direction:column;gap:14px}
+.st .drie h3{margin:0;font-size:34px}
+.st .kop{font-size:24px;color:var(--grey);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.st .wit{white-space:pre-wrap}
+.st .cue{cursor:pointer;text-decoration:underline dotted;text-underline-offset:5px}
+.st.speel [data-s]{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.st.speel [data-s].v{opacity:1;transform:none}
+.st .titelblok{position:absolute;left:64px;right:64px;top:200px;bottom:120px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.st .titelblok .groot{font-size:76px;font-weight:700;line-height:1.05}
+.st .titelblok .sub{font-size:34px;color:var(--grey)}
+.st .tijd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.st .tijd .getal{font-size:92px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.st .tijd.klaar .getal{color:var(--or)}
+.st .opd{display:grid;grid-template-columns:1fr 1fr 300px;gap:24px;height:100%}
+.st .opd .pan{display:flex;flex-direction:column;gap:12px}
+.st .chip{position:absolute;right:24px;bottom:20px;background:var(--ink);color:#fff;border-radius:40px;padding:10px 24px;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;z-index:6}
+.st .chip.klaar{background:var(--or)}
+/* geimporteerde PowerPoint-elementen */
+.st .el{position:absolute;overflow:visible;display:flex;flex-direction:column}
+.st .el p{margin:0;line-height:1.15}
+.st .el img{width:100%;height:100%;display:block}
+.st .el table{border-collapse:collapse;width:100%;height:100%}
+.st .el td{border:1px solid #c9cfda;padding:4px 8px;vertical-align:top}
+
+/* ===== presenteren ===== */
+#speler{position:fixed;inset:0;background:#000;z-index:80;display:none}
+#speler.aan{display:block}
+#speler>.st{position:fixed;transform-origin:0 0}
+#notities{position:fixed;left:0;right:0;bottom:0;background:rgba(22,33,58,.95);color:#fff;font-size:22px;padding:16px 24px;white-space:pre-wrap;display:none;z-index:90;max-height:40%;overflow:auto}
+#notities.aan{display:block}
+#kiezer{position:fixed;inset:0;background:rgba(10,16,30,.7);display:none;align-items:center;justify-content:center;z-index:95}
+#kiezer.aan{display:flex}
+#kiezer .doos{background:#fff;border-radius:16px;padding:28px;width:min(560px,92vw);color:var(--ink)}
+#kiezer .naam{font-size:64px;font-weight:700;text-align:center;margin:20px 0;min-height:80px}
+#kiezer .rij{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#kiezer button,#kiezer select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px}
+#kiezer button.hoofd{background:var(--ink);color:#fff;border:0;font-weight:700}
+#kiezer textarea,#kiezer input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}
+#kiezer textarea{min-height:160px}
+#kiezer .klein{font-size:13px;color:var(--grey)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <a class="logo" href="./">Vuurklas</a>
+    <select id="lessen" title="Mijn lessen"></select>
+    <button id="bNieuw">Nieuwe les</button>
+    <label class="knop" title="Een PowerPoint (.pptx) inladen als nieuwe les">PowerPoint importeren<input type="file" id="fPptx" accept=".pptx"></label>
+    <label class="knop">Bestand openen<input type="file" id="fOpen" accept=".vuurklas,.json"></label>
+    <button id="bBewaar">Opslaan als bestand</button>
+    <button class="speel" id="bSpeel">Presenteren</button>
+  </div>
+  <div id="werk">
+    <div id="lijst"></div>
+    <div id="midden"><div id="voorbeeld"></div><div class="tip">Je les wordt vanzelf bewaard in deze browser, op dit apparaat. Wil je hem op een ander apparaat gebruiken of delen: Opslaan als bestand.</div></div>
+    <div id="paneel"></div>
+  </div>
+</div>
+<div id="speler"></div>
+<div id="notities"></div>
+<div id="kiezer"><div class="doos" id="kdoos"></div></div>
+<div id="melding"></div>
+
+<script>
+'use strict';
+/* ---------- hulpjes ---------- */
+const $=s=>document.querySelector(s);
+function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function meld(t){const m=$('#melding');m.textContent=t;m.classList.add('aan');clearTimeout(meld.t);meld.t=setTimeout(()=>m.classList.remove('aan'),2600)}
+const uid=()=>Math.random().toString(36).slice(2,10);
+const FASES=['Start','Uitleg','Samen','Zelf','Afsluiten'];
+
+/* ---------- opslag (IndexedDB, alleen dit apparaat) ---------- */
+const DB={db:null,
+  open(){return new Promise((ok,nee)=>{const r=indexedDB.open('vuurklas-maker',1);r.onupgradeneeded=()=>r.result.createObjectStore('lessen',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>nee(r.error)})},
+  st(m){return this.db.transaction('lessen',m).objectStore('lessen')},
+  alle(){return new Promise(ok=>{const r=this.st('readonly').getAll();r.onsuccess=()=>ok(r.result)})},
+  zet(l){return new Promise(ok=>{const r=this.st('readwrite').put(l);r.onsuccess=ok})},
+  weg(id){return new Promise(ok=>{const r=this.st('readwrite').delete(id);r.onsuccess=ok})}};
+
+/* ---------- sjablonen ---------- */
+const SJ={
+  titel:{naam:'Titel',uit:'Start van de les',maak:()=>({type:'titel',fase:'Start',titel:'Titel van de les',sub:'Klas · paragraaf'})},
+  doelen:{naam:'Leerdoelen',uit:'Wat kunnen leerlingen aan het eind',maak:()=>({type:'doelen',fase:'Start',titel:'Leerdoelen',items:['Ik kan ...','Ik kan ...','Ik kan ...']})},
+  terugblik:{naam:'Terugblik (ophalen)',uit:'Korte vragen over vorige les: kennis ophalen uit je geheugen',maak:()=>({type:'terugblik',fase:'Start',titel:'Wat weet je nog?',items:['Vraag 1','Vraag 2','Vraag 3'],antwoorden:['','',''],cue:true,minuten:3})},
+  uitleg:{naam:'Uitleg in stappen',uit:'Elke regel verschijnt pas na een klik (minder tegelijk in je hoofd)',maak:()=>({type:'uitleg',fase:'Uitleg',titel:'Uitleg',items:['Stap 1','Stap 2','Stap 3'],rechts:'',perKlik:true})},
+  idwdjd:{naam:'Ik doe, wij doen, jij doet',uit:'Voordoen, samen oefenen, dan zelf (uitgewerkt voorbeeld)',maak:()=>({type:'idwdjd',fase:'Uitleg',titel:'Zo pak je het aan',ik:'Voorbeeld dat ik voordoe',wij:'Som die we samen maken',jij:'Som die je zelf maakt'})},
+  vraag:{naam:'Klassikale vraag',uit:'Vraag, daarna antwoord na een klik. Met naamkiezer',maak:()=>({type:'vraag',fase:'Samen',titel:'Vraag aan de klas?',antwoord:'Antwoord',cue:true})},
+  opdracht:{naam:'Opdracht met timer',uit:'Wat, hoe en tijd blijven in beeld',maak:()=>({type:'opdracht',fase:'Zelf',titel:'Aan de slag',wat:'Maak opdracht 1 t/m 5',hoe:'Alleen, in stilte',minuten:10,schrijf:false})},
+  terug:{naam:'Terug naar de leerdoelen',uit:'Reflectie aan het eind, haalt je leerdoelen vanzelf op',maak:()=>({type:'terug',fase:'Afsluiten',titel:'Terug naar de leerdoelen'})}
+};
+function nieuweLes(){return{id:uid(),naam:'Nieuwe les',gewijzigd:Date.now(),dias:['titel','doelen','uitleg','opdracht','terug'].map(t=>Object.assign({id:uid(),notities:''},SJ[t].maak()))}}
+
+/* ---------- toestand ---------- */
+let les=null,sel=0,alle=[];
+async function bewaar(){les.gewijzigd=Date.now();await DB.zet(les);vulLessen()}
+let bewaarT;function opslaanLater(){clearTimeout(bewaarT);bewaarT=setTimeout(bewaar,400)}
+
+/* ---------- dia tekenen ---------- */
+function routeVan(l){const r=[];l.dias.forEach((d,i)=>{const f=d.fase||'Uitleg';if(!r.length||r[r.length-1].f!==f)r.push({f,van:i});});return r}
+function tekenRoute(st,i){const r=routeVan(les),ro=h('div','route');let nu=0;r.forEach((s,k)=>{if(s.van<=i)nu=k});r.forEach((s,k)=>{ro.appendChild(h('b',k<nu?'af':k===nu?'nu':''))});st.appendChild(ro)}
+function regels(t){return (t||'').split('\n')}
+function stap(e,on){if(on)e.dataset.s='1';return e}
+
+function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
+  const st=h('div','st');st.dataset.i=i;
+  if(modus==='speel')st.classList.add('speel');
+  if(d.type==='pptx'){tekenPptx(st,d)}
+  else{
+    if(d.titel&&d.type!=='titel'){st.appendChild(h('h1','',d.titel))}
+    const vak=h('div','vak');
+    switch(d.type){
+      case 'titel':{const b=h('div','titelblok');b.appendChild(h('div','groot',d.titel));b.appendChild(h('div','sub',d.sub||''));st.appendChild(b);break}
+      case 'doelen':{const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=h('div','pan');p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34',t));s.appendChild(p)});vak.appendChild(s);break}
+      case 'terug':{const dl=(les.dias.find(x=>x.type==='doelen')||{items:[]}).items.filter(Boolean);const s=h('div','stapel');dl.forEach((t,k)=>{const p=h('div','pan');p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34',t));s.appendChild(p)});if(!dl.length)s.appendChild(h('div','pan t24','Voeg een dia Leerdoelen toe, dan komen ze hier vanzelf.'));vak.appendChild(s);const v=h('div','voet');v.appendChild(h('span','','Kies voor jezelf: snap ik, bijna of nog niet?'));st.appendChild(v);break}
+      case 'uitleg':{const heeftR=(d.rechts||'').trim();const w=h('div',heeftR?'twee':'');w.style.height='100%';const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=stap(h('div','pan'),d.perKlik);p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34 wit',t));s.appendChild(p)});w.appendChild(s);if(heeftR){const r=stap(h('div','pan t34 wit',d.rechts),d.perKlik);r.style.display='flex';r.style.alignItems='center';w.appendChild(r)}vak.appendChild(w);break}
+      case 'idwdjd':{const w=h('div','drie');[['Ik doe',d.ik],['Wij doen',d.wij],['Jij doet',d.jij]].forEach(([k,t],n)=>{const p=n?stap(h('div','pan'),true):h('div','pan');p.appendChild(h('div','kop',k));p.appendChild(h('div','t34 wit',t||''));w.appendChild(p)});vak.appendChild(w);break}
+      case 'vraag':{const p=h('div','pan t34 wit',d.antwoord||'');p.dataset.s='1';p.style.height='100%';if(d.antwoord)vak.appendChild(p);if(d.cue)st.appendChild(cue('Ik wijs willekeurig iemand aan'));break}
+      case 'terugblik':{const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=h('div','pan');p.appendChild(h('div','nr',k+1));p.appendChild(h('div','t34 wit',t));const a=(d.antwoorden||[])[k];if(a){const an=h('div','t34',a);an.style.marginLeft='auto';an.style.color='var(--blue)';an.dataset.s='1';p.appendChild(an)}s.appendChild(p)});vak.appendChild(s);if(d.cue)st.appendChild(cue('Ik wijs willekeurig iemand aan'));break}
+      case 'opdracht':{const w=h('div','opd');[['Wat',d.wat],['Hoe',d.hoe]].forEach(([k,t])=>{const p=h('div','pan');p.appendChild(h('div','kop',k));p.appendChild(h('div','t34 wit',t||''));w.appendChild(p)});const tp=h('div','pan tijd');tp.appendChild(h('div','kop','Tijd'));tp.appendChild(h('div','getal',fmt((d.minuten||0)*60)));tp.appendChild(h('div','t24',modus==='speel'?'Klik om te starten':'min'));tp.dataset.timer='1';w.appendChild(tp);vak.appendChild(w);if(d.schrijf)st.appendChild(cue('Schrijf op',true));break}
+    }
+    if(vak.childNodes.length)st.appendChild(vak);
+  }
+  if(d.type==='pptx'){st.classList.add('pp');const m=(d.bgKleur||'').match(/\d+/g);if(m&&(+m[0]*.3+ +m[1]*.59+ +m[2]*.11)<110)st.classList.add('donker')}
+  if(!(d.type==='pptx'&&d.balk===false)){tekenRoute(st,i);st.appendChild(h('div','uurklok',klok()))}
+  if(d.minuten>0&&d.type!=='opdracht'){const c=h('div','chip',fmt(d.minuten*60));c.dataset.timer='1';st.appendChild(c)}
+  return st;
+}
+function cue(t,geen){const v=h('div','voet');const s=h('span',geen?'':'cue',t);if(!geen)s.dataset.kies='1';v.appendChild(s);return v}
+function klok(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+function tekenPptx(st,d){
+  st.style.background=d.bgKleur||'#fff';
+  if(d.bgBeeld){st.style.backgroundImage='url('+d.bgBeeld+')';st.style.backgroundSize='cover'}
+  let stapNr=0;
+  (d.els||[]).forEach(e=>{
+    const el=h('div','el');Object.assign(el.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px'});
+    if(e.rot)el.style.transform='rotate('+e.rot+'deg)';
+    if(e.fill)el.style.background=e.fill;
+    if(e.lijn)el.style.boxShadow='inset 0 0 0 '+Math.max(1,e.lijnW||1)+'px '+e.lijn;
+    if(e.rond)el.style.borderRadius=e.rond;
+    if(e.img){const im=h('img');im.src=e.img;im.alt='';el.appendChild(im)}
+    if(e.tabel){const t=h('table');e.tabel.forEach(r=>{const tr=h('tr');r.forEach(c=>{const td=h('td','',c.t);if(c.fill)td.style.background=c.fill;td.style.fontSize=(c.sz||e.tsz||18)+'px';if(c.b)td.style.fontWeight='700';tr.appendChild(td)});t.appendChild(tr)});el.appendChild(t)}
+    if(e.paras){
+      Object.assign(el.style,{padding:(e.pad||[7,10,7,10]).map(v=>v+'px').join(' '),justifyContent:e.anker==='ctr'?'center':e.anker==='b'?'flex-end':'flex-start'});
+      e.paras.forEach((p,pi)=>{const pe=h('p');pe.style.textAlign=p.algn||'left';if(p.lvl)pe.style.marginLeft=(p.lvl*28)+'px';if(p.ruimte)pe.style.marginTop=p.ruimte+'px';
+        if(p.bullet){const b=h('span','',p.bullet+' ');b.style.fontSize=((p.runs[0]||{}).sz||p.sz||18)+'px';pe.appendChild(b)}
+        if(!p.runs.length||p.runs.every(r=>!r.t)){pe.style.fontSize=(p.sz||18)+'px';pe.innerHTML='&nbsp;'}
+        p.runs.forEach(r=>{if(r.br){pe.appendChild(h('br'));return}const s=h('span','',r.t);s.style.fontSize=(r.sz||18)+'px';if(r.b)s.style.fontWeight='700';if(r.i)s.style.fontStyle='italic';if(r.u)s.style.textDecoration='underline';if(r.c)s.style.color=r.c;if(r.f)s.style.fontFamily='"'+r.f+'",Calibri,Carlito,Arial,sans-serif';pe.appendChild(s)});
+        if(d.perKlik&&!e.titel&&p.runs.some(r=>r.t&&r.t.trim())){pe.dataset.s=++stapNr}
+        el.appendChild(pe)});
+    }
+    if(e.paras&&/willekeurig iemand/i.test(e.paras.map(p=>p.runs.map(r=>r.t||'').join('')).join(' '))){el.dataset.kies='1';el.style.cursor='pointer'}
+    st.appendChild(el);
+  });
+}
+
+/* ---------- editor ---------- */
+function schaal(box,st){const r=box.getBoundingClientRect();st.style.transform='scale('+(r.width/1280)+')'}
+function tekenLijst(){
+  const L=$('#lijst');L.innerHTML='';
+  les.dias.forEach((d,i)=>{const m=h('div','mini'+(i===sel?' sel':''));m.appendChild(h('span','nr',i+1));const hd=h('div','hold');hd.appendChild(teken(d,i,'mini'));m.appendChild(hd);m.onclick=()=>{sel=i;alles()};L.appendChild(m)});
+  const n=h('button','','+ Dia toevoegen');n.id='nieuw';n.onclick=e=>toonMenu(e.target,les.dias.length);L.appendChild(n);
+  const s=L.querySelector('.sel');if(s)s.scrollIntoView({block:'nearest'});
+}
+function tekenVoorbeeld(){const v=$('#voorbeeld');v.innerHTML='';const d=les.dias[sel];if(!d)return;const st=teken(d,sel,'edit');v.appendChild(st);schaal(v,st)}
+function verander(){tekenVoorbeeld();const m=$('#lijst').children[sel];if(m){const hd=m.querySelector('.hold');hd.innerHTML='';hd.appendChild(teken(les.dias[sel],sel,'mini'))}opslaanLater()}
+function alles(){tekenLijst();tekenVoorbeeld();tekenPaneel()}
+
+function veld(p,lab,d,k,soort,uitleg){p.appendChild(h('label','',lab));let e;
+  if(soort==='lang'){e=h('textarea');e.value=d[k]||''}
+  else if(soort==='getal'){e=h('input');e.type='number';e.min=0;e.max=90;e.value=d[k]||0}
+  else if(soort==='lijst'){e=h('textarea');e.value=(d[k]||[]).join('\n');e.placeholder='Eén per regel'}
+  else{e=h('input');e.type='text';e.value=d[k]||''}
+  e.oninput=()=>{d[k]=soort==='getal'?(+e.value||0):soort==='lijst'?e.value.split('\n'):e.value;if(k==='fase'||(d.type==='doelen')){verander();tekenLijst()}else verander()};
+  p.appendChild(e);if(uitleg)p.appendChild(h('div','uitleg',uitleg));return e}
+function vink(p,lab,d,k,stand){const l=h('label','vink');const c=h('input');c.type='checkbox';c.checked=d[k]===undefined?!!stand:!!d[k];c.onchange=()=>{d[k]=c.checked;verander()};l.appendChild(c);l.appendChild(document.createTextNode(lab));p.appendChild(l)}
+
+function tekenPaneel(){
+  const p=$('#paneel');p.innerHTML='';
+  const kop=h('div');kop.appendChild(h('label','','Naam van de les'));const ln=h('input');ln.type='text';ln.value=les.naam;ln.oninput=()=>{les.naam=ln.value;opslaanLater()};kop.appendChild(ln);p.appendChild(kop);p.appendChild(h('hr'));
+  const d=les.dias[sel];if(!d){p.appendChild(h('p','','Nog geen dia.'));return}
+  p.appendChild(h('h2','','Dia '+(sel+1)+': '+(d.type==='pptx'?'uit PowerPoint':SJ[d.type].naam)));
+  p.appendChild(h('label','','Lesfase (streepjes bovenaan)'));const fs=h('select');FASES.forEach(f=>{const o=h('option','',f);o.selected=(d.fase||'Uitleg')===f;fs.appendChild(o)});fs.onchange=()=>{d.fase=fs.value;verander();tekenLijst()};p.appendChild(fs);
+  switch(d.type){
+    case 'titel':veld(p,'Titel',d,'titel');veld(p,'Onderregel',d,'sub');break;
+    case 'doelen':veld(p,'Titel',d,'titel');veld(p,'Leerdoelen (één per regel)',d,'items','lijst','Zet een taaldoel gewoon als laatste leerdoel.');break;
+    case 'terug':veld(p,'Titel',d,'titel');p.appendChild(h('div','uitleg','De leerdoelen komen vanzelf van je dia Leerdoelen.'));break;
+    case 'uitleg':veld(p,'Titel',d,'titel');veld(p,'Stappen (één per regel)',d,'items','lijst');veld(p,'Rechterkant (voorbeeld, som of model, mag leeg)',d,'rechts','lang');vink(p,'Elke stap pas na een klik tonen',d,'perKlik',true);break;
+    case 'idwdjd':veld(p,'Titel',d,'titel');veld(p,'Ik doe (voordoen)',d,'ik','lang');veld(p,'Wij doen (samen)',d,'wij','lang');veld(p,'Jij doet (zelf)',d,'jij','lang');p.appendChild(h('div','uitleg','Wij doen en Jij doet verschijnen per klik.'));break;
+    case 'vraag':veld(p,'Vraag',d,'titel','lang');veld(p,'Antwoord (verschijnt na een klik)',d,'antwoord','lang');vink(p,'Toon "Ik wijs willekeurig iemand aan"',d,'cue',true);break;
+    case 'terugblik':veld(p,'Titel',d,'titel');veld(p,'Vragen (één per regel)',d,'items','lijst');veld(p,'Antwoorden (zelfde volgorde, verschijnen per klik)',d,'antwoorden','lijst');vink(p,'Toon "Ik wijs willekeurig iemand aan"',d,'cue',true);break;
+    case 'opdracht':veld(p,'Titel',d,'titel');veld(p,'Wat',d,'wat','lang');veld(p,'Hoe',d,'hoe','lang');vink(p,'Toon "Schrijf op"',d,'schrijf',false);break;
+    case 'pptx':pptxPaneel(p,d);break;
+  }
+  veld(p,d.type==='opdracht'?'Minuten (timer)':'Timer in minuten (0 = geen timer)',d,'minuten','getal');
+  veld(p,'Notities voor jezelf (N tijdens presenteren)',d,'notities','lang','Alleen steekwoorden en antwoorden.');
+  const r=h('div','rij');
+  [['Omhoog',()=>schuif(-1)],['Omlaag',()=>schuif(1)],['Dupliceren',()=>{const c=JSON.parse(JSON.stringify(d));c.id=uid();les.dias.splice(sel+1,0,c);sel++;alles();opslaanLater()}],['Dia erna',e=>toonMenu(e.target,sel+1)],['Verwijderen',()=>{if(!confirm('Deze dia verwijderen?'))return;les.dias.splice(sel,1);sel=Math.max(0,sel-1);alles();opslaanLater()}]].forEach(([t,f],k)=>{const b=h('button',k===4?'weg':'',t);b.onclick=f;r.appendChild(b)});
+  p.appendChild(r);
+  p.appendChild(h('hr'));const r2=h('div','rij');const wl=h('button','weg','Hele les verwijderen');wl.onclick=async()=>{if(!confirm('De hele les "'+les.naam+'" van dit apparaat verwijderen?'))return;await DB.weg(les.id);alle=await DB.alle();les=alle[0]||nieuweLes();sel=0;await bewaar();alles()};r2.appendChild(wl);p.appendChild(r2);
+}
+function pptxPaneel(p,d){
+  vink(p,'Vuurklas-balk tonen (fase-streepjes en klok)',d,'balk',true);
+  vink(p,'Tekst per alinea na een klik tonen',d,'perKlik',false);
+  const teksten=(d.els||[]).filter(e=>e.paras);
+  if(teksten.length)p.appendChild(h('label','','Teksten op deze dia'));
+  teksten.forEach(e=>{const t=h('textarea');t.value=e.paras.map(pa=>pa.runs.filter(r=>!r.br).map(r=>r.t).join('')).join('\n');
+    t.oninput=()=>{const lijnen=t.value.split('\n');const oud=e.paras;e.paras=lijnen.map((tx,k)=>{const b=oud[Math.min(k,oud.length-1)]||{runs:[]};const r0=Object.assign({},b.runs.find(r=>!r.br)||{sz:b.sz||18});r0.t=tx;delete r0.br;return Object.assign({},b,{runs:[r0]})});verander()};p.appendChild(t)});
+}
+function schuif(r){const j=sel+r;if(j<0||j>=les.dias.length)return;const a=les.dias;[a[sel],a[j]]=[a[j],a[sel]];sel=j;alles();opslaanLater()}
+function toonMenu(knop,waar){
+  const oud=$('#menu');if(oud)oud.remove();
+  const m=h('div');m.id='menu';Object.entries(SJ).forEach(([k,s])=>{const b=h('button','',s.naam);b.appendChild(h('small','',s.uit));b.onclick=()=>{les.dias.splice(waar,0,Object.assign({id:uid(),notities:''},s.maak()));sel=waar;m.remove();alles();opslaanLater()};m.appendChild(b)});
+  document.body.appendChild(m);const r=knop.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-300)+'px';m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-10)+'px';
+  setTimeout(()=>document.addEventListener('click',function z(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('click',z)}}),0);
+}
+function vulLessen(){const s=$('#lessen');s.innerHTML='';alle.sort((a,b)=>b.gewijzigd-a.gewijzigd);if(!alle.find(x=>x.id===les.id))alle.unshift(les);alle.forEach(l=>{const o=h('option','',l.naam||'Zonder naam');o.value=l.id;o.selected=l.id===les.id;s.appendChild(o)})}
+$('#lessen').onchange=async e=>{await bewaar();les=alle.find(x=>x.id===e.target.value);sel=0;alles()};
+$('#bNieuw').onclick=async()=>{await bewaar();les=nieuweLes();alle.push(les);sel=0;await bewaar();alles()};
+$('#bBewaar').onclick=()=>{const b=new Blob([JSON.stringify({vuurklas:1,les})],{type:'application/json'});const a=h('a');a.href=URL.createObjectURL(b);a.download=(les.naam||'les').replace(/[\\/:*?"<>|]/g,'')+'.vuurklas';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const l=j.les||j;if(!l.dias)throw 0;l.id=uid();les=l;alle.push(les);sel=0;await bewaar();alles();meld('Les geopend')}catch(_){meld('Dit is geen vuurklas-bestand')}};
+$('#fPptx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;meld('PowerPoint wordt ingelezen...');try{const l=await leesPptx(f);await bewaar();les=l;alle.push(les);sel=0;await bewaar();alles();meld(l.dias.length+" dia's ingeladen")}catch(err){console.error(err);meld('Inlezen lukte niet: '+(err.message||err))}};
+addEventListener('resize',()=>{tekenVoorbeeld();if(spel.aan)spelSchaal()});
+
+/* ---------- PowerPoint inlezen ---------- */
+async function leesPptx(file){
+  const zip=await JSZip.loadAsync(file);const P=new DOMParser();
+  const xml=async p=>{const f=zip.file(p);return f?P.parseFromString(await f.async('text'),'application/xml'):null};
+  const kids=(e,n)=>e?[...e.children].filter(c=>c.localName===n):[];
+  const kid=(e,n)=>kids(e,n)[0]||null;
+  const diep=(e,n)=>e?e.getElementsByTagNameNS('*',n)[0]||null:null;
+  const pad=(basis,rel)=>{const d=basis.split('/');d.pop();rel.split('/').forEach(s=>{if(s==='..')d.pop();else if(s!=='.')d.push(s)});return d.join('/')};
+  async function rels(p){const d=p.split('/'),f=d.pop();const x=await xml(d.join('/')+'/_rels/'+f+'.rels');const r={};if(x)[...x.getElementsByTagNameNS('*','Relationship')].forEach(e=>{r[e.getAttribute('Id')]={t:e.getAttribute('Target'),soort:e.getAttribute('Type'),ext:e.getAttribute('TargetMode')==='External'}});return r}
+  const pres=await xml('ppt/presentation.xml');if(!pres)throw new Error('geen geldige pptx');
+  const sz=diep(pres,'sldSz');const CX=+sz.getAttribute('cx'),CY=+sz.getAttribute('cy');const S=1280/CX;const PT=12700*S;
+  const prels=await rels('ppt/presentation.xml');
+  // thema-kleuren
+  const thema={};const themaRel=Object.values(prels).find(r=>r.soort.endsWith('/theme'));
+  if(themaRel){const tx=await xml(pad('ppt/presentation.xml',themaRel.t));const cs=diep(tx,'clrScheme');if(cs)[...cs.children].forEach(c=>{const v=c.firstElementChild;if(v)thema[c.localName]='#'+(v.getAttribute('val')&&v.localName==='srgbClr'?v.getAttribute('val'):(v.getAttribute('lastClr')||'000000'))})}
+  const MAP={tx1:'dk1',bg1:'lt1',tx2:'dk2',bg2:'lt2'};
+  function kleur(e){if(!e)return null;const c=[...e.children].find(x=>/^(srgbClr|schemeClr|sysClr|prstClr)$/.test(x.localName));if(!c)return null;let hex;
+    if(c.localName==='srgbClr')hex='#'+c.getAttribute('val');else if(c.localName==='sysClr')hex='#'+(c.getAttribute('lastClr')||'000000');else if(c.localName==='prstClr')hex=({black:'#000000',white:'#ffffff',red:'#ff0000'})[c.getAttribute('val')]||'#000000';else{const v=c.getAttribute('val');hex=thema[MAP[v]||v]||'#000000'}
+    let [r,g,b]=[1,3,5].map(k=>parseInt(hex.substr(k,2),16));const m=kid(c,'lumMod'),o=kid(c,'lumOff'),sh=kid(c,'shade'),ti=kid(c,'tint'),al=kid(c,'alpha');
+    if(m||o){const mm=m?+m.getAttribute('val')/1e5:1,oo=o?+o.getAttribute('val')/1e5:0;[r,g,b]=[r,g,b].map(v=>Math.min(255,v*mm+255*oo))}
+    if(sh){const s=+sh.getAttribute('val')/1e5;[r,g,b]=[r,g,b].map(v=>v*s)}
+    if(ti){const t=+ti.getAttribute('val')/1e5;[r,g,b]=[r,g,b].map(v=>v*t+255*(1-t))}
+    const a=al?+al.getAttribute('val')/1e5:1;return 'rgba('+[r,g,b].map(Math.round).join(',')+','+a+')'}
+  async function beeld(basis,rid,rs){const r=rs[rid];if(!r||r.ext)return null;const p=pad(basis,r.t);const f=zip.file(p);if(!f)return null;const ext=p.split('.').pop().toLowerCase();
+    if(!/^(png|jpe?g|gif|svg|webp|bmp)$/.test(ext))return null;let b64=await f.async('base64');const mime=ext==='svg'?'image/svg+xml':'image/'+(ext==='jpg'?'jpeg':ext);let url='data:'+mime+';base64,'+b64;
+    if(b64.length>1.4e6&&ext!=='svg')url=await verklein(url,mime);return url}
+  // placeholders van layout en master
+  async function phMap(p){const x=await xml(p);const m={};if(!x)return{m,x};kids(diep(x,'spTree'),'sp').forEach(sp=>{const ph=diep(sp,'ph');if(!ph)return;const info={xfrm:diep(kid(sp,'spPr'),'xfrm'),body:kid(sp,'txBody'),sp};const t=ph.getAttribute('type')||'body',i=ph.getAttribute('idx');if(i!=null)m['i'+i]=info;if(!m['t'+t])m['t'+t]=info});return{m,x}}
+  const cache={};async function lm(p){if(!cache[p]){const r=await rels(p);cache[p]=Object.assign(await phMap(p),{rels:r,pad:p})}return cache[p]}
+  function zoekPh(ph,lagen){const t=ph.getAttribute('type')||'body',i=ph.getAttribute('idx');const tt=t==='ctrTitle'?'title':t==='subTitle'?'body':t;for(const L of lagen){const m=L.m;const v=(i!=null&&m['i'+i])||m['t'+t]||m['t'+tt];if(v)return v}return null}
+  function standaardSz(ph,master){if(!master||!master.x)return 18;const ts=diep(master.x,'txStyles');const t=ph?(ph.getAttribute('type')||'body'):'other';const stijl=/title/i.test(t)?'titleStyle':t==='body'||t==='subTitle'||t==='obj'?'bodyStyle':'otherStyle';const st=diep(ts,stijl);const d=st&&diep(st,'defRPr');return d&&d.getAttribute('sz')?+d.getAttribute('sz')/100:(stijl==='titleStyle'?44:18)}
+  function lvlSz(body){const d=body&&diep(kid(body,'lstStyle'),'defRPr');return d&&d.getAttribute('sz')?+d.getAttribute('sz')/100:null}
+  function xf(x,g){if(!x)return null;const o=kid(x,'off'),e=kid(x,'ext');if(!o||!e)return null;let r={x:+o.getAttribute('x'),y:+o.getAttribute('y'),w:+e.getAttribute('cx'),h:+e.getAttribute('cy'),rot:(+x.getAttribute('rot')||0)/6e4};if(g){r.x=g.ox+(r.x-g.cx)*g.sx;r.y=g.oy+(r.y-g.cy)*g.sy;r.w*=g.sx;r.h*=g.sy}return r}
+  function tekst(body,basisSz,fallbackKleur){if(!body)return null;const bp=kid(body,'bodyPr');const fs=diep(bp,'normAutofit');const sc=fs&&fs.getAttribute('fontScale')?+fs.getAttribute('fontScale')/1e5:1;
+    const paras=kids(body,'p').map(p=>{const pp=kid(p,'pPr');const pa={algn:({ctr:'center',r:'right',just:'justify'})[pp&&pp.getAttribute('algn')]||'left',lvl:pp?+(pp.getAttribute('lvl')||0):0,runs:[]};
+      if(pp&&(kid(pp,'buChar')||kid(pp,'buAutoNum')))pa.bullet=kid(pp,'buChar')?(kid(pp,'buChar').getAttribute('char')||'•'):'•';
+      [...p.children].forEach(c=>{if(c.localName==='br'){pa.runs.push({br:1});return}if(c.localName!=='r'&&c.localName!=='fld')return;const rp=kid(c,'rPr');const t=kid(c,'t');const sz=rp&&rp.getAttribute('sz')?+rp.getAttribute('sz')/100:basisSz;const lat=rp&&kid(rp,'latin');
+        pa.runs.push({t:t?t.textContent:'',sz:+(sz*sc*PT).toFixed(1),b:rp&&rp.getAttribute('b')==='1',i:rp&&rp.getAttribute('i')==='1',u:rp&&rp.getAttribute('u')&&rp.getAttribute('u')!=='none',c:kleur(rp&&kid(rp,'solidFill'))||fallbackKleur,f:lat&&!/^\+/.test(lat.getAttribute('typeface')||'+')?lat.getAttribute('typeface'):null})});
+      const ep=kid(p,'endParaRPr');pa.sz=+((ep&&ep.getAttribute('sz')?+ep.getAttribute('sz')/100:basisSz)*sc*PT).toFixed(1);return pa});
+    const ins=k=>bp&&bp.getAttribute(k)!=null?+bp.getAttribute(k)*S:null;
+    return{paras,anker:bp&&bp.getAttribute('anchor')||null,pad:[ins('tIns')??45720*S,ins('rIns')??91440*S,ins('bIns')??45720*S,ins('lIns')??91440*S].map(v=>+v.toFixed(1))}}
+  async function vormen(tree,basis,rs,lagen,master,uit,g){
+    for(const c of tree.children){const n=c.localName;
+      if(n==='grpSp'){const x=diep(kid(c,'grpSpPr'),'xfrm');let ng=g;if(x){const o=kid(x,'off'),e=kid(x,'ext'),co=kid(x,'chOff'),ce=kid(x,'chExt');const b=xf(x,g);ng={ox:b.x,oy:b.y,cx:+co.getAttribute('x'),cy:+co.getAttribute('y'),sx:b.w/(+ce.getAttribute('cx')||1),sy:b.h/(+ce.getAttribute('cy')||1)}}await vormen(c,basis,rs,lagen,master,uit,ng);continue}
+      if(n==='sp'||n==='cxnSp'){const sp=kid(c,'spPr');const ph=diep(kid(c,'nvSpPr')||kid(c,'nvCxnSpPr'),'ph');if(ph&&!lagen)continue;let x=xf(diep(sp,'xfrm'),g);let erf=null;if(ph&&lagen){erf=zoekPh(ph,lagen);if(!x&&erf)x=xf(erf.xfrm,g)}if(!x)continue;
+        const e={x:x.x*S,y:x.y*S,w:x.w*S,h:x.h*S,rot:x.rot||0};if(ph&&/title/i.test(ph.getAttribute('type')||''))e.titel=true;
+        const sf=kid(sp,'solidFill');if(sf)e.fill=kleur(sf);else if(!kid(sp,'noFill')){const st=kid(c,'style');const fr=st&&kid(st,'fillRef');if(fr&&+fr.getAttribute('idx')>0&&n==='sp')e.fill=kleur(fr)}
+        const ln=kid(sp,'ln');if(ln&&!kid(ln,'noFill')){const lc=kleur(kid(ln,'solidFill'));if(lc){e.lijn=lc;e.lijnW=Math.max(1,(+ln.getAttribute('w')||12700)*S)}}else if(!ln&&n==='cxnSp'){const st=kid(c,'style');const lr=st&&kid(st,'lnRef');if(lr){e.lijn=kleur(lr);e.lijnW=1.5}}
+        const geo=diep(sp,'prstGeom');const gv=geo&&geo.getAttribute('prst');if(gv==='ellipse')e.rond='50%';else if(gv==='roundRect')e.rond=Math.min(e.w,e.h)*.16+'px';
+        if(n==='cxnSp'){if(e.lijn){if(e.h<2){e.h=e.lijnW;e.fill=e.lijn;delete e.lijn}else if(e.w<2){e.w=e.lijnW;e.fill=e.lijn;delete e.lijn}}else continue}
+        const body=kid(c,'txBody');let basisSz=lvlSz(body)||(erf&&lvlSz(erf.body))||(lagen&&lagen[1]&&ph&&(z=>z&&lvlSz(z.body))(zoekPh(ph,[lagen[1]])))||standaardSz(ph,master);
+        const fk=kleur(diep(kid(c,'style'),'fontRef'));const t=tekst(body,basisSz,fk);
+        if(t&&t.paras.some(p=>p.runs.some(r=>r.t&&r.t.trim()))){Object.assign(e,t);if(!t.anker&&erf){const eb=kid(erf.body,'bodyPr');if(eb&&eb.getAttribute('anchor'))e.anker=eb.getAttribute('anchor')}if(!e.anker&&e.titel)e.anker='ctr'}
+        else if(ph)continue;
+        if(!e.fill&&!e.lijn&&!e.paras)continue;uit.push(e);continue}
+      if(n==='pic'){const nv=kid(c,'nvPicPr');const media=diep(nv,'videoFile')||diep(nv,'audioFile');const x=xf(diep(kid(c,'spPr'),'xfrm'),g);
+        if(media){const r=rs[media.getAttribute('r:link')||media.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','link')];const cn=kid(nv,'cNvPr');const naam=((cn&&cn.getAttribute('name'))||'')+' '+decodeURIComponent((r&&r.t)||'');const mm=naam.match(/(\d+)\s*min/i);if(mm)uit.timer=+mm[1];continue}
+        if(!x)continue;const bl=diep(c,'blip');const rid=bl&&(bl.getAttribute('r:embed')||bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed'));const src=rid&&await beeld(basis,rid,rs);if(src)uit.push({x:x.x*S,y:x.y*S,w:x.w*S,h:x.h*S,rot:x.rot,img:src});continue}
+      if(n==='graphicFrame'){const tb=diep(c,'tbl');const x=xf(kid(c,'xfrm'),g);if(!tb||!x)continue;const rows=[...tb.getElementsByTagNameNS('*','tr')].map(tr=>kids(tr,'tc').map(tc=>{const ts=[...tc.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(' ');const rp=diep(tc,'rPr');const tp=kid(tc,'tcPr');return{t:ts,sz:rp&&rp.getAttribute('sz')?+(rp.getAttribute('sz')/100*PT).toFixed(1):+(18*PT).toFixed(1),b:rp&&rp.getAttribute('b')==='1',fill:tp&&kleur(kid(tp,'solidFill'))}}));uit.push({x:x.x*S,y:x.y*S,w:x.w*S,h:x.h*S,tabel:rows});continue}
+    }}
+  async function achtergrond(x,basis,rs){const bg=diep(x,'bg');if(!bg)return null;const bp=kid(bg,'bgPr');if(bp){const sf=kid(bp,'solidFill');if(sf)return{kleur:kleur(sf)};const bf=kid(bp,'blipFill');if(bf){const bl=diep(bf,'blip');const rid=bl.getAttribute('r:embed')||bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');return{beeld:await beeld(basis,rid,rs)}}const gf=kid(bp,'gradFill');if(gf){const g=diep(gf,'gs');return{kleur:kleur(g)}}}const br=kid(bg,'bgRef');if(br)return{kleur:kleur(br)};return null}
+  const ids=[...pres.getElementsByTagNameNS('*','sldId')];const dias=[];
+  for(const [k,si] of ids.entries()){
+    const rid=si.getAttribute('r:id')||si.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');const sp=pad('ppt/presentation.xml',prels[rid].t);
+    const sx=await xml(sp);if(!sx)continue;if(sx.documentElement.getAttribute('show')==='0')continue;const srs=await rels(sp);
+    const lr=Object.values(srs).find(r=>r.soort.endsWith('/slideLayout'));const L=lr?await lm(pad(sp,lr.t)):null;
+    const mr=L&&Object.values(L.rels).find(r=>r.soort.endsWith('/slideMaster'));const M=mr?await lm(pad(L.pad,mr.t)):null;
+    const els=[];
+    if(M&&M.x&&sx.documentElement.getAttribute('showMasterSp')!=='0'&&(!L||L.x.documentElement.getAttribute('showMasterSp')!=='0'))await vormen(diep(M.x,'spTree'),M.pad,M.rels,null,M,els);
+    if(L&&L.x&&sx.documentElement.getAttribute('showMasterSp')!=='0')await vormen(diep(L.x,'spTree'),L.pad,L.rels,null,M,els);
+    const eigen=[];await vormen(diep(sx,'spTree'),sp,srs,[L,M].filter(Boolean),M,eigen);
+    let bg=await achtergrond(sx,sp,srs)||(L&&await achtergrond(L.x,L.pad,L.rels))||(M&&await achtergrond(M.x,M.pad,M.rels))||{};
+    const d={id:uid(),type:'pptx',els:els.concat(eigen),bgKleur:bg.kleur||'#fff',bgBeeld:bg.beeld||null,balk:true,perKlik:false,notities:'',minuten:eigen.timer||0};
+    const nr=Object.values(srs).find(r=>r.soort.endsWith('/notesSlide'));if(nr){const nx=await xml(pad(sp,nr.t));if(nx){const nb=kids(diep(nx,'spTree'),'sp').find(s=>{const ph=diep(s,'ph');return ph&&ph.getAttribute('type')==='body'});if(nb)d.notities=kids(kid(nb,'txBody'),'p').map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).join('\n').trim()}}
+    const tekstEls=d.els.filter(e=>e.paras),groot=e=>Math.max(0,...e.paras.flatMap(p=>p.runs.map(r=>r.t&&r.t.trim()?r.sz||0:0)));const titel=(eigen.find(e=>e.titel&&e.paras)||tekstEls.filter(e=>eigen.includes(e)).sort((a,b)=>groot(b)-groot(a))[0]||{paras:[]}).paras.map(p=>p.runs.map(r=>r.t||'').join('')).join(' ').toLowerCase();
+    d.fase=k===0?'Start':/terug naar|reflect|afsluit|exit/.test(titel)?'Afsluiten':/leerdoel|vorige les|terugblik/.test(titel)?'Start':(d.minuten||/aan de slag|opdracht|zelf aan|werk/.test(titel))?'Zelf':/vraag|samen|bespreek/.test(titel)?'Samen':'Uitleg';
+    dias.push(d);
+  }
+  if(!dias.length)throw new Error("geen dia's gevonden");
+  return{id:uid(),naam:file.name.replace(/\.pptx$/i,''),gewijzigd:Date.now(),dias};
+}
+function verklein(url,mime){return new Promise(ok=>{const im=new Image();im.onload=()=>{const m=1920/Math.max(im.width,im.height);if(m>=1){ok(url);return}const c=document.createElement('canvas');c.width=im.width*m;c.height=im.height*m;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(mime==='image/png'?'image/png':'image/jpeg',.85))};im.onerror=()=>ok(url);im.src=url})}
+
+/* ---------- presenteren ---------- */
+const spel={aan:false,i:0,stap:0,st:null,timer:null};
+function spelStart(){spel.aan=true;spel.i=sel;spel.stap=0;$('#speler').classList.add('aan');toonDia();const e=document.documentElement;if(e.requestFullscreen)e.requestFullscreen().catch(()=>{})}
+function spelStop(){spel.aan=false;stopTimer();$('#speler').classList.remove('aan');$('#notities').classList.remove('aan');if(document.fullscreenElement)document.exitFullscreen();sel=spel.i;alles()}
+function spelSchaal(){const s=Math.min(innerWidth/1280,innerHeight/720);spel.st.style.transform='translate('+((innerWidth-1280*s)/2)+'px,'+((innerHeight-720*s)/2)+'px) scale('+s+')'}
+function stappen(){return spel.st?[...spel.st.querySelectorAll('[data-s]')].sort((a,b)=>(+a.dataset.s||0)-(+b.dataset.s||0)):[]}
+function toonDia(terug){stopTimer();const sp=$('#speler');sp.innerHTML='';const d=les.dias[spel.i];spel.st=teken(d,spel.i,'speel');sp.appendChild(spel.st);spelSchaal();
+  const s=stappen();spel.stap=terug?s.length:0;s.forEach((e,k)=>e.classList.toggle('v',k<spel.stap));
+  spel.st.querySelectorAll('[data-timer]').forEach(t=>t.addEventListener('click',ev=>{ev.stopPropagation();wisselTimer()}));
+  spel.st.querySelectorAll('[data-kies]').forEach(t=>t.addEventListener('click',ev=>{ev.stopPropagation();kiezerOpen()}));
+  spel.rest=(d.minuten||0)*60;$('#notities').textContent=d.notities||'(geen notities)';}
+function verder(){const s=stappen();if(spel.stap<s.length){s[spel.stap++].classList.add('v');return}if(spel.i<les.dias.length-1){spel.i++;toonDia()}}
+function vorige(){const s=stappen();if(spel.stap>0){s[--spel.stap].classList.remove('v');return}if(spel.i>0){spel.i--;toonDia(true)}}
+function zetTijd(){if(!spel.st)return;spel.st.querySelectorAll('[data-timer]').forEach(t=>{const g=t.querySelector('.getal')||t;g.textContent=spel.rest>0?fmt(spel.rest):'Tijd is om';t.classList.toggle('klaar',spel.rest<=0);const o=t.querySelector('.t24');if(o)o.textContent=spel.timer?'Klik = pauze':spel.rest>0?'Klik om te starten':''})}
+function wisselTimer(){if(!les.dias[spel.i].minuten)return;if(spel.timer){stopTimer();zetTijd();return}if(spel.rest<=0)spel.rest=les.dias[spel.i].minuten*60;const eind=Date.now()+spel.rest*1000;spel.timer=setInterval(()=>{spel.rest=(eind-Date.now())/1000;if(spel.rest<=0){spel.rest=0;stopTimer()}zetTijd()},250);zetTijd()}
+function stopTimer(){clearInterval(spel.timer);spel.timer=null}
+setInterval(()=>{document.querySelectorAll('.uurklok').forEach(k=>k.textContent=klok())},5000);
+$('#speler').addEventListener('click',e=>{if(e.clientX<innerWidth*0.2)vorige();else verder()});
+$('#bSpeel').onclick=spelStart;
+document.addEventListener('keydown',e=>{
+  if($('#kiezer').classList.contains('aan')){if(e.key==='Escape')kiezerDicht();else if((e.key===' '||e.key==='Enter')&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();kies()}return}
+  if(!spel.aan)return;const k=e.key.toLowerCase();
+  if(['arrowright',' ','pagedown','enter'].includes(k)){e.preventDefault();verder()}
+  else if(['arrowleft','pageup','backspace'].includes(k)){e.preventDefault();vorige()}
+  else if(k==='escape')spelStop();
+  else if(k==='n')$('#notities').classList.toggle('aan');
+  else if(k==='k')kiezerOpen();
+  else if(k==='t')wisselTimer();
+  else if(k==='f'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
+});
+document.addEventListener('fullscreenchange',()=>{if(spel.aan)setTimeout(spelSchaal,50)});
+
+/* ---------- naamkiezer (namen alleen op dit apparaat) ---------- */
+const kz={gehad:{}};
+function klassen(){try{return JSON.parse(localStorage.getItem('vuurklas-klassen'))||{}}catch(_){return{}}}
+function kiezerOpen(){$('#kiezer').classList.add('aan');kiezerScherm()}
+function kiezerDicht(){$('#kiezer').classList.remove('aan')}
+function huidig(){const k=klassen(),n=localStorage.getItem('vuurklas-klas')||'';if(k[n])return{n,l:k[n]};const e=Object.keys(k)[0];return e?{n:e,l:k[e]}:{n:'',l:Array.from({length:28},(_,i)=>'Leerling '+(i+1))}}
+function kiezerScherm(){const b=$('#kdoos');b.innerHTML='';const k=klassen(),c=huidig();
+  const r=h('div','rij');if(Object.keys(k).length){const s=h('select');Object.keys(k).forEach(n=>{const o=h('option','',n);o.selected=n===c.n;s.appendChild(o)});s.onchange=()=>{localStorage.setItem('vuurklas-klas',s.value);kiezerScherm()};r.appendChild(s)}else r.appendChild(h('span','klein','Nog geen namen: je ziet Leerling 1 t/m 28'));
+  const ni=h('button','','Namen invullen');ni.onclick=()=>namenScherm(c);r.appendChild(ni);b.appendChild(r);
+  b.appendChild(h('div','naam',kz.laatst||''));const r2=h('div','rij');const kb=h('button','hoofd','Kies iemand');kb.onclick=kies;r2.appendChild(kb);const dk=h('button','','Sluiten');dk.onclick=kiezerDicht;r2.appendChild(dk);b.appendChild(r2);b.appendChild(h('div','klein','Spatie = opnieuw kiezen, Esc = sluiten. Iedereen komt één keer aan de beurt.'))}
+function kies(){const c=huidig();const g=kz.gehad[c.n]=kz.gehad[c.n]||[];let over=c.l.filter(n=>!g.includes(n));if(!over.length){g.length=0;over=c.l.slice()}const n=over[Math.floor(Math.random()*over.length)];g.push(n);kz.laatst=n;const el=$('#kdoos .naam');if(el)el.textContent=n}
+function namenScherm(c){const b=$('#kdoos');b.innerHTML='';b.appendChild(h('h2','','Namen invullen'));b.appendChild(h('div','klein','Alleen op dit apparaat, in deze browser. Gaat nooit online.'));const n=h('input');n.placeholder='Naam klas, bijv. 3B1';n.value=c.n;b.appendChild(n);const t=h('textarea');t.placeholder='Eén naam per regel';t.value=c.n?c.l.join('\n'):'';b.appendChild(t);
+  const r=h('div','rij');r.style.marginTop='10px';const ok=h('button','hoofd','Bewaren');ok.onclick=()=>{const naam=n.value.trim()||'Mijn klas',l=t.value.split(/[\n,;\t]+/).map(s=>s.trim()).filter(Boolean);if(!l.length)return;const k=klassen();if(c.n&&c.n!==naam)delete k[c.n];k[naam]=l;localStorage.setItem('vuurklas-klassen',JSON.stringify(k));localStorage.setItem('vuurklas-klas',naam);kiezerScherm()};r.appendChild(ok);
+  if(c.n){const w=h('button','','Klas wissen');w.onclick=()=>{const k=klassen();delete k[c.n];localStorage.setItem('vuurklas-klassen',JSON.stringify(k));localStorage.removeItem('vuurklas-klas');kiezerScherm()};r.appendChild(w)}
+  const tr=h('button','','Terug');tr.onclick=kiezerScherm;r.appendChild(tr);b.appendChild(r)}
+$('#kiezer').addEventListener('click',e=>{if(e.target.id==='kiezer')kiezerDicht()});
+
+/* ---------- start ---------- */
+(async()=>{await DB.open();alle=await DB.alle();alle.sort((a,b)=>b.gewijzigd-a.gewijzigd);les=alle[0];if(!les){les=nieuweLes();alle.push(les);await bewaar()}vulLessen();alles()})();
+</script>
+</body>
+</html>
