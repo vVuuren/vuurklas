@@ -81,7 +81,13 @@ button{cursor:pointer}
 .st .greep{left:-2px;top:-34px;font-size:22px;line-height:30px;width:32px;text-align:center;background:var(--blue,#1f5fbf);color:#fff;border-radius:6px;cursor:move}.st .rand{right:-9px;bottom:-9px;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #1f5fbf;cursor:nwse-resize}
 #ctx .c-rood{color:#c0392b}
 #ctx{position:fixed;z-index:99;background:#fff;border:1px solid #d4dbe7;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:180px}#ctx button{all:unset;padding:7px 12px;border-radius:6px;font-size:14px;cursor:pointer}#ctx button:hover{background:#eef2f8}#ctx hr{border:0;border-top:1px solid #e3e8f0;margin:4px 0}#ctx .c-or{color:var(--or);font-weight:700}#ctx .c-bl{color:var(--blue);font-weight:700}
-.kleurrij{display:flex;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px;color:#5f6676;flex-wrap:wrap}.kleurrij .kk{padding:3px 10px;border:1px solid #d4dbe7;border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:13px}.kleurrij .kktip{margin-left:4px}
+.gbw{position:relative;width:100%;height:100%}.gbtrig{position:absolute;width:0;height:0}
+.st .bj{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:26px;border-radius:8px;overflow:hidden;white-space:nowrap;transition:all .9s cubic-bezier(.6,.1,.2,1);left:var(--l0);top:var(--t0);width:var(--w0);height:var(--h0)}
+.st .bj b{font-size:.6em;margin-right:4px}.st .bj.g{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 3px var(--blue)}.st .bj.x{background:#fff3ea;color:var(--or);box-shadow:inset 0 0 0 3px var(--or);font-size:20px}
+.st:not(.speel) .bj,.gbw:has(.gbtrig.v) .bj{left:var(--l1);top:var(--t1);width:var(--w1);height:var(--h1);border-radius:0;font-size:0}
+.st:not(.speel) .bj.g,.gbw:has(.gbtrig.v) .bj.g{background:var(--blue);box-shadow:inset -1px 0 0 rgba(255,255,255,.5)}.st:not(.speel) .bj.x,.gbw:has(.gbtrig.v) .bj.x{background:var(--or);box-shadow:inset -1px 0 0 rgba(255,255,255,.5)}
+.gblab{position:absolute;top:236px;font-size:34px;font-weight:700}.gblab.b{left:0;color:var(--blue)}.gblab.o{right:28px;color:var(--or)}.gbzin{position:absolute;left:0;bottom:4px}
+.kleurrij{display:flex;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px;color:#5f6676;flex-wrap:wrap}.kleurrij .vakje{width:24px;height:24px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #c5cdda;cursor:pointer;padding:0}.kleurrij .vakje.aan{box-shadow:0 0 0 2px #16213a}.vakje.ho{background:var(--or)}.vakje.hb{background:var(--blue)}.vakje.hgr{background:#2e8540}.vakje.hrd{background:#c62828}.vakje.hpa{background:#7b3fb3}.vakje.geen{background:linear-gradient(135deg,#fff 45%,#c62828 45% 55%,#fff 55%)}
 .st .ho,.kk.ho,#ctx .ho{color:var(--or);font-weight:700}.st .hb,.kk.hb,#ctx .hb{color:var(--blue);font-weight:700}.st .hgr,.kk.hgr,#ctx .hgr{color:#2e8540;font-weight:700}.st .hrd,.kk.hrd,#ctx .hrd{color:#c62828;font-weight:700}.st .hpa,.kk.hpa,#ctx .hpa{color:#7b3fb3;font-weight:700}.st.donker .hb{color:#8fb6ff}.st.donker .ho{color:#ffa463}.st.donker .hgr{color:#7ed492}.st.donker .hrd{color:#ff8a80}.st.donker .hpa{color:#c9a3f0}
 .st .kop{font-size:24px;color:var(--grey);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .st .wit{white-space:pre-wrap}
@@ -181,6 +187,7 @@ const SJ={
   idwdjd:{naam:'Ik doe, wij doen, jij doet',uit:'Voordoen, samen oefenen, dan zelf (uitgewerkt voorbeeld)',maak:()=>({type:'idwdjd',fase:'Uitleg',titel:'Zo pak je het aan',ik:'Voorbeeld dat ik voordoe',wij:'Som die we samen maken',jij:'Som die je zelf maakt'})},
   vraag:{naam:'Klassikale vraag',uit:'Vraag, daarna antwoord na een klik. Met naamkiezer',maak:()=>({type:'vraag',fase:'Samen',titel:'Vraag aan de klas?',antwoord:'Antwoord',cue:true})},
   opdracht:{naam:'Opdracht met timer',uit:'Wat, hoe en tijd blijven in beeld',maak:()=>({type:'opdracht',fase:'Zelf',titel:'Aan de slag',wat:'Maak opdracht 1 t/m 5',hoe:'Alleen, in stilte',minuten:10,schrijf:false})},
+  geldbalk:{naam:'Geldbalk (briefjes worden een balk)',uit:'Losse briefjes schuiven bij een klik in één balk: geleend en extra. Zelfde geld, nu als beeld (concreet, dan model)',maak:()=>({type:'geldbalk',fase:'Uitleg',titel:'Wie geld leent, betaalt meer terug dan hij leent.',geleend:1200,meer:120,delen:12,labG:'',labX:'',zin:'Dat extra bedrag heet *kredietkosten*.'})},
   terug:{naam:'Terug naar de leerdoelen',uit:'Reflectie aan het eind, haalt je leerdoelen vanzelf op',maak:()=>({type:'terug',fase:'Afsluiten',titel:'Terug naar de leerdoelen'})}
 };
 Object.assign(SJ,LIVE_SJ);
@@ -216,13 +223,14 @@ function teken(d,i,modus){/* modus: 'mini' | 'edit' | 'speel' */
       case 'idwdjd':{const w=h('div','drie');[['Ik doe',d.ik],['Wij doen',d.wij],['Jij doet',d.jij]].forEach(([k,t],n)=>{const p=n?stap(h('div','pan'),true):h('div','pan');p.appendChild(h('div','kop',k));p.appendChild(vv(h('div','t34 wit',t||''),['ik','wij','jij'][n]));w.appendChild(p)});vak.appendChild(w);break}
       case 'vraag':{const p=vv(h('div','pan t34 wit',d.antwoord||''),'antwoord');p.dataset.s='1';if(d.antwoord)vak.appendChild(p);if(d.cue||d.schrijf){const v=h('div','voet');if(d.schrijf)v.appendChild(h('span','','Schrijf op'));if(d.cue){const s=h('span','cue','Ik wijs willekeurig iemand aan');s.dataset.kies='1';v.appendChild(s)}st.appendChild(v)}break}
       case 'terugblik':{const s=h('div','stapel');(d.items||[]).filter(Boolean).forEach((t,k)=>{const p=h('div','pan');p.appendChild(h('div','nr',k+1));p.appendChild(vv(h('div','t34 wit',t),'items#'+k));const a=(d.antwoorden||[])[k];if(a){const an=vv(h('div','t34',a),'antwoorden.'+k);an.style.marginLeft='auto';an.style.color='var(--blue)';an.dataset.s='1';p.appendChild(an)}s.appendChild(p)});vak.appendChild(s);if(d.cue)st.appendChild(cue('Ik wijs willekeurig iemand aan'));break}
+      case 'geldbalk':{tekenGeldbalk(vak,d);vak.classList.add('pan');break}
       case 'opdracht':{const w=h('div','opd');[['Wat',d.wat],['Hoe',d.hoe]].forEach(([k,t])=>{const p=h('div','pan');p.appendChild(h('div','kop',k));p.appendChild(vv(h('div','t34 wit',t||''),k.toLowerCase()));w.appendChild(p)});const tp=h('div','pan tijd');tp.appendChild(h('div','kop','Tijd'));tp.appendChild(h('div','getal',fmt((d.minuten||0)*60)));tp.appendChild(h('div','t24',modus==='speel'?'':'min'));tp.dataset.timer='1';w.appendChild(tp);vak.appendChild(w);if(d.schrijf)st.appendChild(cue('Schrijf op',true));break}
     }
     if(vak.childNodes.length)st.appendChild(vak);
     if(LIVE_TYPES.includes(d.type))tekenLiveVoorbeeld(st,d);
     opmaak(st);
   }
-  (d.extra||[]).forEach((b,k)=>{const w=h('div','vrijvak');w.dataset.extra=k;Object.assign(w.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',fontSize:(b.sz||34)+'px'});if(b.vet)w.style.fontWeight='700';const t=h('div','vtxt',b.t||'');t.dataset.extraT=k;w.appendChild(t);if(d.type!=='pptx')opmaak(w);else opmaak(w);st.appendChild(w)});
+  (Array.isArray(d.extra)?d.extra:[]).forEach((b,k)=>{const w=h('div','vrijvak');w.dataset.extra=k;Object.assign(w.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',fontSize:(b.sz||34)+'px'});if(b.vet)w.style.fontWeight='700';const t=h('div','vtxt',b.t||'');t.dataset.extraT=k;w.appendChild(t);if(d.type!=='pptx')opmaak(w);else opmaak(w);st.appendChild(w)});
   const S=STIJLEN[les.stijl];
   if(d.type!=='pptx'){if(S)zetStijl(st,S);else pasThemaToe(st,d)}
   if(d.type==='pptx'){if(!d.vrij)st.classList.add('pp');const m=(d.bgKleur||'').match(/\d+/g);if(m&&(+m[0]*.3+ +m[1]*.59+ +m[2]*.11)<110)st.classList.add('donker');if(S&&les.ookPptx)st.classList.toggle('donker',!!S.donker)}
@@ -239,18 +247,33 @@ function merk(kl,t){return kl==='ho'?'*'+t+'*':kl==='hb'?'_'+t+'_':'{'+KLEUREN.f
 function opmaak(st){const re=new RegExp(KL_RE.source,'g');const w=document.createTreeWalker(st,NodeFilter.SHOW_TEXT);const lijst=[];while(w.nextNode())if(/[*_{]/.test(w.currentNode.nodeValue))lijst.push(w.currentNode);
   lijst.forEach(n=>{const t=n.nodeValue;re.lastIndex=0;if(!re.test(t))return;re.lastIndex=0;const f=document.createDocumentFragment();let a=0,m;while((m=re.exec(t))){f.append(t.slice(a,m.index));const kl=m[1]!=null?'ho':m[2]!=null?'hb':KLEUREN.find(x=>x[0]===m[3])[1];f.append(h('span',kl,m[1]!=null?m[1]:m[2]!=null?m[2]:m[4]));a=re.lastIndex}f.append(t.slice(a));n.replaceWith(f)})}
 /* knopjes: selecteer tekst in een veld, klik een kleur */
-function kleurKnoppen(){const r=h('div','kleurrij');r.appendChild(h('span','','Kleur:'));
-  [...KLEUREN.map(([k,kl,n])=>[n,kl]),['Geen kleur','']].forEach(([n,kl])=>{const b=h('button','kk'+(kl?' '+kl:''),n);
+let PEN='';
+function kleurKnoppen(){const r=h('div','kleurrij');r.appendChild(h('span','','Tekstkleur'));
+  [...KLEUREN.map(([k,kl,n])=>[n,kl]),['Geen kleur','']].forEach(([n,kl])=>{const b=h('button','vakje '+(kl||'geen')+(PEN===kl&&kl?' aan':''));b.title=n;b.setAttribute('aria-label',n);
     b.onmousedown=e=>e.preventDefault();
-    b.onclick=()=>{const f=document.activeElement;if(!f||!/^(TEXTAREA|INPUT)$/.test(f.tagName)||f.type==='number'){meld('Selecteer eerst een woord in een tekstvak');return}
-      let a=f.selectionStart,z=f.selectionEnd,v=f.value;if(a===z){meld('Selecteer eerst een woord');return}
-      while(a<z&&v[a]===' ')a++;while(z>a&&v[z-1]===' ')z--;
-      if('*_'.includes(v[a-1]||'#')&&v[a-1]===v[z]){v=v.slice(0,a-1)+v.slice(a,z)+v.slice(z+1);a--;z--}
-      else{const pm=v.slice(0,a).match(/\{(oranje|blauw|groen|rood|paars):$/);if(pm&&v[z]==='}'){v=v.slice(0,a-pm[0].length)+v.slice(a,z)+v.slice(z+1);a-=pm[0].length;z-=pm[0].length}}
-      const mid=zonderOpmaak(v.slice(a,z)).replace(/[*_{}]/g,'');const mk=kl?merk(kl,mid):mid;const nv=v.slice(0,a)+mk+v.slice(z);f.value=nv;const o=mk.indexOf(mid);f.setSelectionRange(a+o,a+o+mid.length);f.dispatchEvent(new Event('input',{bubbles:true}))};
+    b.onclick=()=>{const f=document.activeElement;
+      if(f&&f.isContentEditable&&f.classList.contains('bew')&&!getSelection().isCollapsed){kleurSel(f,kl);return}
+      if(f&&/^(TEXTAREA|INPUT)$/.test(f.tagName)&&f.type!=='number'&&f.selectionStart!==f.selectionEnd){let a=f.selectionStart,z=f.selectionEnd,v=f.value;
+        while(a<z&&v[a]===' ')a++;while(z>a&&v[z-1]===' ')z--;
+        if('*_'.includes(v[a-1]||'#')&&v[a-1]===v[z]){v=v.slice(0,a-1)+v.slice(a,z)+v.slice(z+1);a--;z--}
+        else{const pm=v.slice(0,a).match(/\{(oranje|blauw|groen|rood|paars):$/);if(pm&&v[z]==='}'){v=v.slice(0,a-pm[0].length)+v.slice(a,z)+v.slice(z+1);a-=pm[0].length;z-=pm[0].length}}
+        const mid=zonderOpmaak(v.slice(a,z)).replace(/[*_{}]/g,'');const mk=kl?merk(kl,mid):mid;f.value=v.slice(0,a)+mk+v.slice(z);const o=mk.indexOf(mid);f.setSelectionRange(a+o,a+o+mid.length);f.dispatchEvent(new Event('input',{bubbles:true}));return}
+      PEN=(PEN===kl)?'':kl;r.querySelectorAll('.vakje').forEach(x=>x.classList.toggle('aan',!!PEN&&x.classList.contains(PEN)));
+      if(f&&f.classList&&f.classList.contains('bew'))f.focus();
+      meld(PEN?'Wat je nu op de dia typt wordt '+n.toLowerCase():'Typen in gewone kleur')};
     r.appendChild(b)});
-  r.appendChild(h('span','kktip','Selecteer een woord en klik een kleur, of rechtsklik op de dia.'));return r}
-/* ---------- tekst direct op de dia bewerken + rechtsklikmenu ---------- */
+  return r}
+/* typen met de gekozen kleur (zoals in Word) */
+function penTyp(e,el){if(e.inputType!=='insertText'||!e.data)return;const D=e.data.replace(/ /g,'\u00a0');const s=getSelection();if(!s.rangeCount)return;let r=s.getRangeAt(0);
+  const KS=KLEUREN.map(x=>'.'+x[1]).join(','),bin0=(r.startContainer.nodeType===3?r.startContainer.parentElement:r.startContainer).closest(KS),bin=bin0&&el.contains(bin0)?bin0:null;
+  const huidig=bin?KLEUREN.find(x=>bin.classList.contains(x[1]))[1]:'';
+  if(!PEN&&!bin)return;
+  e.preventDefault();if(!r.collapsed){r.deleteContents();r=s.getRangeAt(0)}
+  const zet=(n,o)=>{const q=document.createRange();q.setStart(n,o);q.collapse(true);s.removeAllRanges();s.addRange(q)};
+  if(PEN&&huidig===PEN&&r.startContainer.nodeType===3){const t=r.startContainer,o=r.startOffset;t.insertData(o,D);zet(t,o+D.length);return}
+  if(bin){r.setStartAfter(bin);r.collapse(true)}
+  if(PEN){const n=h('span',PEN,D);r.insertNode(n);zet(n.firstChild,D.length)}
+  else{const n=document.createTextNode(D);r.insertNode(n);zet(n,D.length)}}
 function vv(e,v){e.dataset.veld=v;return e}
 function zetVeld(d,pad,val){let m;if((m=pad.match(/^(\w+)#(\d+)$/))){const a=d[m[1]]=d[m[1]]||[];let n=-1;for(let i=0;i<a.length;i++){if(a[i])n++;if(n===+m[2]){a[i]=val;return}}a.push(val)}else if((m=pad.match(/^(\w+)\.(\d+)$/))){(d[m[1]]=d[m[1]]||[])[+m[2]]=val}else d[pad]=val}
 function leesVeld(el){let t='';const loop=n=>n.childNodes.forEach(c=>{if(c.nodeType===3)t+=c.nodeValue;else if(c.nodeName==='BR')t+='\n';else if(c.classList&&KLEUREN.some(x=>c.classList.contains(x[1])))t+=merk(KLEUREN.find(x=>c.classList.contains(x[1]))[1],c.textContent);else{if(c.nodeName==='DIV'&&t&&!t.endsWith('\n'))t+='\n';loop(c)}});loop(el);return t.replace(/ /g,' ').replace(/\n+$/,'')}
@@ -258,7 +281,7 @@ function bewerkbaar(st,d){
   const doelen=st.querySelectorAll(d.type==='pptx'?'[data-pp],[data-extra-t]':'[data-veld],[data-extra-t]');
   doelen.forEach(el=>{el.contentEditable='true';el.spellcheck=false;el.classList.add('bew');el._oud=d.type==='pptx'?el.textContent:leesVeld(el);
     el.onkeydown=e=>{if(e.key==='Escape'){el.blur()}if(e.key==='Enter'&&!e.shiftKey&&!/^(rechts|items#|antwoorden)/.test(el.dataset.veld||'x')&&d.type!=='pptx'&&!el.dataset.extraT){e.preventDefault();el.blur()}};
-    el.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))};
+    el.addEventListener('beforeinput',e=>{if(PEN!==undefined)penTyp(e,el)});el.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))};
     el.onblur=()=>bewaarVeld(el,d)});
 }
 function bewaarVeld(el,d){const oud=el._oud;
@@ -299,6 +322,18 @@ function sleepbaar(st,d){
       const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);tekenLijst();opslaanLater()};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
     g.onpointerdown=e=>start(e,'m');r.onpointerdown=e=>start(e,'r')});
 }
+/* geldbalk: losse briefjes (concreet) schuiven bij klik 1 in één balk (model) */
+function euro(n){return '€ '+(+n||0).toLocaleString('nl-NL',{maximumFractionDigits:2})}
+function tekenGeldbalk(vak,d){const G=Math.max(0,+d.geleend||0),X=Math.max(0,+d.meer||0),n=Math.max(1,Math.min(24,Math.round(+d.delen||12)));
+  const w=h('div','gbw');const trig=h('div','gbtrig');trig.dataset.s='1';w.appendChild(trig);
+  const W=1096,tot=(G+X)||1,rows=Math.ceil(n/6),bh=Math.min(86,Math.floor(300/rows)-14),xr=Math.ceil(n/3),xh=Math.min(62,Math.floor(320/xr)-8);
+  const zet=(e,a,b)=>{['l','t','w','h'].forEach((k,i)=>{e.style.setProperty('--'+k+'0',a[i]+'px');e.style.setProperty('--'+k+'1',b[i]+'px')})};
+  for(let k=0;k<n;k++){const e=h('div','bj g');e.innerHTML='<b>€</b><span>'+(Math.round(G/n*100)/100).toLocaleString('nl-NL')+'</span>';zet(e,[(k%6)*142,40+Math.floor(k/6)*(bh+14),130,bh],[k*W*G/n/tot,120,W*G/n/tot,96]);w.appendChild(e)}
+  if(X>0)for(let k=0;k<n;k++){const e=h('div','bj x');e.innerHTML='<b>€</b><span>'+(Math.round(X/n*100)/100).toLocaleString('nl-NL')+'</span>';zet(e,[880+(k%3)*72,20+Math.floor(k/3)*(xh+8),62,xh],[W*G/tot+k*W*X/n/tot,120,W*X/n/tot,96]);w.appendChild(e)}
+  const lg=vv(h('div','gblab b',d.labG||euro(G)+' geleend'),'labG');lg.dataset.s='2';lg.dataset.g='2';w.appendChild(lg);
+  if(X>0){const lx=vv(h('div','gblab o',d.labX||'+ '+euro(X)),'labX');lx.dataset.s='2';lx.dataset.g='2';w.appendChild(lx)}
+  if(d.zin){const z=vv(h('div','gbzin t34',d.zin),'zin');z.dataset.s='3';w.appendChild(z)}
+  vak.appendChild(w)}
 function cue(t,geen){const v=h('div','voet');const s=h('span',geen?'':'cue',t);if(!geen)s.dataset.kies='1';v.appendChild(s);return v}
 function klok(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
 function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -369,6 +404,7 @@ function tekenPaneel(){
     case 'idwdjd':veld(p,'Titel',d,'titel');veld(p,'Ik doe (voordoen)',d,'ik','lang');veld(p,'Wij doen (samen)',d,'wij','lang');veld(p,'Jij doet (zelf)',d,'jij','lang');p.appendChild(h('div','uitleg','Wij doen en Jij doet verschijnen per klik.'));break;
     case 'vraag':veld(p,'Vraag',d,'titel','lang');veld(p,'Antwoord (verschijnt na een klik)',d,'antwoord','lang');vink(p,'Toon "Schrijf op"',d,'schrijf',false);vink(p,'Toon "Ik wijs willekeurig iemand aan"',d,'cue',true);break;
     case 'terugblik':veld(p,'Titel',d,'titel');veld(p,'Vragen (één per regel)',d,'items','lijst');veld(p,'Antwoorden (zelfde volgorde, verschijnen per klik)',d,'antwoorden','lijst');vink(p,'Toon "Ik wijs willekeurig iemand aan"',d,'cue',true);break;
+    case 'geldbalk':veld(p,'Titel',d,'titel','lang');veld(p,'Geleend bedrag (€)',d,'geleend','getal');veld(p,'Extra bedrag, bijv. kredietkosten (€)',d,'meer','getal');veld(p,'Aantal briefjes (termijnen)',d,'delen','getal');veld(p,'Tekst bij blauw (leeg = "€ ... geleend")',d,'labG');veld(p,'Tekst bij oranje (leeg = "+ € ...")',d,'labX');veld(p,'Zin onderaan (klik 3)',d,'zin','lang');p.appendChild(h('div','uitleg','Klik 1: briefjes schuiven in één balk. Klik 2: bedragen. Klik 3: de zin.'));break;
     case 'opdracht':veld(p,'Titel',d,'titel');veld(p,'Wat',d,'wat','lang');veld(p,'Hoe',d,'hoe','lang');vink(p,'Toon "Schrijf op"',d,'schrijf',false);break;
     case 'pptx':pptxPaneel(p,d);break;
     default:if(LIVE_TYPES.includes(d.type))livePaneel(p,d);
