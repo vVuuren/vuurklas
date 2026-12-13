@@ -127,16 +127,27 @@ button{cursor:pointer}
 #speler>.st{position:fixed;transform-origin:0 0}
 #notities{position:fixed;left:0;right:0;bottom:0;background:rgba(22,33,58,.95);color:#fff;font-size:22px;padding:16px 24px;white-space:pre-wrap;display:none;z-index:90;max-height:40%;overflow:auto}
 #notities.aan{display:block}
-#kiezer{position:fixed;inset:0;background:rgba(10,16,30,.7);display:none;align-items:center;justify-content:center;z-index:95}
+#kiezer{position:fixed;inset:0;background:rgba(22,33,58,.97);display:none;align-items:center;justify-content:center;z-index:95}
 #kiezer.aan{display:flex}
 #kiezer .doos{background:#fff;border-radius:16px;padding:28px;width:min(560px,92vw);color:var(--ink)}
-#kiezer .naam{font-size:64px;font-weight:700;text-align:center;margin:20px 0;min-height:80px}
 #kiezer .rij{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #kiezer button,#kiezer select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px}
 #kiezer button.hoofd{background:var(--ink);color:#fff;border:0;font-weight:700}
 #kiezer textarea,#kiezer input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}
 #kiezer textarea{min-height:160px}
 #kiezer .klein{font-size:13px;color:var(--grey)}
+/* groot scherm: de gekozen naam */
+#kiezer.groot .doos{background:none;color:#fff;width:min(1200px,94vw);padding:0;text-align:center}
+#kiezer.groot .naam{font-size:clamp(56px,11vw,160px);font-weight:700;line-height:1.05;margin:0 auto 44px;min-height:1.1em;position:relative;display:block;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+#kiezer.groot .naam::after{content:"";display:block;height:8px;width:0;border-radius:4px;background:var(--or);margin:18px auto 0;transition:width .35s ease}
+#kiezer.groot .naam.klaar::after{width:min(180px,60%)}
+#kiezer.groot .naam.klaar{animation:kpop .35s ease}
+@keyframes kpop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+#kiezer.groot .rij{justify-content:center;gap:12px}
+#kiezer.groot button,#kiezer.groot select{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:18px;font-weight:700}
+#kiezer.groot select option{color:var(--ink)}
+#kiezer.groot button.hoofd{background:var(--or)}
+#kiezer.groot button:hover{background:rgba(255,255,255,.22)}#kiezer.groot button.hoofd:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
@@ -669,15 +680,19 @@ document.addEventListener('fullscreenchange',()=>{if(spel.aan)setTimeout(spelSch
 /* ---------- naamkiezer (namen alleen op dit apparaat) ---------- */
 const kz={gehad:{}};
 function klassen(){try{return JSON.parse(localStorage.getItem('vuurklas-klassen'))||{}}catch(_){return{}}}
-function kiezerOpen(){$('#kiezer').classList.add('aan');kiezerScherm()}
+function kiezerOpen(){$('#kiezer').classList.add('aan');kz.laatst='';kiezerScherm()}
 function kiezerDicht(){$('#kiezer').classList.remove('aan')}
 function huidig(){const k=klassen(),n=localStorage.getItem('vuurklas-klas')||'';if(k[n])return{n,l:k[n]};const e=Object.keys(k)[0];return e?{n:e,l:k[e]}:{n:'',l:Array.from({length:28},(_,i)=>'Leerling '+(i+1))}}
-function kiezerScherm(){const b=$('#kdoos');b.innerHTML='';const k=klassen(),c=huidig();
-  const r=h('div','rij');if(Object.keys(k).length){const s=h('select');Object.keys(k).forEach(n=>{const o=h('option','',n);o.selected=n===c.n;s.appendChild(o)});s.onchange=()=>{localStorage.setItem('vuurklas-klas',s.value);kiezerScherm()};r.appendChild(s)}else r.appendChild(h('span','klein','Nog geen namen: je ziet Leerling 1 t/m 28'));
-  const ni=h('button','','Namen invullen');ni.onclick=()=>namenScherm(c);r.appendChild(ni);b.appendChild(r);
-  b.appendChild(h('div','naam',kz.laatst||''));const r2=h('div','rij');const kb=h('button','hoofd','Kies iemand');kb.onclick=kies;r2.appendChild(kb);const dk=h('button','','Sluiten');dk.onclick=kiezerDicht;r2.appendChild(dk);b.appendChild(r2);b.appendChild(h('div','klein','Spatie = opnieuw kiezen, Esc = sluiten. Iedereen komt één keer aan de beurt.'))}
-function kies(){const c=huidig();const g=kz.gehad[c.n]=kz.gehad[c.n]||[];let over=c.l.filter(n=>!g.includes(n));if(!over.length){g.length=0;over=c.l.slice()}const n=over[Math.floor(Math.random()*over.length)];g.push(n);kz.laatst=n;const el=$('#kdoos .naam');if(el)el.textContent=n}
-function namenScherm(c){const b=$('#kdoos');b.innerHTML='';b.appendChild(h('h2','','Namen invullen'));b.appendChild(h('div','klein','Alleen op dit apparaat, in deze browser. Gaat nooit online.'));const n=h('input');n.placeholder='Naam klas, bijv. 3B1';n.value=c.n;b.appendChild(n);const t=h('textarea');t.placeholder='Eén naam per regel';t.value=c.n?c.l.join('\n'):'';b.appendChild(t);
+function kiezerScherm(){$('#kiezer').classList.add('groot');const b=$('#kdoos');b.innerHTML='';const k=klassen(),c=huidig();
+  b.appendChild(h('div','naam',kz.laatst||''));
+  const r=h('div','rij');const kb=h('button','hoofd','Opnieuw');kb.title='Spatie';kb.onclick=kies;r.appendChild(kb);
+  if(Object.keys(k).length>1){const s=h('select');Object.keys(k).forEach(n=>{const o=h('option','',n);o.selected=n===c.n;s.appendChild(o)});s.onchange=()=>{localStorage.setItem('vuurklas-klas',s.value);kz.laatst='';kiezerScherm()};r.appendChild(s)}
+  const ni=h('button','','Namen invullen');ni.onclick=()=>namenScherm(c);r.appendChild(ni);
+  const dk=h('button','','Sluiten');dk.title='Esc';dk.onclick=kiezerDicht;r.appendChild(dk);b.appendChild(r);
+  if(!kz.laatst)kies()}
+function kies(){const c=huidig();const g=kz.gehad[c.n]=kz.gehad[c.n]||[];let over=c.l.filter(n=>!g.includes(n));if(!over.length){g.length=0;over=c.l.slice()}const doel=over[Math.floor(Math.random()*over.length)];g.push(doel);kz.laatst=doel;const el=$('#kdoos .naam');if(!el)return;clearInterval(kz.iv);el.classList.remove('klaar');let n=0;
+  kz.iv=setInterval(()=>{if(++n>14){clearInterval(kz.iv);el.textContent=doel;el.classList.add('klaar')}else el.textContent=c.l[Math.floor(Math.random()*c.l.length)]},70)}
+function namenScherm(c){clearInterval(kz.iv);$('#kiezer').classList.remove('groot');const b=$('#kdoos');b.innerHTML='';b.appendChild(h('h2','','Namen invullen'));b.appendChild(h('div','klein','Alleen op dit apparaat, in deze browser. Gaat nooit online.'));const n=h('input');n.placeholder='Naam klas, bijv. 3B1';n.value=c.n;b.appendChild(n);const t=h('textarea');t.placeholder='Eén naam per regel';t.value=c.n?c.l.join('\n'):'';b.appendChild(t);
   const r=h('div','rij');r.style.marginTop='10px';const ok=h('button','hoofd','Bewaren');ok.onclick=()=>{const naam=n.value.trim()||'Mijn klas',l=t.value.split(/[\n,;\t]+/).map(s=>s.trim()).filter(Boolean);if(!l.length)return;const k=klassen();if(c.n&&c.n!==naam)delete k[c.n];k[naam]=l;localStorage.setItem('vuurklas-klassen',JSON.stringify(k));localStorage.setItem('vuurklas-klas',naam);kiezerScherm()};r.appendChild(ok);
   if(c.n){const w=h('button','','Klas wissen');w.onclick=()=>{const k=klassen();delete k[c.n];localStorage.setItem('vuurklas-klassen',JSON.stringify(k));localStorage.removeItem('vuurklas-klas');kiezerScherm()};r.appendChild(w)}
   const tr=h('button','','Terug');tr.onclick=kiezerScherm;r.appendChild(tr);b.appendChild(r)}
