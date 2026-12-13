@@ -1885,7 +1885,15 @@ function pptxPaneel(p, d) {
     );
   else vink(p, "Tekst per alinea na een klik tonen", d, "perKlik", false);
   const teksten = (d.els || []).filter((e) => e.paras);
-  if (teksten.length) p.appendChild(h("label", "", "Teksten op deze dia"));
+  // Tekst bewerk je het makkelijkst direct op de dia; de lijst is er voor als dat niet lukt.
+  let tg = p;
+  if (teksten.length) {
+    p.appendChild(
+      h("div", "uitleg", "Tip: klik op de tekst op de dia om hem direct aan te passen."),
+    );
+    tg = groep("Alle teksten als lijst (" + teksten.length + ")", teksten.length <= 3);
+    p.appendChild(tg);
+  }
   teksten.forEach((e) => {
     const t = h("textarea");
     t.value = e.paras
@@ -1908,7 +1916,7 @@ function pptxPaneel(p, d) {
       });
       verander();
     };
-    p.appendChild(t);
+    tg.appendChild(t);
   });
 }
 function schuif(r) {
