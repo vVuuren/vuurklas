@@ -36,15 +36,23 @@ code{background:var(--panel);padding:2px 8px;border-radius:6px;font-size:17px}
 .ai{background:var(--ink);color:#fff;border-radius:20px;padding:40px 44px;display:grid;grid-template-columns:1fr 1fr;gap:40px}.ai h3{font-size:30px}.ai p{color:#c9d3e6;margin:0 0 14px}.ai ol{margin:0;padding-left:24px}.ai li{margin:0 0 12px}.ai b{color:#fff}.ai code{background:rgba(255,255,255,.12);color:#fff}
 .kaart .klein{margin:14px 0 0}
 footer{padding:40px 0;color:var(--grey);font-size:16px;border-top:1px solid var(--line)}
+
+/* handleiding: eerst de basis, de rest klap je uit (JS zet .dicht; zonder JS staat alles open) */
+.blok.klap>h3{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none}
+.blok.klap>h3::after{content:"";width:12px;height:12px;border-right:3px solid var(--grey);border-bottom:3px solid var(--grey);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s;flex:none}
+.blok.klap.dicht>h3::after{transform:rotate(-45deg)}
+.blok.klap.dicht>:not(h3){display:none}
+.blok.klap.dicht{margin-bottom:22px}
+.blok.klap>h3:hover{color:var(--blue)}
 @media (max-width:980px){.hero .wrap,.handleiding,.ai{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.toc{display:none}nav .links{display:none}.hero h1{font-size:42px}}
 @media (max-width:640px){.wrap{padding:0 18px}.grid3,.grid2{grid-template-columns:1fr}.hero{padding:40px 0}section{padding:48px 0}h2{font-size:30px}.hero h1{font-size:34px}.ai{padding:28px 24px}nav .knop{display:none}}
 </style></head><body>
-<nav><div class="wrap"><a class="logo" href="#"><i></i>Vuurklas</a><div class="links"><a href="#lessen">Lessen</a><a href="#hoe">Zo werkt het</a><a href="#handleiding">Handleiding</a><a href="#waarom">Waarom zo?</a></div><a class="knop" href="maker.html">Open de lesmaker</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="#"><i></i>Vuurklas</a><div class="links"><a href="#lessen">Lessen</a><a href="#hoe">Zo werkt het</a><a href="#handleiding">Handleiding</a><a href="#waarom">Waarom zo?</a></div><a class="knop licht" href="maker.html">Open de lesmaker</a></div></nav>
 
 <header class="hero"><div class="wrap">
 <div><h1>Lessen voor het digibord, <em>met de klas live erbij.</em></h1>
 <p class="lead">Maak een les of laad je PowerPoint in. Je krijgt vanzelf een klok, timer, naamkiezer, live-vragen en spellen. Gratis, zonder account, en alles blijft op je eigen computer.</p>
-<div class="knoppen"><a class="knop" href="maker.html">Open de lesmaker</a><a class="knop licht" href="lessen/voorbeeld-lenen.html">Bekijk de voorbeeldles</a></div></div>
+<div class="knoppen"><a class="knop" href="lessen/voorbeeld-lenen.html">Bekijk de voorbeeldles</a><a class="knop licht" href="maker.html">Open de lesmaker</a></div></div>
 <img class="shot" src="img/dia-geldbalk.jpg" alt="Een dia uit de voorbeeldles: losse briefjes zijn één geldbalk geworden, blauw geleend en oranje extra.">
 </div></header>
 
@@ -141,6 +149,13 @@ footer{padding:40px 0;color:var(--grey);font-size:16px;border-top:1px solid var(
 <p class="klein">Je hoeft geen naam of e-mailadres in te vullen.</p></div>
 <a class="knop licht" id="feedbackLink" href="#" target="_blank" rel="noopener">Geef feedback</a></div>
 </div></section>
+<script>/* handleiding inklapbaar: Presenteren en Een les maken staan open, de rest klap je uit */
+(function(){const bl=[...document.querySelectorAll('.handleiding .blok')];
+ bl.forEach(b=>{const h=b.firstElementChild;if(!h||h.tagName!=='H3')return;b.classList.add('klap');
+  if(!['h-presenteren','h-maken'].includes(b.id))b.classList.add('dicht');
+  h.addEventListener('click',()=>b.classList.toggle('dicht'))});
+ const open=()=>{const t=document.getElementById(location.hash.slice(1));if(t&&t.classList.contains('klap')){t.classList.remove('dicht');setTimeout(()=>t.scrollIntoView(),30)}};
+ addEventListener('hashchange',open);document.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',()=>{const t=document.querySelector(a.getAttribute('href'));if(t)t.classList.remove('dicht')}));open()})();</script>
 <script>/* link van het Google Formulier; leeg = blokje verborgen */
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSemDkAna3hjuS06XTowDXcSsTQ8q-0_MrtP8Rbrxcpua594_A/viewform';if(FEEDBACK_URL){document.getElementById('feedbackLink').href=FEEDBACK_URL;document.getElementById('feedback').hidden=false}</script>
 <section id="steun" class="alt" hidden><div class="wrap">
