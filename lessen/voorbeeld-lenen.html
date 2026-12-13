@@ -28,9 +28,9 @@ INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
 {
  "vuurklas": 1,
  "les": {
-  "id": "hnwc3p16",
+  "id": "7dw2507t",
   "naam": "Voorbeeldles: Wat kost lenen?",
-  "gewijzigd": 1797173821770,
+  "gewijzigd": 1797175180932,
   "stijl": null,
   "dias": [
    {
@@ -2699,9 +2699,16 @@ button{cursor:pointer}
 #top select{background:rgba(255,255,255,.1);border:0;border-radius:8px;padding:8px;color:#fff;max-width:240px}
 #top select option{color:var(--ink)}
 #top input[type=file]{display:none}
+#bestandWrap{position:relative}
+#bestandMenu{position:absolute;left:0;top:calc(100% + 6px);z-index:60;background:#fff;border-radius:12px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;flex-direction:column;min-width:250px}
+#bestandMenu[hidden]{display:none}
+#bestandMenu button,#bestandMenu label.knop{background:none!important;color:var(--ink)!important;text-align:left;padding:10px 12px!important;border-radius:8px!important;font-size:15px;cursor:pointer;display:block}
+#bestandMenu button:hover,#bestandMenu label.knop:hover{background:var(--panel)!important}
+#bewaard{font-size:13px;color:rgba(255,255,255,.7);opacity:0;transition:opacity .25s;margin-left:6px}#bewaard.aan{opacity:1}
 #bInst{padding:7px 9px!important}#bInst.nood{background:var(--or)!important}
 #inst{position:absolute;right:12px;top:calc(100% + 6px);z-index:50;width:330px;background:#fff;color:var(--ink);border-radius:12px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:14px}
 #inst b{display:block;font-size:16px;margin-bottom:10px}#inst label{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
+#inst .toetsen{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13px;color:var(--grey)}#inst kbd{background:var(--panel);border-radius:5px;padding:1px 6px;margin-right:4px;font:inherit;font-weight:700;color:var(--ink)}
 #inst p{margin:8px 0 0;color:var(--grey);line-height:1.4}#inst #iStaat{color:var(--ink)}
 #werk{display:grid;grid-template-columns:230px 1fr 380px;min-height:0}
 #lijst{overflow:auto;padding:12px;border-right:1px solid var(--line);background:#fff}
@@ -2829,16 +2836,23 @@ button{cursor:pointer}
     <a class="logo" href="./">Vuurklas</a>
     <button id="lessenKnop" title="Mijn lessen op dit apparaat"></button>
     <button id="bNieuw">Nieuwe les</button>
-    <label class="knop" title="Een PowerPoint (.pptx) inladen als nieuwe les">PowerPoint importeren<input type="file" id="fPptx" accept=".pptx"></label>
-    <label class="knop">Bestand openen<input type="file" id="fOpen" accept=".vuurklas,.json"></label>
-    <button id="bBewaar">Opslaan als bestand</button>
-    <button id="bExport" title="Eén .html-bestand dat werkt zonder de site (usb, mail, collega)">Exporteer als HTML</button>
+    <div id="bestandWrap"><button id="bBestand" aria-haspopup="true">Bestand &#9662;</button>
+      <div id="bestandMenu" hidden>
+        <label class="knop" title="Een PowerPoint (.pptx) inladen als nieuwe les">PowerPoint importeren<input type="file" id="fPptx" accept=".pptx"></label>
+        <label class="knop">Bestand openen<input type="file" id="fOpen" accept=".vuurklas,.json"></label>
+        <button id="bBewaar">Opslaan als bestand</button>
+        <button id="bExport" title="Eén .html-bestand dat werkt zonder de site (usb, mail, collega)">Exporteer als HTML</button>
+      </div></div>
+    <span id="bewaard" aria-live="polite"></span>
     <button class="speel" id="bSpeel">Presenteren</button>
     <button id="bInst" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <div id="inst" hidden><b>Instellingen</b>
       <label><input type="checkbox" id="iNood"> Noodknop: live via reserveserver</label>
       <p>Alleen aanzetten als live meedoen (code, QR, spellen) niet werkt. Geldt alleen voor dit apparaat. Telefoons volgen vanzelf via de QR-code of de code.</p>
       <p id="iStaat"></p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0 10px">
+      <b style="font-size:14px;margin-bottom:6px">Sneltoetsen</b>
+      <div class="toetsen"><span><kbd>F</kbd> volledig scherm</span><span><kbd>N</kbd> notities</span><span><kbd>K</kbd> naamkiezer</span><span><kbd>T</kbd> timer terug</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd> vorige / volgende</span><span><kbd>Esc</kbd> stoppen</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> ongedaan</span><span>Rechtsklik op een dia: tekst, kleur, beeld</span></div>
     </div>
   </div>
   <div id="werk">
@@ -2901,7 +2915,7 @@ const ON={hist:[],vooruit:[],laatst:null,id:null};
 function snap(){const nu=JSON.stringify(les.dias);if(ON.id!==les.id){ON.id=les.id;ON.hist=[];ON.vooruit=[];ON.laatst=nu;return}if(ON.laatst!==null&&nu!==ON.laatst){ON.hist.push(ON.laatst);if(ON.hist.length>60)ON.hist.shift();ON.vooruit=[]}ON.laatst=nu}
 function ongedaan(terug){if(bewaarT){clearTimeout(bewaarT);bewaarT=null;snap()}const van=terug?ON.hist:ON.vooruit,naar=terug?ON.vooruit:ON.hist;if(!van.length){meld(terug?'Niets meer om ongedaan te maken':'Niets om opnieuw te doen');return}
   naar.push(JSON.stringify(les.dias));les.dias=JSON.parse(van.pop());ON.laatst=JSON.stringify(les.dias);sel=Math.min(sel,les.dias.length-1);alles();les.gewijzigd=Date.now();DB.zet(les)}
-async function bewaar(){bewaarT=null;snap();les.gewijzigd=Date.now();await DB.zet(les);vulLessen()}
+let bewaardT;async function bewaar(){bewaarT=null;snap();les.gewijzigd=Date.now();await DB.zet(les);vulLessen();const bw=document.getElementById('bewaard');if(bw){bw.textContent='\u2713 Bewaard';bw.classList.add('aan');clearTimeout(bewaardT);bewaardT=setTimeout(()=>bw.classList.remove('aan'),1800)}}
 let bewaarT;function opslaanLater(){clearTimeout(bewaarT);bewaarT=setTimeout(bewaar,400)}
 
 /* ---------- dia tekenen ---------- */
@@ -3185,6 +3199,10 @@ $('#lessenKnop').onclick=e=>{e.stopPropagation();const oud=$('#menu');if(oud){ou
   setTimeout(()=>document.addEventListener('click',function z(ev){if(!m.contains(ev.target)&&document.body.contains(ev.target)){m.remove();document.removeEventListener('click',z)}}),0)};
 $('#bNieuw').onclick=async()=>{await bewaar();les=nieuweLes();alle.push(les);sel=0;await bewaar();alles()};
 $('#bExport').onclick=exporteerHtml;
+/* ---------- Bestand-menu ---------- */
+$('#bBestand').onclick=e=>{e.stopPropagation();$('#bestandMenu').hidden=!$('#bestandMenu').hidden};
+document.addEventListener('click',e=>{if(!e.target.closest('#bestandMenu'))$('#bestandMenu').hidden=true;else if(e.target.closest('button'))$('#bestandMenu').hidden=true});
+$('#fPptx').addEventListener('change',()=>$('#bestandMenu').hidden=true);$('#fOpen').addEventListener('change',()=>$('#bestandMenu').hidden=true);
 /* ---------- instellingen: noodknop live-server (alleen dit apparaat) ---------- */
 function instToon(){const n=!vkCF();$('#iNood').checked=n;$('#bInst').classList.toggle('nood',n);$('#iStaat').textContent=n?'Nu: reserveserver (Firebase). Zet uit zodra het weer werkt.':'Nu: gewone server (Cloudflare).'}
 $('#bInst').onclick=e=>{e.stopPropagation();const p=$('#inst');p.hidden=!p.hidden;instToon()};
@@ -3337,6 +3355,7 @@ setInterval(()=>{document.querySelectorAll('.uurklok').forEach(k=>k.textContent=
 $('#speler').addEventListener('click',e=>{if(e.clientX<innerWidth*0.2)vorige();else verder()});
 $('#bSpeel').onclick=spelStart;
 document.addEventListener('keydown',e=>{
+  if(e.key==='?'&&!/TEXTAREA|INPUT/.test(e.target.tagName)&&!e.target.isContentEditable&&!spel.aan){$('#inst').hidden=!$('#inst').hidden;instToon();return}
   if($('#kiezer').classList.contains('aan')){if(e.key==='Escape')kiezerDicht();else if((e.key===' '||e.key==='Enter')&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();kies()}return}
   if(!spel.aan&&(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){const t=e.target;if(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable)return;e.preventDefault();ongedaan(e.key.toLowerCase()==='z'&&!e.shiftKey);return}
   if(!spel.aan)return;const k=e.key.toLowerCase();
