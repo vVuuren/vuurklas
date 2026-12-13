@@ -1,52 +1,96 @@
 <!doctype html>
 <html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vuurklas lesmaker</title>
-<script src="lib/jszip.min.js"></script>
-<script src="lib/qrcode.js"></script>
-<script src="lib/db.js?v=3"></script>
-<script src="lib/live.js?v=15"></script>
-<script src="lib/iconen.js?v=1"></script>
-<link rel="stylesheet" href="css/maker.css">
-</head>
-<body>
-<div id="app">
-  <div id="top">
-    <a class="logo" href="./">Vuurklas</a>
-    <button id="lessenKnop" title="Mijn lessen op dit apparaat"></button>
-    <button id="bNieuw">Nieuwe les</button>
-    <div id="bestandWrap"><button id="bBestand" aria-haspopup="true">Bestand &#9662;</button>
-      <div id="bestandMenu" hidden>
-        <label class="knop" title="Een PowerPoint (.pptx) inladen als nieuwe les">PowerPoint importeren<input type="file" id="fPptx" accept=".pptx"></label>
-        <label class="knop">Bestand openen<input type="file" id="fOpen" accept=".vuurklas,.json"></label>
-        <button id="bBewaar">Opslaan als bestand</button>
-        <button id="bExport" title="Eén .html-bestand dat werkt zonder de site (usb, mail, collega)">Exporteer als HTML</button>
-      </div></div>
-    <span id="bewaard" aria-live="polite"></span>
-    <button class="speel" id="bSpeel">Presenteren</button>
-    <button id="bInst" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <div id="inst" hidden><b>Instellingen</b>
-      <label><input type="checkbox" id="iNood"> Noodknop: live via reserveserver</label>
-      <p>Alleen aanzetten als live meedoen (code, QR, spellen) niet werkt. Geldt alleen voor dit apparaat. Telefoons volgen vanzelf via de QR-code of de code.</p>
-      <p id="iStaat"></p>
-      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0 10px">
-      <b style="font-size:14px;margin-bottom:6px">Sneltoetsen</b>
-      <div class="toetsen"><span><kbd>F</kbd> volledig scherm</span><span><kbd>N</kbd> notities</span><span><kbd>K</kbd> naamkiezer</span><span><kbd>T</kbd> timer terug</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd> vorige / volgende</span><span><kbd>Esc</kbd> stoppen</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> ongedaan</span><span>Rechtsklik op een dia: tekst, kleur, beeld</span></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vuurklas lesmaker</title>
+    <script src="lib/jszip.min.js"></script>
+    <script src="lib/qrcode.js"></script>
+    <script src="lib/db.js?v=3"></script>
+    <script src="lib/live.js?v=15"></script>
+    <script src="lib/iconen.js?v=1"></script>
+    <link rel="stylesheet" href="css/maker.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="top">
+        <a class="logo" href="./">Vuurklas</a>
+        <button id="lessenKnop" title="Mijn lessen op dit apparaat"></button>
+        <button id="bNieuw">Nieuwe les</button>
+        <div id="bestandWrap">
+          <button id="bBestand" aria-haspopup="true">Bestand &#9662;</button>
+          <div id="bestandMenu" hidden>
+            <label class="knop" title="Een PowerPoint (.pptx) inladen als nieuwe les"
+              >PowerPoint importeren<input type="file" id="fPptx" accept=".pptx"
+            /></label>
+            <label class="knop"
+              >Bestand openen<input type="file" id="fOpen" accept=".vuurklas,.json"
+            /></label>
+            <button id="bBewaar">Opslaan als bestand</button>
+            <button
+              id="bExport"
+              title="Eén .html-bestand dat werkt zonder de site (usb, mail, collega)"
+            >
+              Exporteer als HTML
+            </button>
+          </div>
+        </div>
+        <span id="bewaard" aria-live="polite"></span>
+        <button class="speel" id="bSpeel">Presenteren</button>
+        <button id="bInst" title="Instellingen" aria-label="Instellingen">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="display: block"
+          >
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+            />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <div id="inst" hidden>
+          <b>Instellingen</b>
+          <label><input type="checkbox" id="iNood" /> Noodknop: live via reserveserver</label>
+          <p>
+            Alleen aanzetten als live meedoen (code, QR, spellen) niet werkt. Geldt alleen voor dit
+            apparaat. Telefoons volgen vanzelf via de QR-code of de code.
+          </p>
+          <p id="iStaat"></p>
+          <hr style="border: 0; border-top: 1px solid var(--line); margin: 14px 0 10px" />
+          <b style="font-size: 14px; margin-bottom: 6px">Sneltoetsen</b>
+          <div class="toetsen">
+            <span><kbd>F</kbd> volledig scherm</span><span><kbd>N</kbd> notities</span
+            ><span><kbd>K</kbd> naamkiezer</span><span><kbd>T</kbd> timer terug</span
+            ><span><kbd>&larr;</kbd><kbd>&rarr;</kbd> vorige / volgende</span
+            ><span><kbd>Esc</kbd> stoppen</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> ongedaan</span
+            ><span>Rechtsklik op een dia: tekst, kleur, beeld</span>
+          </div>
+        </div>
+      </div>
+      <div id="werk">
+        <div id="lijst"></div>
+        <div id="midden">
+          <div id="voorbeeld"></div>
+          <div class="tip">
+            Je les wordt vanzelf bewaard in deze browser, op dit apparaat. Wil je hem op een ander
+            apparaat gebruiken of delen: Opslaan als bestand.
+          </div>
+        </div>
+        <div id="paneel"></div>
+      </div>
     </div>
-  </div>
-  <div id="werk">
-    <div id="lijst"></div>
-    <div id="midden"><div id="voorbeeld"></div><div class="tip">Je les wordt vanzelf bewaard in deze browser, op dit apparaat. Wil je hem op een ander apparaat gebruiken of delen: Opslaan als bestand.</div></div>
-    <div id="paneel"></div>
-  </div>
-</div>
-<div id="speler"></div>
-<div id="notities"></div>
-<div id="kiezer"><div class="doos" id="kdoos"></div></div>
-<div id="melding"></div>
+    <div id="speler"></div>
+    <div id="notities"></div>
+    <div id="kiezer"><div class="doos" id="kdoos"></div></div>
+    <div id="melding"></div>
 
-<script src="js/maker.js"></script>
-</body>
+    <script src="js/maker.js"></script>
+  </body>
 </html>
