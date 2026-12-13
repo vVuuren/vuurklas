@@ -1751,26 +1751,7 @@ function tekenPaneel() {
       );
       break;
     case "eigen":
-      veld(p, "Titel (leeg = geen titel)", d, "titel");
-      p.appendChild(
-        h(
-          "div",
-          "uitleg",
-          "Deze dia is gemaakt met code (door een AI, of uit een ander bestand). Je hoeft hier niets aan te doen. Pas je hem toch aan, vraag dan je AI.",
-        ),
-      );
-      {
-        const gc = groep("Code bekijken of aanpassen (voor wie het wil)");
-        p.appendChild(gc);
-        veld(
-          gc,
-          "HTML en CSS",
-          d,
-          "html",
-          "lang",
-          'Klikstappen: zet data-s="1", data-s="2" ... op een element. Bij die klik krijgt het de class v, dus animeer met CSS op .v. Scripts worden niet uitgevoerd. Vlak = 1152 x 440 px.',
-        );
-      }
+      eigenPaneel(p, d);
       break;
     case "opdracht":
       veld(p, "Titel", d, "titel");
@@ -1857,6 +1838,86 @@ function tekenPaneel() {
   p.appendChild(gD);
   // 4. Hele les
   p.appendChild(gL);
+}
+/* Eigen dia: twee routes. Met AI (opdracht kopiëren, antwoord plakken) of zonder AI (via PowerPoint). */
+function eigenPaneel(p, d) {
+  veld(p, "Titel (leeg = geen titel)", d, "titel");
+  p.appendChild(h("h4", "", "Met een AI maken"));
+  p.appendChild(
+    h(
+      "div",
+      "uitleg",
+      "Beschrijf wat de dia moet laten zien, kopieer de opdracht, plak hem in je eigen AI en plak het antwoord hieronder terug.",
+    ),
+  );
+  const w = h("textarea");
+  w.placeholder = "Bijvoorbeeld: drie balken die per klik groeien, 12, 24 en 36 maanden";
+  w.value = d.wens || "";
+  w.oninput = () => {
+    d.wens = w.value;
+    opslaanLater();
+  };
+  p.appendChild(w);
+  const st = h("div", "uitleg");
+  const r1 = h("div", "rij");
+  r1.style.marginTop = "8px";
+  const kb = h("button", "", "1. Kopieer opdracht voor je AI");
+  kb.onclick = () => {
+    const t =
+      "Maak een dia voor een lesmaker. Geef alleen HTML met een <style>-blok terug, zonder uitleg eromheen. " +
+      'Het vlak is 1152 x 440 px. Klikstappen: zet data-s="1", data-s="2" ... op elementen; bij die klik krijgt het element de class v, dus animeer met CSS op .v (of met @keyframes). ' +
+      "Scripts worden niet uitgevoerd. Kleuren: var(--ink) tekst, var(--blue), var(--or), var(--panel) vlak. Letters: 34px tekst, 24px klein. Geen namen van leerlingen. " +
+      "Wat de dia moet laten zien: " +
+      (w.value || "(vul hier in)");
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+      .then(() => (st.textContent = "Opdracht gekopieerd. Plak hem in je AI."))
+      .catch(() => (st.textContent = "Kopiëren lukte niet. Je browser blokkeert het klembord."));
+  };
+  r1.appendChild(kb);
+  p.appendChild(r1);
+  p.appendChild(h("label", "", "2. Plak hier wat je AI teruggeeft"));
+  const t2 = h("textarea");
+  t2.placeholder = "Plak hier de code van je AI";
+  p.appendChild(t2);
+  const r2 = h("div", "rij");
+  r2.style.marginTop = "8px";
+  const tb = h("button", "", "3. Zet op de dia");
+  tb.onclick = () => {
+    const v = t2.value
+      .replace(/^\s*```[a-z]*\s*/i, "")
+      .replace(/```\s*$/, "")
+      .trim();
+    if (!v) {
+      st.textContent = "Plak eerst de code van je AI in het vak hierboven.";
+      return;
+    }
+    d.html = v;
+    t2.value = "";
+    st.textContent =
+      "Staat op de dia. Klopt het niet? Vraag je AI om een aanpassing en plak opnieuw.";
+    verander();
+  };
+  r2.appendChild(tb);
+  p.appendChild(r2);
+  p.appendChild(st);
+  p.appendChild(h("h4", "", "Zonder AI"));
+  p.appendChild(
+    h(
+      "div",
+      "uitleg",
+      "Bouw de animatie in PowerPoint en importeer het bestand (Bestand, PowerPoint importeren). Animaties worden klikstappen.",
+    ),
+  );
+  const gc = groep("Code bekijken of aanpassen (voor wie het wil)");
+  p.appendChild(gc);
+  veld(
+    gc,
+    "HTML en CSS",
+    d,
+    "html",
+    "lang",
+    'Klikstappen: zet data-s="1", data-s="2" ... op een element. Bij die klik krijgt het de class v, dus animeer met CSS op .v. Scripts worden niet uitgevoerd. Vlak = 1152 x 440 px.',
+  );
 }
 function pptxPaneel(p, d) {
   p.appendChild(h("label", "", "Omzetten naar vuurklas-dia"));

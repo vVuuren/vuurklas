@@ -1197,3 +1197,7 @@ button {
 #kiezer.groot button.hoofd:hover {
   filter: brightness(1.08);
 }
+#paneel h4 {
+  font-size: 15px;
+  margin: 18px 0 4px;
+}
