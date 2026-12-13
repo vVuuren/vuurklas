@@ -1864,11 +1864,16 @@ function eigenPaneel(p, d) {
   const kb = h("button", "", "1. Kopieer opdracht voor je AI");
   kb.onclick = () => {
     const t =
-      "Maak een dia voor een lesmaker. Geef alleen HTML met een <style>-blok terug, zonder uitleg eromheen. " +
-      'Het vlak is 1152 x 440 px. Klikstappen: zet data-s="1", data-s="2" ... op elementen; bij die klik krijgt het element de class v, dus animeer met CSS op .v (of met @keyframes). ' +
-      "Scripts worden niet uitgevoerd. Kleuren: var(--ink) tekst, var(--blue), var(--or), var(--panel) vlak. Letters: 34px tekst, 24px klein. Geen namen van leerlingen. " +
-      "Wat de dia moet laten zien: " +
-      (w.value || "(vul hier in)");
+      "WAT DE DIA MOET LATEN ZIEN:\n" +
+      (w.value.trim() || "(typ hier wat de dia moet laten zien)") +
+      "\n\n----- INSTRUCTIES VOOR DE AI (niet aanpassen) -----\n" +
+      "Maak hiervoor een dia voor een lesmaker. Geef alleen HTML met een style-blok terug, zonder uitleg eromheen.\n" +
+      "- Het vlak is 1152 x 440 px.\n" +
+      '- Klikstappen: zet data-s="1", data-s="2" ... op elementen. Bij die klik krijgt het element de class v, dus animeer met CSS op .v (of met @keyframes).\n' +
+      "- Scripts worden niet uitgevoerd.\n" +
+      "- Kleuren: var(--ink) tekst, var(--blue), var(--or), var(--panel) vlak. Letters: 34px tekst, 24px klein.\n" +
+      "- Voor leerlingen: weinig tekst, grote letters, per klik één ding erbij.\n" +
+      "- Geen namen van leerlingen.";
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
       .then(() => (st.textContent = "Opdracht gekopieerd. Plak hem in je AI."))
       .catch(() => (st.textContent = "Kopiëren lukte niet. Je browser blokkeert het klembord."));
