@@ -256,7 +256,7 @@ const SJ = {
     }),
   },
   eigen: {
-    naam: "Eigen dia (HTML, bijv. animatie van je AI)",
+    naam: "Eigen dia (animatie, bv. van je AI)",
     uit: "Vrije inhoud in HTML en CSS. Handig voor een animatie die je eigen AI voor je maakt",
     maak: () => ({
       type: "eigen",
@@ -1752,14 +1752,25 @@ function tekenPaneel() {
       break;
     case "eigen":
       veld(p, "Titel (leeg = geen titel)", d, "titel");
-      veld(
-        p,
-        "HTML en CSS",
-        d,
-        "html",
-        "lang",
-        'Klikstappen: zet data-s="1", data-s="2" ... op een element. Bij die klik krijgt het de class v, dus animeer met CSS op .v. Scripts worden niet uitgevoerd. Vlak = 1152 x 440 px.',
+      p.appendChild(
+        h(
+          "div",
+          "uitleg",
+          "Deze dia is gemaakt met code (door een AI, of uit een ander bestand). Je hoeft hier niets aan te doen. Pas je hem toch aan, vraag dan je AI.",
+        ),
       );
+      {
+        const gc = groep("Code bekijken of aanpassen (voor wie het wil)");
+        p.appendChild(gc);
+        veld(
+          gc,
+          "HTML en CSS",
+          d,
+          "html",
+          "lang",
+          'Klikstappen: zet data-s="1", data-s="2" ... op een element. Bij die klik krijgt het de class v, dus animeer met CSS op .v. Scripts worden niet uitgevoerd. Vlak = 1152 x 440 px.',
+        );
+      }
       break;
     case "opdracht":
       veld(p, "Titel", d, "titel");
