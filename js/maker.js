@@ -1607,11 +1607,19 @@ function vink(p, lab, d, k, stand) {
   p.appendChild(l);
 }
 
+function groep(titel, open) {
+  const g = h("details", "groep");
+  g.open = !!open;
+  g.appendChild(h("summary", "", titel));
+  return g;
+}
+
 function tekenPaneel() {
   const p = $("#paneel");
   p.innerHTML = "";
-  const kop = h("div");
-  kop.appendChild(h("label", "", "Naam van de les"));
+  const gD = groep("Meer voor deze dia: fase, timer, notities");
+  const gL = groep("Hele les: naam en stijl");
+  gL.appendChild(h("label", "", "Naam van de les"));
   const ln = h("input");
   ln.type = "text";
   ln.value = les.naam;
@@ -1619,9 +1627,8 @@ function tekenPaneel() {
     les.naam = ln.value;
     opslaanLater();
   };
-  kop.appendChild(ln);
-  p.appendChild(kop);
-  p.appendChild(h("label", "", "Stijl van de hele les"));
+  gL.appendChild(ln);
+  gL.appendChild(h("label", "", "Stijl van de hele les"));
   const ss = h("select");
   const o0 = h("option", "", "Eigen stijl per dia (uit PowerPoint)");
   o0.value = "";
@@ -1637,7 +1644,7 @@ function tekenPaneel() {
     alles();
     opslaanLater();
   };
-  p.appendChild(ss);
+  gL.appendChild(ss);
   if (les.dias.some((x) => x.type === "pptx") && les.stijl) {
     const l = h("label", "vink");
     const c = h("input");
@@ -1650,12 +1657,26 @@ function tekenPaneel() {
     };
     l.appendChild(c);
     l.appendChild(document.createTextNode("Ook PowerPoint-dia's in deze stijl"));
-    p.appendChild(l);
+    gL.appendChild(l);
   }
-  p.appendChild(h("hr"));
+  const r2 = h("div", "rij");
+  const wl = h("button", "weg", "Hele les verwijderen");
+  wl.onclick = async () => {
+    if (!confirm('De hele les "' + les.naam + '" van dit apparaat verwijderen?')) return;
+    await DB.weg(les.id);
+    alle = await DB.alle();
+    les = alle[0] || nieuweLes();
+    sel = 0;
+    await bewaar();
+    alles();
+  };
+  r2.appendChild(wl);
+  gL.appendChild(r2);
   const d = les.dias[sel];
   if (!d) {
     p.appendChild(h("p", "", "Nog geen dia."));
+    gL.open = true;
+    p.appendChild(gL);
     return;
   }
   p.appendChild(
@@ -1666,19 +1687,7 @@ function tekenPaneel() {
     ),
   );
   if (d.type !== "pptx") p.appendChild(kleurKnoppen());
-  p.appendChild(h("label", "", "Lesfase (streepjes bovenaan)"));
-  const fs = h("select");
-  FASES.forEach((f) => {
-    const o = h("option", "", f);
-    o.selected = (d.fase || "Uitleg") === f;
-    fs.appendChild(o);
-  });
-  fs.onchange = () => {
-    d.fase = fs.value;
-    verander();
-    tekenLijst();
-  };
-  p.appendChild(fs);
+  // 1. Inhoud van de dia (altijd bovenaan, dit gebruik je het meest)
   switch (d.type) {
     case "titel":
       veld(p, "Titel", d, "titel");
@@ -1775,22 +1784,10 @@ function tekenPaneel() {
     };
     p.appendChild(tb);
   }
-  if (!LIVE_TYPES.includes(d.type))
-    veld(
-      p,
-      d.type === "opdracht" ? "Minuten (timer)" : "Timer in minuten (0 = geen timer)",
-      d,
-      "minuten",
-      "getal",
-    );
-  veld(
-    p,
-    "Notities voor jezelf (N tijdens presenteren)",
-    d,
-    "notities",
-    "lang",
-    "Alleen steekwoorden en antwoorden.",
-  );
+  if (d.type === "opdracht") veld(p, "Minuten (timer)", d, "minuten", "getal");
+  else if (!LIVE_TYPES.includes(d.type))
+    veld(gD, "Timer in minuten (0 = geen timer)", d, "minuten", "getal");
+  // 2. Acties op de dia
   const r = h("div", "rij");
   [
     ["Omhoog", () => schuif(-1)],
@@ -1823,20 +1820,32 @@ function tekenPaneel() {
     r.appendChild(b);
   });
   p.appendChild(r);
-  p.appendChild(h("hr"));
-  const r2 = h("div", "rij");
-  const wl = h("button", "weg", "Hele les verwijderen");
-  wl.onclick = async () => {
-    if (!confirm('De hele les "' + les.naam + '" van dit apparaat verwijderen?')) return;
-    await DB.weg(les.id);
-    alle = await DB.alle();
-    les = alle[0] || nieuweLes();
-    sel = 0;
-    await bewaar();
-    alles();
+  p.appendChild(r);
+  // 3. Instellingen die je zelden aanraakt, ingeklapt
+  gD.appendChild(h("label", "", "Lesfase (streepjes bovenaan)"));
+  const fs = h("select");
+  FASES.forEach((f) => {
+    const o = h("option", "", f);
+    o.selected = (d.fase || "Uitleg") === f;
+    fs.appendChild(o);
+  });
+  fs.onchange = () => {
+    d.fase = fs.value;
+    verander();
+    tekenLijst();
   };
-  r2.appendChild(wl);
-  p.appendChild(r2);
+  gD.appendChild(fs);
+  veld(
+    gD,
+    "Notities voor jezelf (N tijdens presenteren)",
+    d,
+    "notities",
+    "lang",
+    "Alleen steekwoorden en antwoorden.",
+  );
+  p.appendChild(gD);
+  // 4. Hele les
+  p.appendChild(gL);
 }
 function pptxPaneel(p, d) {
   p.appendChild(h("label", "", "Omzetten naar vuurklas-dia"));

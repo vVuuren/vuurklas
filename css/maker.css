@@ -290,7 +290,8 @@ button {
   background: #fff;
 }
 #paneel textarea {
-  min-height: 70px;
+  min-height: 38px;
+  field-sizing: content;
   resize: vertical;
 }
 #paneel .rij {
@@ -324,6 +325,24 @@ button {
   font-size: 13px;
   color: var(--grey);
   margin-top: 4px;
+}
+#paneel .groep {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#paneel .groep > summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--grey);
+  padding: 6px 0;
+}
+#paneel .groep > summary:hover {
+  color: var(--ink);
+}
+#paneel .groep[open] > summary {
+  margin-bottom: 4px;
 }
 #menu {
   position: absolute;
