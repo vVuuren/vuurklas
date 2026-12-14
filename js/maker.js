@@ -3095,6 +3095,7 @@ function toonDia(terug) {
   const s = stappen();
   spel.stap = terug ? s.length : 0;
   s.forEach((e, k) => e.classList.toggle("v", k < spel.stap));
+  if (d.minuten > 0) timerKnoppen();
   spel.st.querySelectorAll("[data-timer]").forEach((t) =>
     t.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -3140,10 +3141,27 @@ function vorige() {
     toonDia(true);
   }
 }
+/* play/pauze-knop op elke timer tijdens het presenteren (klikken op de timer of de toets T werkt ook) */
+function timerKnoppen() {
+  if (!spel.st) return;
+  spel.st.querySelectorAll("[data-timer]").forEach((t) => {
+    if (t.querySelector(".tknop")) return;
+    if (!t.querySelector(".getal")) {
+      const g = h("span", "getal", t.textContent);
+      t.textContent = "";
+      t.appendChild(g);
+    }
+    const k = h("span", "tknop", "\u25B6");
+    k.title = "Start of pauze (toets T)";
+    t.appendChild(k);
+  });
+}
 function zetTijd() {
   if (!spel.st) return;
   spel.st.querySelectorAll("[data-timer]").forEach((t) => {
     const g = t.querySelector(".getal") || t;
+    const kn = t.querySelector(".tknop");
+    if (kn) kn.textContent = spel.timer ? "\u275A\u275A" : spel.rest <= 0 ? "\u21BA" : "\u25B6";
     g.textContent = spel.rest > 0 ? fmt(spel.rest) : "Tijd is om";
     t.classList.toggle("klaar", spel.rest <= 0);
     const o = t.querySelector(".t24");

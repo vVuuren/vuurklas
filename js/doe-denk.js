@@ -204,6 +204,10 @@ DENKDOE.orden = function () {
 DENKDOE.beste = function () {
   const k = "vk-" + code + "-" + st.vraag;
   const wie = qspeler().id;
+  if (st.fase === "wacht") {
+    denkKlaar("Je bent binnen.", "Wacht tot het schrijven begint op het bord.");
+    return;
+  }
   if (st.fase === "schrijf") {
     if (opslag.get(k + "-u")) {
       denkKlaar("Verstuurd.", "Wacht tot de stemronde begint op het bord.");

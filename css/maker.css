@@ -1008,6 +1008,29 @@ button {
   cursor: pointer;
   z-index: 6;
 }
+.st .chip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.st .tknop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 20px;
+  margin-left: 14px;
+  user-select: none;
+}
+.st .chip .tknop {
+  background: rgba(255, 255, 255, 0.22);
+  margin-left: 0;
+}
 .st .chip.klaar {
   background: var(--or);
 }
