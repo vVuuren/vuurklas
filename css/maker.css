@@ -1201,3 +1201,195 @@ button {
   font-size: 15px;
   margin: 18px 0 4px;
 }
+
+/* denkspellen op het bord: samen puzzel, meningslijn, ordenen */
+.st .dk-hoofd {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.st .dk-tag {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.st .dk-vraag {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.st .dk-voet {
+  margin-top: auto;
+  font-size: 24px;
+  color: var(--grey);
+}
+.st .dk-klok {
+  position: absolute;
+  top: 22px;
+  right: 28px;
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.st .dk-groot {
+  font-size: 64px;
+  font-weight: 700;
+  color: #2b8a3e;
+  animation: dkpop 0.5s;
+}
+@keyframes dkpop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+.st .dk-gelukt {
+  background: #e6f4ea;
+}
+.st .dk-tegels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+.st .dk-tegel {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 16px 18px;
+  opacity: 0.55;
+  transition:
+    opacity 0.4s,
+    transform 0.4s,
+    box-shadow 0.4s;
+}
+.st .dk-tegel.aan {
+  opacity: 1;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(22, 33, 58, 0.14);
+}
+.st .dk-tn,
+.st .dk-kn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.st .dk-tt {
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+.st .dk-tc {
+  font-size: 18px;
+  color: var(--grey);
+}
+.st .dk-tegels.dk-open {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.st .dk-open .dk-tt {
+  font-size: 26px;
+  font-weight: 400;
+}
+.st .dk-lijn {
+  margin: 4px 0 6px;
+}
+.st .dk-lijnt {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--grey);
+}
+.st .dk-baan {
+  position: relative;
+  border-bottom: 6px solid var(--ink);
+  margin-bottom: 40px;
+}
+.st .dk-punt {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  animation: dkval 0.6s both cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes dkval {
+  from {
+    transform: translateY(-120px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.st .dk-mid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 3px dashed var(--ink);
+}
+.st .dk-as {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 22px;
+  color: var(--grey);
+}
+.st .dk-lijst {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.st .dk-kaart {
+  display: grid;
+  grid-template-columns: 36px 1fr 240px 64px;
+  gap: 16px;
+  align-items: center;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 8px 16px;
+}
+.st .dk-kt {
+  font-size: 24px;
+  font-weight: 700;
+}
+.st .dk-kb {
+  height: 14px;
+  background: #e6eaf2;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.st .dk-kb i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 7px;
+  transition: width 1s ease-out;
+}
+.st .dk-kp {
+  font-size: 22px;
+  font-weight: 700;
+  text-align: right;
+}
+.st .dk-kompakt .dk-vraag {
+  font-size: 28px;
+}
+.st .dk-kompakt .dk-tag {
+  display: none;
+}

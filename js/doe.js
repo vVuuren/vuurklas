@@ -93,6 +93,7 @@ function toon() {
   if (st && st.type === "eiland") return eiland();
   if (st && st.type === "quiz") return quiz();
   if (st && st.type === "kraak") return kraak();
+  if (st && DENKDOE[st.type]) return DENKDOE[st.type]();
   if (naamEerst()) return;
   if (st && st.type === "open") return open_();
   if (!st || st.vraag == null) {
