@@ -1286,22 +1286,24 @@ async function exporteerHtml() {
         return r.text();
       });
     let src = await haal("maker.html");
-    const [qr, lv, ic, db, css, mk] = await Promise.all([
+    const [qr, lv, ic, db, css, mk, dn] = await Promise.all([
       haal("lib/qrcode.js"),
       haal("lib/live.js"),
       haal("lib/iconen.js"),
       haal("lib/db.js"),
       haal("css/maker.css"),
       haal("js/maker.js"),
+      haal("lib/denkspellen.js"),
     ]);
     const inl = (t) => "<script>" + t.replace(/<\/script/gi, "<\\/script") + "</" + "script>";
     src = src
       .replace(/<script src="lib\/qrcode\.js[^"]*"><\/script>/, () => inl(qr))
       .replace(/<script src="lib\/live\.js[^"]*"><\/script>/, () => inl(lv))
+      .replace(/<script src="lib\/denkspellen\.js[^"]*"><\/script>/, () => inl(dn))
       .replace(/<script src="lib\/iconen\.js[^"]*"><\/script>/, () => inl(ic))
       .replace(/<script src="lib\/db\.js[^"]*"><\/script>/, () => inl(db))
       .replace(
-        /<link rel="stylesheet" href="css\/maker\.css[^"]*">/,
+        /<link rel="stylesheet" href="css\/maker\.css[^"]*"\s*\/?>/,
         () => "<style>" + css + "</style>",
       )
       .replace(/<script src="js\/maker\.js[^"]*"><\/script>/, () => inl(mk));
@@ -1312,15 +1314,15 @@ async function exporteerHtml() {
       AI_UITLEG.replace(/<\//g, "<\\/") +
       "\n-->\n";
     const json = JSON.stringify({ vuurklas: 1, les }, null, 1).replace(/<\//g, "<\\/");
-    src = src.replace(
-      '<meta charset="utf-8">',
+    /* let op: de tekst in de les kan een $-teken bevatten, dus een functie als vervanger */
+    const kop =
       '<meta charset="utf-8">' +
-        uitleg +
-        '<script type="application/json" id="vuurklas-les">\n' +
-        json +
-        "\n</" +
-        'script>\n<base href="https://vuurklas.pages.dev/">',
-    );
+      uitleg +
+      '<script type="application/json" id="vuurklas-les">\n' +
+      json +
+      "\n</" +
+      'script>\n<base href="https://vuurklas.pages.dev/">';
+    src = src.replace(/<meta charset="utf-8"\s*\/?>/i, () => kop);
     const b = new Blob([src], { type: "text/html" });
     const a = h("a");
     a.href = URL.createObjectURL(b);
