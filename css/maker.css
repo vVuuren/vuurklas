@@ -1393,3 +1393,88 @@ button {
 .st .dk-kompakt .dk-tag {
   display: none;
 }
+
+/* beste uitleg op het bord */
+.st .dk-hint {
+  font-size: 24px;
+  color: var(--grey);
+}
+.st .dk-raster {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, 1fr);
+}
+.st .dk-uk {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  position: relative;
+  font-size: 19px;
+  line-height: 1.22;
+  min-height: 90px;
+  transition:
+    opacity 0.3s,
+    box-shadow 0.3s;
+}
+.st .dk-raster.groot .dk-uk {
+  font-size: 26px;
+  padding: 16px 18px;
+}
+.st .dk-ul {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex: none;
+}
+.st .dk-ubody {
+  flex: 1;
+  min-width: 0;
+}
+.st .dk-ut {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.st .dk-raster.uit .dk-ut {
+  -webkit-line-clamp: 3;
+}
+.st .dk-uk.weg {
+  opacity: 0.25;
+  text-decoration: line-through;
+}
+.st .dk-uk.winnaar {
+  box-shadow: 0 0 0 4px var(--or);
+}
+.st .dk-ub {
+  height: 10px;
+  background: #e6eaf2;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.st .dk-ub i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--blue);
+  transition: width 1s ease-out;
+}
+.st .dk-uk.winnaar .dk-ub i {
+  background: var(--or);
+}
+.st .dk-ua {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 4px;
+}

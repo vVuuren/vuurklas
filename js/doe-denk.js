@@ -199,3 +199,97 @@ DENKDOE.orden = function () {
       });
   };
 };
+
+/* ---------- beste uitleg ---------- */
+DENKDOE.beste = function () {
+  const k = "vk-" + code + "-" + st.vraag;
+  const wie = qspeler().id;
+  if (st.fase === "schrijf") {
+    if (opslag.get(k + "-u")) {
+      denkKlaar("Verstuurd.", "Wacht tot de stemronde begint op het bord.");
+      return;
+    }
+    if (document.getElementById("uu")) return;
+    m.innerHTML =
+      "<h1>" +
+      st.tekst +
+      '</h1><textarea id="uu" maxlength="' +
+      (st.max || 140) +
+      '" rows="4" placeholder="Schrijf hier je uitleg"></textarea><p class="t" id="ut"></p><button class="go" id="uok">Versturen</button><div class="anon">Anoniem: niemand ziet dat het van jou is.</div>';
+    const uu = document.getElementById("uu");
+    const ut = document.getElementById("ut");
+    const tel = () => (ut.textContent = uu.value.length + " van " + (st.max || 140) + " tekens");
+    tel();
+    uu.oninput = tel;
+    document.getElementById("uok").onclick = () => {
+      const t = uu.value.replace(/\s+/g, " ").trim();
+      if (t.length < 5) {
+        ut.textContent = "Schrijf iets meer.";
+        return;
+      }
+      if (VIES.test(t)) {
+        ut.textContent = "Kies andere woorden.";
+        return;
+      }
+      document.getElementById("uok").disabled = true;
+      denkPost(st.vraag + "u", { t })
+        .then(() => {
+          opslag.set(k + "-u", "1");
+          toon();
+        })
+        .catch(() => {
+          document.getElementById("uok").disabled = false;
+          alert("Versturen lukte niet. Probeer opnieuw.");
+        });
+    };
+    return;
+  }
+  const kaarten = (st.kaarten || []).filter((c) => !c.x);
+  if (st.fase === "uitslag") {
+    const eigen = (st.kaarten || []).find((c) => c.a === wie);
+    const n = eigen && st.uit ? st.uit[eigen.i] || 0 : null;
+    denkKlaar(
+      "Kijk naar het bord.",
+      n == null
+        ? "De klas koos de duidelijkste uitleg."
+        : "Jouw uitleg kreeg " + n + " stem" + (n === 1 ? "" : "men") + ".",
+    );
+    return;
+  }
+  if (opslag.get(k + "-s")) {
+    denkKlaar("Gestemd.", "Kijk naar het bord.");
+    return;
+  }
+  if (document.getElementById("ukl")) return;
+  m.innerHTML =
+    '<h1>Welke uitleg is het duidelijkst?</h1><p class="t">' +
+    st.tekst +
+    '</p><div id="ukl"></div>';
+  const ukl = document.getElementById("ukl");
+  kaarten.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "uk";
+    const l = document.createElement("b");
+    l.textContent = String.fromCharCode(65 + (st.kaarten || []).indexOf(c));
+    const t = document.createElement("span");
+    t.textContent = c.a === wie ? "Jouw uitleg (hier stem je niet op): " + c.t : c.t;
+    b.appendChild(l);
+    b.appendChild(t);
+    if (c.a === wie) b.disabled = true;
+    b.onclick = () => {
+      [...ukl.children].forEach((x) => (x.disabled = true));
+      b.classList.add("aan");
+      denkPost(st.vraag + "s", { k: c.i })
+        .then(() => {
+          opslag.set(k + "-s", "1");
+          setTimeout(toon, 350);
+        })
+        .catch(() => {
+          [...ukl.children].forEach((x) => (x.disabled = false));
+          b.classList.remove("aan");
+          alert("Stemmen lukte niet. Probeer opnieuw.");
+        });
+    };
+    ukl.appendChild(b);
+  });
+};

@@ -5060,7 +5060,7 @@ function sleepDrop() {
 
 /* ---------- les exporteren als één los .html-bestand ---------- */
 const AI_UITLEG =
-  'INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST\n- Verander ALLEEN de JSON in <script type="application/json" id="vuurklas-les"> hieronder. De rest is de app: niet aanraken.\n- Geef geldige JSON terug. Verhoog les.gewijzigd (tijd in ms), dan neemt de browser de nieuwe versie over.\n- Elke dia in les.dias heeft: id (uniek), type, fase (Start | Uitleg | Samen | Zelf | Afsluiten), notities (voor de docent), minuten (timer, 0 = geen).\n- Types en velden:\n  titel {titel, sub} | doelen {titel, items[], perKlik} | terugblik {titel, items[], antwoorden[], cue} | uitleg {titel, items[], rechts, perKlik}\n  idwdjd {titel, ik, wij, jij} | vraag {titel, antwoord, schrijf, cue} | opdracht {titel, wat, hoe, minuten, schrijf} | terug {titel}\n  peiling {titel, opties[], namen: anoniem|zelf} | woordwolk {titel, namen} | doelcheck {titel, namen}\n  puzzel {titel, antwoord, aanwijzingen[]}: elke leerling krijgt een andere aanwijzing | lijn {titel, links, rechts}: stelling met schuif | orden {titel, items[] in goede volgorde}\n    quiz | race | toren | kraak | eiland {titel, tijd, namen: schuil|zelf, vragen[]}; vraag = {t, o:[4 opties], g: index goed, n: uitleg, soort: abcd|jo|getal, getal, marge}\n  eigen {titel, html}: VRIJE DIA VOOR ANIMATIES. html = HTML + <style>. Vlak is 1152 x 440 px.\n    Klikstappen: zet data-s="1", data-s="2" ... op elementen; bij die klik krijgen ze class "v". Animeer met CSS, bijv.\n    .balk{width:0;transition:width 1s} .balk.v{width:600px}. Ook @keyframes mag. Scripts worden NIET uitgevoerd.\n    Kleuren: var(--ink) tekst, var(--blue), var(--or), var(--panel) vlak. Letters: 34px tekst, 24px klein.\n- Tekst: *woord* = oranje, _woord_ = blauw, {groen:woord}, {rood:woord}, {paars:woord}. Bedragen als \u20ac1.980,00.\n- Vrije tekstvakken/afbeeldingen per dia: extra[] met {x,y,w,h,t,sz} of {img (data-url)} of {icoon (lucide-naam), kl}.\n- Geen namen van leerlingen in een gedeeld bestand (AVG).';
+  'INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST\n- Verander ALLEEN de JSON in <script type="application/json" id="vuurklas-les"> hieronder. De rest is de app: niet aanraken.\n- Geef geldige JSON terug. Verhoog les.gewijzigd (tijd in ms), dan neemt de browser de nieuwe versie over.\n- Elke dia in les.dias heeft: id (uniek), type, fase (Start | Uitleg | Samen | Zelf | Afsluiten), notities (voor de docent), minuten (timer, 0 = geen).\n- Types en velden:\n  titel {titel, sub} | doelen {titel, items[], perKlik} | terugblik {titel, items[], antwoorden[], cue} | uitleg {titel, items[], rechts, perKlik}\n  idwdjd {titel, ik, wij, jij} | vraag {titel, antwoord, schrijf, cue} | opdracht {titel, wat, hoe, minuten, schrijf} | terug {titel}\n  peiling {titel, opties[], namen: anoniem|zelf} | woordwolk {titel, namen} | doelcheck {titel, namen}\n  lijn {titel, links, rechts}: stelling met schuif | orden {titel, items[] in goede volgorde} | beste {titel, tijd}: leerlingen schrijven een uitleg, de klas stemt\n    quiz | race | toren | kraak | eiland {titel, tijd, namen: schuil|zelf, vragen[]}; vraag = {t, o:[4 opties], g: index goed, n: uitleg, soort: abcd|jo|getal, getal, marge}\n  eigen {titel, html}: VRIJE DIA VOOR ANIMATIES. html = HTML + <style>. Vlak is 1152 x 440 px.\n    Klikstappen: zet data-s="1", data-s="2" ... op elementen; bij die klik krijgen ze class "v". Animeer met CSS, bijv.\n    .balk{width:0;transition:width 1s} .balk.v{width:600px}. Ook @keyframes mag. Scripts worden NIET uitgevoerd.\n    Kleuren: var(--ink) tekst, var(--blue), var(--or), var(--panel) vlak. Letters: 34px tekst, 24px klein.\n- Tekst: *woord* = oranje, _woord_ = blauw, {groen:woord}, {rood:woord}, {paars:woord}. Bedragen als \u20ac1.980,00.\n- Vrije tekstvakken/afbeeldingen per dia: extra[] met {x,y,w,h,t,sz} of {img (data-url)} of {icoon (lucide-naam), kl}.\n- Geen namen van leerlingen in een gedeeld bestand (AVG).';
 async function exporteerHtml() {
   try {
     meld("Export wordt gemaakt…");
@@ -5110,7 +5110,7 @@ INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
   titel {titel, sub} | doelen {titel, items[], perKlik} | terugblik {titel, items[], antwoorden[], cue} | uitleg {titel, items[], rechts, perKlik}
   idwdjd {titel, ik, wij, jij} | vraag {titel, antwoord, schrijf, cue} | opdracht {titel, wat, hoe, minuten, schrijf} | terug {titel}
   peiling {titel, opties[], namen: anoniem|zelf} | woordwolk {titel, namen} | doelcheck {titel, namen}
-  puzzel {titel, antwoord, aanwijzingen[]}: elke leerling krijgt een andere aanwijzing | lijn {titel, links, rechts}: stelling met schuif | orden {titel, items[] in goede volgorde}
+  lijn {titel, links, rechts}: stelling met schuif | orden {titel, items[] in goede volgorde} | beste {titel, tijd}: leerlingen schrijven een uitleg, de klas stemt
     quiz | race | toren | kraak | eiland {titel, tijd, namen: schuil|zelf, vragen[]}; vraag = {t, o:[4 opties], g: index goed, n: uitleg, soort: abcd|jo|getal, getal, marge}
   eigen {titel, html}: VRIJE DIA VOOR ANIMATIES. html = HTML + <style>. Vlak is 1152 x 440 px.
     Klikstappen: zet data-s="1", data-s="2" ... op elementen; bij die klik krijgen ze class "v". Animeer met CSS, bijv.
@@ -5124,9 +5124,9 @@ INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
 {
  "vuurklas": 1,
  "les": {
-  "id": "ok0lnwnq",
+  "id": "hztce12j",
   "naam": "Voorbeeldles: Wat kost lenen?",
-  "gewijzigd": 1797237293508,
+  "gewijzigd": 1797239736708,
   "stijl": null,
   "dias": [
    {
