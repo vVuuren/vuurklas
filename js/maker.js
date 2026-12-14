@@ -2015,7 +2015,7 @@ function toonMenu(knop, waar) {
   let gr = null;
   const GN = { basis: "Dia's", interactief: "Interactief", spel: "Spellen" };
   Object.entries(SJ)
-    .filter(([k]) => k !== "geldbalk" && k !== "kraak" && k !== "toren") // te specifiek: bestaande dia's blijven werken, maar staat niet meer in het menu
+    .filter(([k]) => k !== "geldbalk" && k !== "kraak" && k !== "toren" && k !== "puzzel") // te specifiek: bestaande dia's blijven werken, maar staat niet meer in het menu
     .sort(
       (a, b) =>
         ["basis", "interactief", "spel"].indexOf(a[1].groep || "basis") -

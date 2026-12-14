@@ -5124,9 +5124,9 @@ INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
 {
  "vuurklas": 1,
  "les": {
-  "id": "g7tv7tek",
+  "id": "ok0lnwnq",
   "naam": "Voorbeeldles: Wat kost lenen?",
-  "gewijzigd": 1797236767690,
+  "gewijzigd": 1797237293508,
   "stijl": null,
   "dias": [
    {
@@ -5849,14 +5849,14 @@ INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
    },
    {
     "id": "6d7924a6",
-    "type": "puzzel",
+    "type": "orden",
     "fase": "Samen",
-    "titel": "Hoeveel betaal je in totaal terug?",
-    "antwoord": "1980",
-    "aanwijzingen": [
-     "Je leent €1.800,00.",
-     "Je betaalt het terug in 12 termijnen.",
-     "Elke termijn is €165,00."
+    "titel": "Zet de stappen van het uitrekenen in de goede volgorde",
+    "items": [
+     "Bekijk hoeveel je leent",
+     "Reken het totaal van alle termijnen uit",
+     "Haal het geleende bedrag eraf",
+     "Wat overblijft zijn de kredietkosten"
     ],
     "notities": "Check voor zelf werken, laptops daarna dicht. Toren laag = opdracht 1 samen doen.",
     "minuten": 0
@@ -6593,7 +6593,7 @@ function toonMenu(knop, waar) {
   let gr = null;
   const GN = { basis: "Dia's", interactief: "Interactief", spel: "Spellen" };
   Object.entries(SJ)
-    .filter(([k]) => k !== "geldbalk" && k !== "kraak" && k !== "toren") // te specifiek: bestaande dia's blijven werken, maar staat niet meer in het menu
+    .filter(([k]) => k !== "geldbalk" && k !== "kraak" && k !== "toren" && k !== "puzzel") // te specifiek: bestaande dia's blijven werken, maar staat niet meer in het menu
     .sort(
       (a, b) =>
         ["basis", "interactief", "spel"].indexOf(a[1].groep || "basis") -
