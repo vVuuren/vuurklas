@@ -3142,6 +3142,13 @@ function vorige() {
   }
 }
 /* play/pauze-knop op elke timer tijdens het presenteren (klikken op de timer of de toets T werkt ook) */
+const TK_ICOON = {
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>',
+  pauze:
+    '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>',
+  opnieuw:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>',
+};
 function timerKnoppen() {
   if (!spel.st) return;
   spel.st.querySelectorAll("[data-timer]").forEach((t) => {
@@ -3151,7 +3158,8 @@ function timerKnoppen() {
       t.textContent = "";
       t.appendChild(g);
     }
-    const k = h("span", "tknop", "\u25B6");
+    const k = h("span", "tknop");
+    k.innerHTML = TK_ICOON.play;
     k.title = "Start of pauze (toets T)";
     t.appendChild(k);
   });
@@ -3161,7 +3169,12 @@ function zetTijd() {
   spel.st.querySelectorAll("[data-timer]").forEach((t) => {
     const g = t.querySelector(".getal") || t;
     const kn = t.querySelector(".tknop");
-    if (kn) kn.textContent = spel.timer ? "\u275A\u275A" : spel.rest <= 0 ? "\u21BA" : "\u25B6";
+    if (kn)
+      kn.innerHTML = spel.timer
+        ? TK_ICOON.pauze
+        : spel.rest <= 0
+          ? TK_ICOON.opnieuw
+          : TK_ICOON.play;
     g.textContent = spel.rest > 0 ? fmt(spel.rest) : "Tijd is om";
     t.classList.toggle("klaar", spel.rest <= 0);
     const o = t.querySelector(".t24");
