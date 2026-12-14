@@ -28,9 +28,9 @@ INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
 {
  "vuurklas": 1,
  "les": {
-  "id": "g4474xpc",
+  "id": "3c4hkh56",
   "naam": "Voorbeeldles: Wat kost lenen?",
-  "gewijzigd": 1797241310338,
+  "gewijzigd": 1797241580962,
   "stijl": null,
   "dias": [
    {
@@ -4913,7 +4913,10 @@ DENK.beste = function (L) {
     haal().then(() => {
       if (L.stap === 1) {
         if (ingel.length < 2) {
-          voet.textContent = "Er zijn nog te weinig uitleggen om uit te kiezen (minimaal 2).";
+          L.stap = 3;
+          hint.textContent = "Er zijn te weinig uitleggen om uit te kiezen (minimaal 2).";
+          voet.textContent = "Klik nog een keer om door te gaan naar de volgende dia.";
+          status({ fase: "uitslag", kaarten: [], uit: {} });
           return;
         }
         L.stap = 2;
