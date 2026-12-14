@@ -1270,6 +1270,18 @@ button {
   font-size: 34px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.st .dk-klok .tknop {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+}
+.st .dk-klok .tknop svg {
+  width: 24px;
+  height: 24px;
 }
 .st .dk-groot {
   font-size: 64px;

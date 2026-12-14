@@ -28,9 +28,9 @@ INSTRUCTIE VOOR EEN AI DIE DIT BESTAND AANPAST
 {
  "vuurklas": 1,
  "les": {
-  "id": "r217fsjq",
+  "id": "9jxl3k0q",
   "naam": "Voorbeeldles: Wat kost lenen?",
-  "gewijzigd": 1797240919272,
+  "gewijzigd": 1797241064223,
   "stijl": null,
   "dias": [
    {
@@ -4800,8 +4800,12 @@ DENK.beste = function (L) {
   const toonKlok = () => {
     if (L.stap === 1 && tijd && t0) {
       const rest = tijd * 1000 - ((pauze || Date.now()) - t0);
-      klok.textContent =
-        (rest > 0 ? mmss(rest) : "Tijd om!") + (pauze ? "  \u25B6" : "  \u275A\u275A");
+      klok.innerHTML =
+        "<span>" +
+        (rest > 0 ? mmss(rest) : "Tijd om!") +
+        '</span><span class="tknop">' +
+        (pauze ? TK_ICOON.play : TK_ICOON.pauze) +
+        "</span>";
     } else klok.textContent = "";
   };
   klok.style.cursor = "pointer";
@@ -6372,6 +6376,18 @@ button {
   font-size: 34px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.st .dk-klok .tknop {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+}
+.st .dk-klok .tknop svg {
+  width: 24px;
+  height: 24px;
 }
 .st .dk-groot {
   font-size: 64px;
