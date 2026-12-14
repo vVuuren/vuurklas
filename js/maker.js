@@ -2196,6 +2196,15 @@ $("#iNood").onchange = (e) => {
       : "Noodknop uit: live gaat weer via de gewone server.",
   );
 };
+$("#iQr").checked = !vkZonderQr();
+$("#iQr").onchange = (e) => {
+  try {
+    e.target.checked
+      ? localStorage.removeItem("vuurklas-geenqr")
+      : localStorage.setItem("vuurklas-geenqr", "1");
+  } catch (x) {}
+  meld(e.target.checked ? "QR-code staat aan." : "QR-code staat uit: alleen adres en code.");
+};
 instToon();
 $("#bBewaar").onclick = () => {
   const b = new Blob(
