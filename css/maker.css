@@ -1272,16 +1272,16 @@ button {
   font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 .st .dk-klok .tknop {
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   margin: 0;
 }
 .st .dk-klok .tknop svg {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
 }
 .st .dk-groot {
   font-size: 64px;
