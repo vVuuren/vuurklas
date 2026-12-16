@@ -3,6 +3,7 @@
   --ink: #16213a;
   --blue: #1f5fbf;
   --or: #e8590c;
+  --or-knop: #c2410c;
   --grey: #5f6676;
   --panel: #eef2f8;
   --alt: #f6f8fc;
@@ -78,7 +79,7 @@ nav .links a:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--or);
+  background: var(--or-knop);
   color: #fff;
   text-decoration: none;
   font-weight: 700;
@@ -87,7 +88,7 @@ nav .links a:hover {
   font-size: 18px;
 }
 .knop:hover {
-  filter: brightness(1.08);
+  filter: brightness(0.92);
 }
 .knop.licht {
   background: #fff;
@@ -242,21 +243,6 @@ a.les.nieuw .open {
   align-items: center;
   justify-content: center;
 }
-.ico {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--panel);
-  color: var(--blue);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-}
-.ico svg {
-  width: 24px;
-  height: 24px;
-}
 .tag {
   display: inline-block;
   align-self: flex-start;
@@ -372,7 +358,23 @@ footer {
   gap: 12px;
   user-select: none;
 }
-.blok.klap > h3::after {
+.blok.klap.dicht > :not(h3) {
+  display: none;
+}
+.blok.klap.dicht {
+  margin-bottom: 22px;
+}
+.blok.klap > h3 > button {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+.blok.klap > h3 > button::after {
   content: "";
   width: 12px;
   height: 12px;
@@ -382,17 +384,50 @@ footer {
   transition: transform 0.2s;
   flex: none;
 }
-.blok.klap.dicht > h3::after {
+.blok.klap.dicht > h3 > button::after {
   transform: rotate(-45deg);
 }
-.blok.klap.dicht > :not(h3) {
-  display: none;
+.blok.klap > h3 > button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
-.blok.klap.dicht {
-  margin-bottom: 22px;
-}
-.blok.klap > h3:hover {
+.blok.klap > h3 > button:hover {
   color: var(--blue);
+}
+.redenen {
+  max-width: 46em;
+  margin-top: 36px;
+}
+.reden {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.reden h4 {
+  margin: 0 0 4px;
+}
+.reden p {
+  margin: 0;
+  color: var(--grey);
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  a.les:hover {
+    transform: none;
+  }
 }
 @media (max-width: 980px) {
   .hero .wrap,
@@ -406,8 +441,22 @@ footer {
   .toc {
     display: none;
   }
+  nav .wrap {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 6px 20px;
+  }
   nav .links {
-    display: none;
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+    gap: 18px;
+    overflow-x: auto;
+  }
+  nav .knop {
+    margin-left: auto;
   }
   .hero h1 {
     font-size: 42px;
@@ -435,8 +484,5 @@ footer {
   }
   .ai {
     padding: 28px 24px;
-  }
-  nav .knop {
-    display: none;
   }
 }

@@ -2,6 +2,7 @@
 :root {
   --blue: #1f5fbf;
   --or: #e8590c;
+  --or-knop: #c2410c;
   --ink: #16213a;
   --grey: #5f6676;
   --bg: #fff;
@@ -69,7 +70,7 @@ button {
   background: rgba(255, 255, 255, 0.2);
 }
 #top .speel {
-  background: var(--or);
+  background: var(--or-knop);
   font-weight: 700;
   margin-left: auto;
 }
@@ -85,7 +86,15 @@ button {
   color: var(--ink);
 }
 #top input[type="file"] {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+#top label.knop:focus-within {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
 }
 #bestandWrap {
   position: relative;
@@ -135,7 +144,7 @@ button {
   padding: 7px 9px !important;
 }
 #bInst.nood {
-  background: var(--or) !important;
+  background: var(--or-knop) !important;
 }
 #inst {
   position: absolute;
@@ -1225,7 +1234,7 @@ button {
   color: var(--ink);
 }
 #kiezer.groot button.hoofd {
-  background: var(--or);
+  background: var(--or-knop);
 }
 #kiezer.groot button:hover {
   background: rgba(255, 255, 255, 0.22);
@@ -1525,4 +1534,25 @@ button {
   font-size: 18px;
   font-weight: 700;
   margin-top: 4px;
+}
+
+/* toetsenbord: duidelijke focusrand */
+:focus-visible:not([contenteditable]) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+#top :focus-visible,
+#kiezer.groot :focus-visible {
+  outline-color: #fff;
+}
+.mini:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }

@@ -77,7 +77,7 @@ button:active {
   transform: scale(0.98);
 }
 button.go {
-  background: var(--orange);
+  background: #c2410c;
   color: #fff;
   text-align: center;
   box-shadow: 0 2px 6px rgba(232, 116, 30, 0.35);
@@ -339,4 +339,9 @@ button.uk.aan {
 }
 button.uk:disabled:not(.aan) {
   opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue, #1f5fbf);
+  outline-offset: 3px;
 }

@@ -2,17 +2,27 @@
 /* handleiding inklapbaar: Presenteren en Een les maken staan open, de rest klap je uit */
 (function () {
   const bl = [...document.querySelectorAll(".handleiding .blok")];
+  /* open of dicht zetten, en aria-expanded meenemen */
+  const zet = (b, dicht) => {
+    b.classList.toggle("dicht", dicht);
+    b.querySelector("h3 > button").setAttribute("aria-expanded", String(!dicht));
+  };
   bl.forEach((b) => {
     const h = b.firstElementChild;
     if (!h || h.tagName !== "H3") return;
     b.classList.add("klap");
-    if (!["h-presenteren", "h-maken"].includes(b.id)) b.classList.add("dicht");
-    h.addEventListener("click", () => b.classList.toggle("dicht"));
+    const kn = document.createElement("button");
+    kn.type = "button";
+    kn.setAttribute("aria-controls", b.id);
+    kn.append(...h.childNodes);
+    h.appendChild(kn);
+    zet(b, !["h-presenteren", "h-maken"].includes(b.id));
+    kn.addEventListener("click", () => zet(b, !b.classList.contains("dicht")));
   });
   const open = () => {
     const t = document.getElementById(location.hash.slice(1));
     if (t && t.classList.contains("klap")) {
-      t.classList.remove("dicht");
+      zet(t, false);
       setTimeout(() => t.scrollIntoView(), 30);
     }
   };
@@ -20,7 +30,7 @@
   document.querySelectorAll(".toc a").forEach((a) =>
     a.addEventListener("click", () => {
       const t = document.querySelector(a.getAttribute("href"));
-      if (t) t.classList.remove("dicht");
+      if (t && t.classList.contains("klap")) zet(t, false);
     }),
   );
   open();

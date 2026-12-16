@@ -1512,6 +1512,7 @@ function schaal(box, st) {
 }
 function tekenLijst() {
   const L = $("#lijst");
+  const hadFocus = document.activeElement && document.activeElement.classList.contains("mini");
   L.innerHTML = "";
   les.dias.forEach((d, i) => {
     const m = h("div", "mini" + (i === sel ? " sel" : ""));
@@ -1519,9 +1520,20 @@ function tekenLijst() {
     const hd = h("div", "hold");
     hd.appendChild(teken(d, i, "mini"));
     m.appendChild(hd);
+    m.tabIndex = 0;
+    m.setAttribute("role", "button");
+    m.setAttribute("aria-label", "Dia " + (i + 1));
+    if (i === sel) m.setAttribute("aria-current", "true");
     m.onclick = () => {
       sel = i;
       alles();
+    };
+    m.onkeydown = (e) => {
+      if (e.target !== m) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        m.click();
+      }
     };
     L.appendChild(m);
   });
@@ -1531,6 +1543,7 @@ function tekenLijst() {
   L.appendChild(n);
   const s = L.querySelector(".sel");
   if (s) s.scrollIntoView({ block: "nearest" });
+  if (hadFocus && s) s.focus({ preventScroll: true });
 }
 function tekenVoorbeeld() {
   const v = $("#voorbeeld");
